@@ -22,7 +22,7 @@ This project follows a modular architecture to ensure separation of concerns and
 
 - **Language**: Java 25
 - **Build System**: Gradle
-- **Target Platform**: PaperMC (1.21+)
+- **Target Platform**: PaperMC (26.1.2+)
 
 ## Getting Started
 
@@ -36,9 +36,18 @@ This project follows a modular architecture to ensure separation of concerns and
 The plugin can be configured via `config.yml` in the `plugins/MCMembership` folder:
 
 ```yaml
+# Enable or disable the plugin
 enable: true
+
+# License type (default: free)
+license: "free"
+
+# Database configuration
 database:
+  # Type of database (currently only 'sqlite' is supported)
+  type: "sqlite"
   sqlite:
+    # The filename for the SQLite database
     file: "mcmembership.db"
 ```
 
