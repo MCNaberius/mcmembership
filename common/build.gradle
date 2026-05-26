@@ -2,8 +2,8 @@ dependencies {
     compileOnly project(':api')
 
     compileOnly 'com.zaxxer:HikariCP:7.0.2'
-    compileOnly 'com.mysql:mysql-connector-j:9.2.0'
-    compileOnly 'org.postgresql:postgresql:42.7.5'
+    compileOnly 'com.mysql:mysql-connector-j:9.7.0'
+    compileOnly 'org.postgresql:postgresql:42.7.11'
     compileOnly 'org.mongodb:mongodb-driver-sync:5.7.0'
 
     compileOnly 'com.google.code.gson:gson:2.14.0'
