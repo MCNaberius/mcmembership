@@ -43,9 +43,20 @@ public class MCMembershipPlugin extends JavaPlugin {
             return;
         }
 
+        logger.info("License: " + getConfig().getString("license", "free"));
+
         logger.info("Initializing Database...");
-        File dbFile = new File(getDataFolder(), getConfig().getString("database.sqlite.file", "mcmembership.db"));
-        IMembershipDatabase database = new MCMembershipSQLite(dbFile);
+        String dbType = getConfig().getString("database.type", "sqlite");
+        IMembershipDatabase database;
+
+        if ("sqlite".equalsIgnoreCase(dbType)) {
+            File dbFile = new File(getDataFolder(), getConfig().getString("database.sqlite.file", "mcmembership.db"));
+            database = new MCMembershipSQLite(dbFile);
+        } else {
+            logger.severe("Unsupported database type: " + dbType + ". Shutting down...");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         
         // Initialize Manager and Provider
         this.manager = new MCMembershipManager(database);

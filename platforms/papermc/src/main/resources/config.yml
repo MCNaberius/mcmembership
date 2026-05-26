@@ -1,3 +1,8 @@
 enable: false
 
 license: "free"
+
+database:
+  type: "sqlite"
+  sqlite:
+    file: "mcmembership.db"
