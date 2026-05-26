@@ -4,8 +4,12 @@ import io.github.mcengine.mcextension.common.MCExtensionManager;
 import io.github.mcnaberius.api.database.IMembershipDatabase;
 import io.github.mcnaberius.common.MCMembershipManager;
 import io.github.mcnaberius.common.MCMembershipProvider;
+import io.github.mcnaberius.common.database.mongodb.MCMembershipMongoDB;
+import io.github.mcnaberius.common.database.mysql.MCMembershipMySQL;
+import io.github.mcnaberius.common.database.postgresql.MCMembershipPostgreSQL;
 import io.github.mcnaberius.common.database.sqlite.MCMembershipSQLite;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -49,11 +53,44 @@ public class MCMembershipPlugin extends JavaPlugin {
         String dbType = getConfig().getString("database.type", "sqlite");
         IMembershipDatabase database;
 
-        if ("sqlite".equalsIgnoreCase(dbType)) {
-            File dbFile = new File(getDataFolder(), getConfig().getString("database.sqlite.file", "mcmembership.db"));
-            database = new MCMembershipSQLite(dbFile);
-        } else {
-            logger.severe("Unsupported database type: " + dbType + ". Shutting down...");
+        try {
+            if ("sqlite".equalsIgnoreCase(dbType)) {
+                File dbFile = new File(getDataFolder(), getConfig().getString("database.sqlite.file", "mcmembership.db"));
+                database = new MCMembershipSQLite(dbFile);
+            } else if ("mysql".equalsIgnoreCase(dbType)) {
+                ConfigurationSection mysql = getConfig().getConfigurationSection("database.mysql");
+                database = new MCMembershipMySQL(
+                        mysql.getString("host"),
+                        mysql.getInt("port"),
+                        mysql.getString("database"),
+                        mysql.getString("username"),
+                        mysql.getString("password"),
+                        mysql.getBoolean("ssl")
+                );
+            } else if ("postgresql".equalsIgnoreCase(dbType)) {
+                ConfigurationSection pg = getConfig().getConfigurationSection("database.postgresql");
+                database = new MCMembershipPostgreSQL(
+                        pg.getString("host"),
+                        pg.getInt("port"),
+                        pg.getString("database"),
+                        pg.getString("username"),
+                        pg.getString("password"),
+                        pg.getBoolean("ssl")
+                );
+            } else if ("mongodb".equalsIgnoreCase(dbType)) {
+                ConfigurationSection mongo = getConfig().getConfigurationSection("database.mongodb");
+                database = new MCMembershipMongoDB(
+                        mongo.getString("connection_string"),
+                        mongo.getString("database")
+                );
+            } else {
+                logger.severe("Unsupported database type: " + dbType + ". Shutting down...");
+                getServer().getPluginManager().disablePlugin(this);
+                return;
+            }
+        } catch (Exception e) {
+            logger.severe("Failed to initialize database: " + e.getMessage());
+            e.printStackTrace();
             getServer().getPluginManager().disablePlugin(this);
             return;
         }

@@ -15,7 +15,11 @@ This project follows a modular architecture to ensure separation of concerns and
 - **Multi-Platform Ready**: Core logic is decoupled from platform-specific APIs.
 - **Membership Management**: Support for granting, revoking, and querying active memberships with expiration dates.
 - **Efficient Caching**: Uses a `ConcurrentHashMap` based cache to reduce database load.
-- **SQLite Support**: Built-in persistent storage using SQLite.
+- **Database Support**: Persistent storage support for:
+  - **SQLite** (Default, local file)
+  - **MySQL** (Remote server)
+  - **PostgreSQL** (Remote server)
+  - **MongoDB** (NoSQL support)
 - **Extension Support**: Integrates with `MCExtensionManager` for dynamic loading of additional features.
 
 ## Technical Details
@@ -44,11 +48,35 @@ license: "free"
 
 # Database configuration
 database:
-  # Type of database (currently only 'sqlite' is supported)
+  # Type of database: sqlite, mysql, postgresql, mongodb
   type: "sqlite"
+  
+  # Configuration for SQLite
   sqlite:
-    # The filename for the SQLite database
     file: "mcmembership.db"
+
+  # Configuration for MySQL
+  mysql:
+    host: "localhost"
+    port: 3306
+    database: "mcmembership"
+    username: "root"
+    password: ""
+    ssl: false
+
+  # Configuration for PostgreSQL
+  postgresql:
+    host: "localhost"
+    port: 5432
+    database: "mcmembership"
+    username: "postgres"
+    password: ""
+    ssl: false
+
+  # Configuration for MongoDB
+  mongodb:
+    connection_string: "mongodb://localhost:27017"
+    database: "mcmembership"
 ```
 
 ## Developers

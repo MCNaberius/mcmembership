@@ -3,6 +3,28 @@ enable: false
 license: "free"
 
 database:
+  # Type of database: sqlite, mysql, postgresql, mongodb
   type: "sqlite"
+  
   sqlite:
     file: "mcmembership.db"
+
+  mysql:
+    host: "localhost"
+    port: 3306
+    database: "mcmembership"
+    username: "root"
+    password: ""
+    ssl: false
+
+  postgresql:
+    host: "localhost"
+    port: 5432
+    database: "mcmembership"
+    username: "postgres"
+    password: ""
+    ssl: false
+
+  mongodb:
+    connection_string: "mongodb://localhost:27017"
+    database: "mcmembership"
