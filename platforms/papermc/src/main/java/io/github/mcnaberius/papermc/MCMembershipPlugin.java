@@ -1,6 +1,5 @@
 package io.github.mcnaberius.papermc;
 
-import io.github.mcengine.mcextension.common.MCExtensionManager;
 import io.github.mcnaberius.api.database.IMembershipDatabase;
 import io.github.mcnaberius.common.MCMembershipManager;
 import io.github.mcnaberius.common.MCMembershipProvider;
@@ -8,12 +7,10 @@ import io.github.mcnaberius.common.database.mongodb.MCMembershipMongoDB;
 import io.github.mcnaberius.common.database.mysql.MCMembershipMySQL;
 import io.github.mcnaberius.common.database.postgresql.MCMembershipPostgreSQL;
 import io.github.mcnaberius.common.database.sqlite.MCMembershipSQLite;
-import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
-import java.util.concurrent.Executor;
 import java.util.logging.Logger;
 
 /**
@@ -21,11 +18,6 @@ import java.util.logging.Logger;
  */
 public class MCMembershipPlugin extends JavaPlugin {
 
-    /**
-     * Manager handling the dynamic loading and unloading of extensions.
-     */
-    private MCExtensionManager extensionManager;
-    
     /**
      * Manager for handling core membership data, caching, and interactions.
      */
@@ -99,28 +91,15 @@ public class MCMembershipPlugin extends JavaPlugin {
         this.manager = new MCMembershipManager(database);
         this.provider = new MCMembershipProvider(this.manager, database);
 
-        logger.info("Loading extensions...");
-        this.extensionManager = new MCExtensionManager(-1);
-        Executor mainThreadExecutor = command -> Bukkit.getScheduler().runTask(this, command);
-        this.extensionManager.loadAllExtensions(this, mainThreadExecutor);
-
         logger.info("MCMembership Plugin has been successfully enabled!");
     }
 
     @Override
     public void onDisable() {
-        if (this.extensionManager != null) {
-            Executor disableExecutor = command -> {
-                if (this.isEnabled()) Bukkit.getScheduler().runTask(this, command);
-                else command.run(); 
-            };
-            this.extensionManager.disableAllExtensions(this, disableExecutor);
-        }
-        
         if (this.provider != null) {
             this.provider.shutdown().join();
         }
-        
+
         getLogger().info("MCMembership Plugin has been disabled!");
     }
 
