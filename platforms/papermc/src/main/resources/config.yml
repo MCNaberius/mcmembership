@@ -28,3 +28,7 @@ database:
   mongodb:
     connection_string: "mongodb://localhost:27017"
     database: "mcmembership"
+
+cache:
+  # How often (in minutes) expired memberships are evicted from the in-memory cache.
+  prune_interval_minutes: 5

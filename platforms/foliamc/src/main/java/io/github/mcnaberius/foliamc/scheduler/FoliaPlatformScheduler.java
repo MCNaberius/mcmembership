@@ -1,0 +1,40 @@
+package io.github.mcnaberius.foliamc.scheduler;
+
+import io.github.mcnaberius.bukkit.scheduler.PlatformScheduler;
+import io.github.mcnaberius.bukkit.scheduler.PlatformTask;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import org.bukkit.plugin.Plugin;
+
+import java.util.concurrent.TimeUnit;
+
+/**
+ * {@link PlatformScheduler} backed by Folia's region-aware schedulers.
+ * <p>
+ * Folia disables the classic Bukkit scheduler, so asynchronous work is
+ * dispatched through the global async scheduler instead, keeping the shared
+ * bukkit logic correct on a regionised server.
+ * </p>
+ */
+public final class FoliaPlatformScheduler implements PlatformScheduler {
+
+    private final Plugin plugin;
+
+    /**
+     * @param plugin the owning plugin used to schedule tasks
+     */
+    public FoliaPlatformScheduler(Plugin plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public void runAsync(Runnable task) {
+        plugin.getServer().getAsyncScheduler().runNow(plugin, scheduledTask -> task.run());
+    }
+
+    @Override
+    public PlatformTask runAsyncAtFixedRate(Runnable task, long initialDelayMillis, long periodMillis) {
+        ScheduledTask handle = plugin.getServer().getAsyncScheduler().runAtFixedRate(
+                plugin, scheduledTask -> task.run(), initialDelayMillis, periodMillis, TimeUnit.MILLISECONDS);
+        return handle::cancel;
+    }
+}

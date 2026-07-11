@@ -13,7 +13,7 @@ publishing {
             
             pom {
                 name = project.name
-                description = "MCNaberius Plugin API"
+                description = "MCMembership API"
             }
         }
     }

@@ -105,6 +105,17 @@ public class MCMembershipManager {
     }
 
     /**
+     * Evicts cached accounts that hold at least one membership whose expiration
+     * time has passed, so the next lookup re-reads fresh data from the database.
+     * Intended to be run periodically off the main thread.
+     */
+    public void pruneExpired() {
+        Instant now = Instant.now();
+        this.activeMembershipsCache.values().removeIf(memberships ->
+                memberships.stream().anyMatch(m -> m.endedTime() != null && m.endedTime().isBefore(now)));
+    }
+
+    /**
      * Generates a unique cache key for an account based on type and UUID.
      * * @param accountType The account type.
      * @param accountUuid The account UUID.
