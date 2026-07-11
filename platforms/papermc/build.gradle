@@ -12,10 +12,21 @@ repositories {
 dependencies {
     implementation project(':api')
     implementation project(':common')
+    implementation project(':bukkit')
 
+    // Bundled by the server at runtime; compiled against but not shaded.
     compileOnly 'org.xerial:sqlite-jdbc:3.53.0.0'
 
     compileOnly 'io.papermc.paper:paper-api:26.1.2.build.+'
+
+    testImplementation 'io.papermc.paper:paper-api:26.1.2.build.+'
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
 }
 
 jar {
@@ -29,10 +40,10 @@ tasks.withType(GenerateModuleMetadata).configureEach {
 
 shadowJar {
     archiveClassifier.set('')
-    
+
     mergeServiceFiles()
-    
-    // Ensure all implementation dependencies are shadowed
+
+    // Ensure all implementation dependencies (api, common, bukkit) are shadowed
     configurations = [project.configurations.runtimeClasspath]
 }
 
@@ -50,32 +61,19 @@ processResources {
 }
 
 base {
-    archivesName = "MCMembershipPapermc"
-}
-
-publishing {
-    publications {
-        shadow(MavenPublication) {
-            artifact shadowJar
-            
-            pom {
-                name = project.name
-                description = "MCNaberius Plugin PaperMC"
-            }
-        }
-    }
+    archivesName = "MCMembershipPaperMC"
 }
 
 build.dependsOn shadowJar
 
 tasks.register('exportJar') {
     dependsOn shadowJar
-    
+
     // Capture values at configuration time to support Configuration Cache
     def exportPath = System.getenv("PAPERMC_PLUGIN_JAR_PATH")
     def projectName = rootProject.name
     def shadowJarFile = shadowJar.archiveFile
-    
+
     doLast {
         if (exportPath != null && !exportPath.isEmpty()) {
             def destDir = new File(exportPath)
@@ -87,17 +85,17 @@ tasks.register('exportJar') {
                         f.delete()
                     }
                 }
-                
+
                 // Copy the new jar using Java NIO for Configuration Cache compatibility
                 def sourceFile = shadowJarFile.get().asFile
                 def targetFile = new File(destDir, sourceFile.name)
-                
+
                 java.nio.file.Files.copy(
-                    sourceFile.toPath(), 
-                    targetFile.toPath(), 
+                    sourceFile.toPath(),
+                    targetFile.toPath(),
                     java.nio.file.StandardCopyOption.REPLACE_EXISTING
                 )
-                
+
                 println "Exported ${sourceFile.name} to ${exportPath}"
             } else {
                 println "Export path does not exist or is not a directory: ${exportPath}"

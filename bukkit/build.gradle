@@ -1,0 +1,55 @@
+plugins {
+    id 'java-library'
+}
+
+repositories {
+    maven {
+        name = "spigotmc-repo"
+        url = "https://hub.spigotmc.org/nexus/content/repositories/snapshots/"
+    }
+    maven {
+        name = "sonatype"
+        url = "https://oss.sonatype.org/content/repositories/snapshots"
+    }
+    maven {
+        name = "MCIdentityGitHubPackages"
+        url = "https://maven.pkg.github.com/MCOriax/mcidentity"
+        credentials {
+            username = System.getenv('GITHUB_ACTOR')
+            password = System.getenv('GITHUB_TOKEN')
+        }
+    }
+}
+
+dependencies {
+    // Shared library modules — provided at runtime by the platform plugin jar,
+    // so they are compiled against but never bundled here.
+    compileOnly project(':api')
+    compileOnly project(':common')
+
+    // Spigot API is the common denominator across SpigotMC, PaperMC and Folia,
+    // which lets this single module back every platform.
+    compileOnly 'org.spigotmc:spigot-api:26.1.2-R0.1-SNAPSHOT'
+
+    // MCIdentity — a required (hard) dependency present on the server at runtime.
+    compileOnly 'io.github.mcoriax:api:1.0.0'
+    compileOnly 'io.github.mcoriax:common:1.0.0'
+    compileOnly 'io.github.mcoriax:bukkit:1.0.0'
+}
+
+base {
+    archivesName = "${rootProject.name}-bukkit"
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+
+            pom {
+                name = project.name
+                description = "MCMembership Bukkit"
+            }
+        }
+    }
+}
