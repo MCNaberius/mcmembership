@@ -6,9 +6,16 @@ Structural index for MCMembership. See [`README.md`](README.md) for goals, setup
 
 - [`api/`](api): Core interfaces and data models. Public entry point for other plugins to interact with the membership system.
 - [`common/`](common): Core business logic — `MCMembershipManager` (caching and state) and the `IMembershipDatabase` implementations (SQLite, MySQL, PostgreSQL, MongoDB).
-- [`platforms/papermc/`](platforms/papermc): PaperMC (Bukkit/Spigot) implementation — plugin lifecycle, configuration, and server integration.
+- [`bukkit/`](bukkit): Shared Bukkit implementation reused by every platform — the abstract plugin bootstrap, the MCIdentity integration listener, and the platform-agnostic scheduler abstraction. Compiled against the plain Spigot API.
+- [`platforms/spigotmc/`](platforms/spigotmc): SpigotMC entry point — installs the classic Bukkit scheduler and shades the shared modules into `MCMembershipSpigotMC`.
+- [`platforms/papermc/`](platforms/papermc): PaperMC entry point — installs the classic Bukkit scheduler and shades the shared modules into `MCMembershipPaperMC`.
+- [`platforms/foliamc/`](platforms/foliamc): Folia entry point — installs the region-aware async scheduler and shades the shared modules into `MCMembershipFoliaMC`.
 
 ## Build
 
-- `build.gradle`, `settings.gradle`, `gradle.properties`: Gradle multi-module build configuration and project identity/version.
+- `build.gradle`, `settings.gradle`, `gradle.properties`: Gradle multi-module build configuration and project identity/version. Publishing is centralized in the root `build.gradle`; only `api`, `common`, and `bukkit` publish to GitHub Packages, while the platform modules produce shaded plugin jars.
 - `gradle/libs.versions.toml`: Centralized dependency version catalog.
+
+## Documentation
+
+- [`wiki/api.md`](wiki/api.md): Developer API usage — integrating another plugin with MCMembership.
