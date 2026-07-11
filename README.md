@@ -20,7 +20,6 @@ This project follows a modular architecture to ensure separation of concerns and
   - **MySQL** (Remote server)
   - **PostgreSQL** (Remote server)
   - **MongoDB** (NoSQL support)
-- **Extension Support**: Integrates with `MCExtensionManager` for dynamic loading of additional features.
 
 ## Technical Details
 
