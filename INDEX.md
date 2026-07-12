@@ -4,7 +4,7 @@ Structural index for MCMembership. See [`README.md`](README.md) for goals, setup
 
 ## Modules
 
-- [`api/`](api): Core interfaces and data models. Public entry point for other plugins to interact with the membership system.
+- [`api/`](api): Core interfaces and data models, including the `AccountTypes` constants. Public entry point for other plugins to interact with the membership system.
 - [`common/`](common): Core business logic — `MCMembershipManager` (caching and state) and the `IMembershipDatabase` implementations (SQLite, MySQL, PostgreSQL, MongoDB).
 - [`bukkit/`](bukkit): Shared Bukkit implementation reused by every platform — the abstract plugin bootstrap, the MCIdentity integration listener, and the platform-agnostic scheduler abstraction. Compiled against the plain Spigot API.
 - [`platforms/spigotmc/`](platforms/spigotmc): SpigotMC entry point — installs the classic Bukkit scheduler and shades the shared modules into `MCMembershipSpigotMC`.
