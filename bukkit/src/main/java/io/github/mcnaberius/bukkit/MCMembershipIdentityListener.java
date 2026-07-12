@@ -1,5 +1,6 @@
 package io.github.mcnaberius.bukkit;
 
+import io.github.mcnaberius.api.model.AccountTypes;
 import io.github.mcnaberius.common.MCMembershipManager;
 import io.github.mcnaberius.common.MCMembershipProvider;
 import io.github.mcoriax.bukkit.event.MCIdentityEquipEvent;
@@ -24,8 +25,9 @@ public class MCMembershipIdentityListener implements Listener {
 
     /**
      * Account type used to key memberships to an MCIdentity identity.
+     * Alias of {@link AccountTypes#IDENTITY}, kept for source compatibility.
      */
-    public static final String ACCOUNT_TYPE = "identity";
+    public static final String ACCOUNT_TYPE = AccountTypes.IDENTITY;
 
     /**
      * Primary membership API entry point, used to warm the cache.

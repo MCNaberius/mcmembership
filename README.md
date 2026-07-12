@@ -14,7 +14,8 @@ This project follows a modular architecture to ensure separation of concerns and
 ## Features
 
 - **Multi-Platform**: One shared implementation targets SpigotMC, PaperMC, and Folia with no duplicated logic; each platform produces its own plugin artifact.
-- **MCIdentity Integration**: Memberships are keyed to the active identity UUID (account type `identity`), loaded when an identity is equipped and evicted when it is unequipped.
+- **MCIdentity Integration**: Memberships are keyed to the active identity UUID (account type `identity`, `AccountTypes.IDENTITY` in the `api` module), loaded when an identity is equipped and evicted when it is unequipped.
+- **Open Account Types**: The account type is free-form, so other plugins can bind memberships to their own entities — a clan plugin can use the type `clan` keyed by the clan UUID, a guild plugin the type `guild` keyed by the guild UUID, and so on. Each clan and each guild then has its own memberships, exactly like each identity does. See [Developer API Usage](wiki/api.md).
 - **Membership Management**: Support for granting, revoking, and querying active memberships with expiration dates.
 - **Efficient Caching**: Uses a `ConcurrentHashMap` based cache with periodic eviction of expired entries to reduce database load.
 - **Database Support**: Persistent storage support for:

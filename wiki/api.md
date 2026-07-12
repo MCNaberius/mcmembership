@@ -18,6 +18,7 @@ through the pure‑Java `api`/`common` modules and the shared Bukkit layer in
 2. [API Usage](#2-api-usage)
 3. [Bukkit Integration](#3-bukkit-integration)
 4. [Architecture Warning — one identity is one account](#4-architecture-warning--one-identity-is-one-account)
+5. [Custom account types — clan, guild, and beyond](#5-custom-account-types--clan-guild-and-beyond)
 
 ---
 
@@ -132,19 +133,22 @@ if (provider == null) {
 The membership account is identified by an **account type** and an **account
 UUID**. When integrating with MCIdentity, the account type is the constant
 `"identity"` (exposed as
-`io.github.mcnaberius.bukkit.MCMembershipIdentityListener.ACCOUNT_TYPE`) and the
+`io.github.mcnaberius.api.model.AccountTypes.IDENTITY`) and the
 account UUID is the **identity UUID**, not the player UUID — see
-[section 4](#4-architecture-warning--one-identity-is-one-account).
+[section 4](#4-architecture-warning--one-identity-is-one-account). The account
+type is free-form, so any other plugin can bind memberships to its own entities
+by choosing its own type — see
+[section 5](#5-custom-account-types--clan-guild-and-beyond).
 
 ### 2.1 Check — is a membership active?
 
 ```java
-import io.github.mcnaberius.bukkit.MCMembershipIdentityListener;
+import io.github.mcnaberius.api.model.AccountTypes;
 import java.util.UUID;
 
 UUID identityUuid = /* the player's active identity */;
 
-provider.hasActiveMembership(MCMembershipIdentityListener.ACCOUNT_TYPE, identityUuid.toString(), "vip")
+provider.hasActiveMembership(AccountTypes.IDENTITY, identityUuid.toString(), "vip")
         .thenAccept(isVip -> {
             if (isVip) {
                 // grant the VIP perk for this identity
@@ -161,7 +165,7 @@ memberships and caches the result:
 import io.github.mcnaberius.api.model.Membership;
 import java.util.List;
 
-provider.getAccountMemberships(MCMembershipIdentityListener.ACCOUNT_TYPE, identityUuid.toString())
+provider.getAccountMemberships(AccountTypes.IDENTITY, identityUuid.toString())
         .thenAccept(memberships -> {
             for (Membership m : memberships) {
                 String type = m.type();          // e.g. "vip"
@@ -185,11 +189,11 @@ import java.time.temporal.ChronoUnit;
 
 // 30-day VIP for this identity:
 Instant expiresAt = Instant.now().plus(30, ChronoUnit.DAYS);
-provider.grantMembership(MCMembershipIdentityListener.ACCOUNT_TYPE, identityUuid.toString(), "vip", expiresAt)
+provider.grantMembership(AccountTypes.IDENTITY, identityUuid.toString(), "vip", expiresAt)
         .thenAccept(saved -> { /* saved is the persisted Membership */ });
 
 // Permanent membership (never expires):
-provider.grantMembership(MCMembershipIdentityListener.ACCOUNT_TYPE, identityUuid.toString(), "founder", null);
+provider.grantMembership(AccountTypes.IDENTITY, identityUuid.toString(), "founder", null);
 ```
 
 ### 2.4 Revoke — archive a membership
@@ -198,7 +202,7 @@ provider.grantMembership(MCMembershipIdentityListener.ACCOUNT_TYPE, identityUuid
 cache:
 
 ```java
-provider.revokeMembership(MCMembershipIdentityListener.ACCOUNT_TYPE, identityUuid.toString(), "vip")
+provider.revokeMembership(AccountTypes.IDENTITY, identityUuid.toString(), "vip")
         .thenRun(() -> { /* the VIP membership has been revoked and archived */ });
 ```
 
@@ -271,7 +275,7 @@ identity becomes (in)active.
 ```java
 package com.example.rank;
 
-import io.github.mcnaberius.bukkit.MCMembershipIdentityListener;
+import io.github.mcnaberius.api.model.AccountTypes;
 import io.github.mcnaberius.common.MCMembershipProvider;
 import io.github.mcoriax.bukkit.event.MCIdentityEquipEvent;
 import io.github.mcoriax.bukkit.event.MCIdentityUnequipEvent;
@@ -292,7 +296,7 @@ public class RankListener implements Listener {
     @EventHandler
     public void onEquip(MCIdentityEquipEvent event) {
         UUID identityUuid = event.getIdentityUuid();   // bind data to THIS uuid
-        provider.hasActiveMembership(MCMembershipIdentityListener.ACCOUNT_TYPE,
+        provider.hasActiveMembership(AccountTypes.IDENTITY,
                 identityUuid.toString(), "vip")
                 .thenAccept(isVip -> { /* apply or clear the rank */ });
     }
@@ -336,7 +340,7 @@ one is a distinct account. Switching identities is a full context switch.
 ```java
 // CORRECT: the membership belongs to the identity, not the human behind it.
 UUID identityUuid = event.getIdentityUuid();          // from equip/unequip events
-provider.grantMembership(MCMembershipIdentityListener.ACCOUNT_TYPE,
+provider.grantMembership(AccountTypes.IDENTITY,
         identityUuid.toString(), "vip", expiresAt);
 ```
 
@@ -360,8 +364,113 @@ Consequences of keying by `Player#getUniqueId()`:
    from the equip/unequip events, or
    `MCIdentityProvider.instance.getActiveIdentity(playerUuid)`) and use that UUID
    as the account UUID for **all** membership calls, with account type
-   `"identity"`.
+   `AccountTypes.IDENTITY`.
 2. Load a character's membership on `MCIdentityEquipEvent` and unload it on
    `MCIdentityUnequipEvent`.
 3. Even the default state is its own identity with its own UUID — if no identity
    is active, hold your operation until one is equipped.
+
+---
+
+## 5. Custom account types — clan, guild, and beyond
+
+Memberships are keyed by an *account type* + *account UUID* pair, and the
+account type is **free-form**. MCMembership itself only uses
+`AccountTypes.IDENTITY` (`"identity"`), so any other plugin can pick its own
+type string and instantly get a fully separate membership space for its own
+entities — no schema change and no extra plugin required.
+
+Pick one stable, lower-case type per entity kind and always key by the entity's
+own UUID:
+
+| Plugin | Account type | Account UUID |
+| --- | --- | --- |
+| MCMembership (built-in) | `"identity"` | The MCIdentity identity UUID |
+| A clan plugin | `"clan"` | The clan UUID |
+| A guild plugin | `"guild"` | The guild UUID |
+
+Because the pair is the key, a clan's memberships never collide with a guild's
+or an identity's — **each clan and each guild has its own memberships**, exactly
+like each identity does.
+
+### 5.1 Example — clan memberships
+
+A clan plugin that sells a `premium` clan upgrade (more land, more members)
+stores it as a membership on the **clan UUID** under its own `"clan"` type:
+
+```java
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.UUID;
+
+public class ClanPerkService {
+
+    /** Account type owned by the clan plugin. */
+    public static final String ACCOUNT_TYPE_CLAN = "clan";
+
+    private final MCMembershipProvider provider;
+
+    public ClanPerkService(MCMembershipProvider provider) {
+        this.provider = provider;
+    }
+
+    /** 30 days of the "premium" clan upgrade, bound to THIS clan only. */
+    public void grantPremium(UUID clanUuid) {
+        Instant expiresAt = Instant.now().plus(30, ChronoUnit.DAYS);
+        provider.grantMembership(ACCOUNT_TYPE_CLAN, clanUuid.toString(), "premium", expiresAt);
+    }
+
+    /** Gate a perk (e.g. a bigger land claim) behind the clan's membership. */
+    public void applyLandBonus(UUID clanUuid) {
+        provider.hasActiveMembership(ACCOUNT_TYPE_CLAN, clanUuid.toString(), "premium")
+                .thenAccept(isPremium -> { /* raise or reset the claim limit */ });
+    }
+}
+```
+
+### 5.2 Example — guild memberships
+
+A guild plugin works the same way with its own `"guild"` type — for example a
+permanent `founder_guild` status plus a seasonal `war_pass`:
+
+```java
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.UUID;
+
+public class GuildStatusService {
+
+    /** Account type owned by the guild plugin. */
+    public static final String ACCOUNT_TYPE_GUILD = "guild";
+
+    private final MCMembershipProvider provider;
+
+    public GuildStatusService(MCMembershipProvider provider) {
+        this.provider = provider;
+    }
+
+    public void markAsFounderGuild(UUID guildUuid) {
+        // null expiry == permanent membership.
+        provider.grantMembership(ACCOUNT_TYPE_GUILD, guildUuid.toString(), "founder_guild", null);
+    }
+
+    public void grantWarPass(UUID guildUuid) {
+        Instant seasonEnd = Instant.now().plus(90, ChronoUnit.DAYS);
+        provider.grantMembership(ACCOUNT_TYPE_GUILD, guildUuid.toString(), "war_pass", seasonEnd);
+    }
+
+    public void endWarSeason(UUID guildUuid) {
+        provider.revokeMembership(ACCOUNT_TYPE_GUILD, guildUuid.toString(), "war_pass");
+    }
+}
+```
+
+**Rules for custom account types:**
+
+1. Choose one stable, lower-case account type per entity kind (`"clan"`,
+   `"guild"`, `"town"`, ...) and never reuse another plugin's type for your own
+   entities.
+2. Key by the entity's own UUID. Do not key clan or guild data by a player or
+   identity UUID — members change, the entity stays.
+3. Memberships expire on their own (`endedTime`); revoke explicitly only when
+   the entity loses the membership early (e.g. the clan is disbanded).
