@@ -3,6 +3,7 @@ package io.github.mcnaberius.foliamc.scheduler;
 import io.github.mcnaberius.bukkit.scheduler.PlatformScheduler;
 import io.github.mcnaberius.bukkit.scheduler.PlatformTask;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 
 import java.util.concurrent.TimeUnit;
@@ -36,5 +37,10 @@ public final class FoliaPlatformScheduler implements PlatformScheduler {
         ScheduledTask handle = plugin.getServer().getAsyncScheduler().runAtFixedRate(
                 plugin, scheduledTask -> task.run(), initialDelayMillis, periodMillis, TimeUnit.MILLISECONDS);
         return handle::cancel;
+    }
+
+    @Override
+    public void runForEntity(Entity entity, Runnable task) {
+        entity.getScheduler().run(plugin, scheduledTask -> task.run(), null);
     }
 }
