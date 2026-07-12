@@ -7,6 +7,11 @@ author: MCNaberius
 description: A plugin for Folia
 depend: [MCIdentity]
 
+commands:
+  membership:
+    description: Open the membership GUI for your active identity.
+    usage: /membership
+
 libraries:
  - com.zaxxer:HikariCP:7.0.2
  - com.mysql:mysql-connector-j:9.7.0

@@ -17,6 +17,8 @@ This project follows a modular architecture to ensure separation of concerns and
 - **MCIdentity Integration**: Memberships are keyed to the active identity UUID (account type `identity`, `AccountTypes.IDENTITY` in the `api` module), loaded when an identity is equipped and evicted when it is unequipped.
 - **Open Account Types**: The account type is free-form, so other plugins can bind memberships to their own entities — a clan plugin can use the type `clan` keyed by the clan UUID, a guild plugin the type `guild` keyed by the guild UUID, and so on. Each clan and each guild then has its own memberships, exactly like each identity does. See [Developer API Usage](wiki/api.md).
 - **Membership Management**: Support for granting, revoking, and querying active memberships with expiration dates.
+- **Membership GUI**: The `/membership` command (no permission required) opens a paged GUI showing every membership of the player's active identity, one custom head per membership type.
+- **Memberships as Titles**: Memberships can also be used as titles, e.g. `zombie_slayer` or `champion`. A title might be gained through an achievement, a quest, a top-ranker reward, or a top-up. There is no need to create a separate title plugin, since the membership system adapts to this use case — grant the title as a membership type and it appears in the GUI like any other membership.
 - **Efficient Caching**: Uses a `ConcurrentHashMap` based cache with periodic eviction of expired entries to reduce database load.
 - **Database Support**: Persistent storage support for:
   - **SQLite** (Default, local file)
@@ -46,6 +48,12 @@ This project follows a modular architecture to ensure separation of concerns and
 
 The plugin jar for each platform is produced under `platforms/<platform>/build/libs/`.
 
+### Commands
+
+| Command | Description |
+| --- | --- |
+| `/membership` | Opens a paged GUI showing every active membership of your **active identity**. No permission is required. One identity can hold several membership types at once (e.g. `vip` and `mvp`), and each renders as a custom head. |
+
 ### Configuration
 
 The plugin can be configured via `config.yml` in the `plugins/MCMembership` folder:
@@ -56,6 +64,14 @@ enable: true
 
 # License type (default: free)
 license: "free"
+
+# Head textures for the /membership GUI, keyed by membership type. Any type
+# without an entry here (including titles such as zombie_slayer or champion)
+# falls back to the "default" texture.
+types:
+  default: <base64 head texture>
+  vip: <base64 head texture>
+  mvp: <base64 head texture>
 
 # Database configuration
 database:

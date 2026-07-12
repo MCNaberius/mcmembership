@@ -1,5 +1,6 @@
 package io.github.mcnaberius.bukkit.scheduler;
 
+import org.bukkit.entity.Entity;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -36,5 +37,11 @@ public final class BukkitPlatformScheduler implements PlatformScheduler {
         BukkitTask handle = plugin.getServer().getScheduler()
                 .runTaskTimerAsynchronously(plugin, task, delayTicks, periodTicks);
         return handle::cancel;
+    }
+
+    @Override
+    public void runForEntity(Entity entity, Runnable task) {
+        // A single main thread owns every entity on Spigot/Paper.
+        plugin.getServer().getScheduler().runTask(plugin, task);
     }
 }

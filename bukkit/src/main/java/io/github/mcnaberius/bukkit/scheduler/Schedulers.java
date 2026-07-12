@@ -1,5 +1,7 @@
 package io.github.mcnaberius.bukkit.scheduler;
 
+import org.bukkit.entity.Entity;
+
 /**
  * Static access point to the active {@link PlatformScheduler}.
  * <p>
@@ -50,5 +52,16 @@ public final class Schedulers {
      */
     public static PlatformTask runAsyncAtFixedRate(Runnable task, long initialDelayMillis, long periodMillis) {
         return scheduler.runAsyncAtFixedRate(task, initialDelayMillis, periodMillis);
+    }
+
+    /**
+     * Runs a task on the thread that owns the given entity — the main server
+     * thread on Spigot/Paper, or the entity's region thread on Folia.
+     *
+     * @param entity the entity whose owning thread must run the task
+     * @param task   the task to run
+     */
+    public static void runForEntity(Entity entity, Runnable task) {
+        scheduler.runForEntity(entity, task);
     }
 }

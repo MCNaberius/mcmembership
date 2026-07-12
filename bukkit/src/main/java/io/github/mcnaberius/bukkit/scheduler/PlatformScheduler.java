@@ -1,5 +1,7 @@
 package io.github.mcnaberius.bukkit.scheduler;
 
+import org.bukkit.entity.Entity;
+
 /**
  * Platform-agnostic scheduling abstraction for the shared bukkit module.
  * <p>
@@ -30,4 +32,14 @@ public interface PlatformScheduler {
      * @return a handle that can cancel the repeating task
      */
     PlatformTask runAsyncAtFixedRate(Runnable task, long initialDelayMillis, long periodMillis);
+
+    /**
+     * Runs a task on the thread that owns the given entity — the main server
+     * thread on Spigot/Paper, or the entity's region thread on Folia. Use this
+     * before touching thread-confined Bukkit API such as inventories.
+     *
+     * @param entity the entity whose owning thread must run the task
+     * @param task   the task to run
+     */
+    void runForEntity(Entity entity, Runnable task);
 }

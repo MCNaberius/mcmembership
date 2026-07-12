@@ -1,6 +1,9 @@
 package io.github.mcnaberius.bukkit;
 
 import io.github.mcnaberius.api.database.IMembershipDatabase;
+import io.github.mcnaberius.bukkit.commands.MembershipCommand;
+import io.github.mcnaberius.bukkit.config.MembershipTypeTextures;
+import io.github.mcnaberius.bukkit.gui.MembershipGuiListener;
 import io.github.mcnaberius.bukkit.scheduler.PlatformScheduler;
 import io.github.mcnaberius.bukkit.scheduler.PlatformTask;
 import io.github.mcnaberius.bukkit.scheduler.Schedulers;
@@ -10,6 +13,7 @@ import io.github.mcnaberius.common.database.mongodb.MCMembershipMongoDB;
 import io.github.mcnaberius.common.database.mysql.MCMembershipMySQL;
 import io.github.mcnaberius.common.database.postgresql.MCMembershipPostgreSQL;
 import io.github.mcnaberius.common.database.sqlite.MCMembershipSQLite;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -85,6 +89,14 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         // Bind membership data to the active MCIdentity identity (account type "identity").
         getServer().getPluginManager().registerEvents(
                 new MCMembershipIdentityListener(this.provider, this.manager), this);
+
+        // The /membership GUI, showing the active identity's memberships.
+        getServer().getPluginManager().registerEvents(new MembershipGuiListener(), this);
+        PluginCommand membership = getCommand("membership");
+        if (membership != null) {
+            membership.setExecutor(new MembershipCommand(
+                    this.provider, MembershipTypeTextures.parse(getConfig()), logger));
+        }
 
         // Periodically evict expired memberships from the cache, using the
         // scheduler appropriate for the running platform.
