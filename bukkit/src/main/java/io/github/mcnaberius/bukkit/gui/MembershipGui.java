@@ -22,17 +22,25 @@ import java.util.Locale;
  * the viewing identity, with previous/next navigation when the memberships do
  * not fit a single page. One identity can hold several membership types at
  * once (e.g. {@code vip} and {@code mvp}), so every type is its own row.
+ *
+ * <p>The inventory height grows with the memberships shown on the current page:
+ * five memberships fill a single row, ten span two rows, and so on, with any
+ * leftover slots (and the navigation row, when paging is needed) padded with
+ * a tooltip-less black glass pane.
  */
 public final class MembershipGui {
 
-    /** Number of membership slots per page; the last row is reserved for navigation. */
-    public static final int PAGE_SIZE = 45;
+    /** Columns in one inventory row, fixed by the Bukkit chest layout. */
+    private static final int COLUMNS = 9;
 
-    /** Slot of the previous-page button inside the navigation row. */
-    public static final int PREVIOUS_SLOT = 45;
+    /** Maximum rows a Bukkit chest inventory can display. */
+    private static final int MAX_ROWS = 6;
 
-    /** Slot of the next-page button inside the navigation row. */
-    public static final int NEXT_SLOT = 53;
+    /**
+     * Number of membership slots per page. Five rows of memberships, leaving the
+     * sixth row for navigation when more than one page is required.
+     */
+    public static final int PAGE_SIZE = (MAX_ROWS - 1) * COLUMNS;
 
     private static final DateTimeFormatter EXPIRY_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'", Locale.ROOT).withZone(ZoneOffset.UTC);
@@ -46,6 +54,9 @@ public final class MembershipGui {
      * Spigot/Paper, region thread on Folia). Safe to call from asynchronous
      * callbacks.
      *
+     * <p>The inventory is sized to the memberships on this page: one row per
+     * nine memberships, plus a navigation row when the GUI spans several pages.
+     *
      * @param player  the player viewing the GUI
      * @param entries every membership row, across all pages
      * @param page    the zero-based page to show, clamped into range
@@ -53,29 +64,40 @@ public final class MembershipGui {
     public static void open(Player player, List<MembershipEntry> entries, int page) {
         int pageCount = pageCount(entries.size());
         int clamped = Math.min(Math.max(page, 0), pageCount - 1);
+        boolean paginated = pageCount > 1;
 
         Schedulers.runForEntity(player, () -> {
-            MembershipGuiHolder holder = new MembershipGuiHolder(entries, clamped);
-            Inventory gui = Bukkit.createInventory(holder, 54,
+            int start = clamped * PAGE_SIZE;
+            int end = Math.min(start + PAGE_SIZE, entries.size());
+            int shown = end - start;
+
+            int contentRows = Math.max(1, (shown + COLUMNS - 1) / COLUMNS);
+            int rows = contentRows + (paginated ? 1 : 0);
+            int size = rows * COLUMNS;
+            int contentSlots = contentRows * COLUMNS;
+
+            int previousSlot = paginated ? contentSlots : -1;
+            int nextSlot = paginated ? contentSlots + COLUMNS - 1 : -1;
+
+            MembershipGuiHolder holder = new MembershipGuiHolder(entries, clamped, previousSlot, nextSlot);
+            Inventory gui = Bukkit.createInventory(holder, size,
                     "Memberships (" + (clamped + 1) + "/" + pageCount + ")");
             holder.setInventory(gui);
 
-            int start = clamped * PAGE_SIZE;
-            int end = Math.min(start + PAGE_SIZE, entries.size());
             for (int i = start; i < end; i++) {
                 gui.setItem(i - start, membershipItem(entries.get(i)));
             }
 
-            ItemStack filler = namedItem(new ItemStack(Material.BLACK_STAINED_GLASS_PANE), " ", List.of());
-            for (int slot = PAGE_SIZE; slot < 54; slot++) {
+            ItemStack filler = fillerItem();
+            for (int slot = shown; slot < size; slot++) {
                 gui.setItem(slot, filler);
             }
-            if (clamped > 0) {
-                gui.setItem(PREVIOUS_SLOT, namedItem(new ItemStack(Material.ARROW),
+            if (paginated && clamped > 0) {
+                gui.setItem(previousSlot, namedItem(new ItemStack(Material.ARROW),
                         ChatColor.YELLOW + "Previous Page", List.of()));
             }
-            if (clamped < pageCount - 1) {
-                gui.setItem(NEXT_SLOT, namedItem(new ItemStack(Material.ARROW),
+            if (paginated && clamped < pageCount - 1) {
+                gui.setItem(nextSlot, namedItem(new ItemStack(Material.ARROW),
                         ChatColor.YELLOW + "Next Page", List.of()));
             }
 
@@ -105,6 +127,20 @@ public final class MembershipGui {
                 : ChatColor.GRAY + "Expires: " + ChatColor.WHITE + EXPIRY_FORMAT.format(entry.endedTime()));
         return namedItem(SkullTextures.createHead(entry.texture()),
                 ChatColor.GOLD + entry.type(), lore);
+    }
+
+    /**
+     * Builds the black glass pane used to pad empty slots. The tooltip is
+     * hidden so the pane shows no hover text at all.
+     */
+    private static ItemStack fillerItem() {
+        ItemStack filler = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
+        ItemMeta meta = filler.getItemMeta();
+        if (meta != null) {
+            meta.setHideTooltip(true);
+            filler.setItemMeta(meta);
+        }
+        return filler;
     }
 
     /**
