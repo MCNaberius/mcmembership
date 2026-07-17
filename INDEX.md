@@ -18,4 +18,7 @@ Structural index for MCMembership. See [`README.md`](README.md) for goals, setup
 
 ## Documentation
 
+- [`wiki/requirements.md`](wiki/requirements.md): Functional and non functional requirements.
 - [`wiki/api.md`](wiki/api.md): Developer API usage — integrating another plugin with MCMembership.
+- [`wiki/environment.md`](wiki/environment.md): Build and publish environment variables and infrastructure examples.
+- [`wiki/system.md`](wiki/system.md): System architecture and runtime behavior.
