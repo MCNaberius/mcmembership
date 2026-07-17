@@ -29,9 +29,9 @@ public class MembershipGuiListener implements Listener {
         if (event.getClickedInventory() != event.getInventory()) {
             return;
         }
-        if (event.getSlot() == MembershipGui.PREVIOUS_SLOT && holder.getPage() > 0) {
+        if (event.getSlot() == holder.getPreviousSlot() && holder.getPage() > 0) {
             MembershipGui.open(player, holder.getEntries(), holder.getPage() - 1);
-        } else if (event.getSlot() == MembershipGui.NEXT_SLOT
+        } else if (event.getSlot() == holder.getNextSlot()
                 && holder.getPage() < MembershipGui.pageCount(holder.getEntries().size()) - 1) {
             MembershipGui.open(player, holder.getEntries(), holder.getPage() + 1);
         }
