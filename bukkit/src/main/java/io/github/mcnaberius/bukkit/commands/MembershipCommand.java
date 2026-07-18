@@ -6,7 +6,7 @@ import io.github.mcnaberius.bukkit.config.MembershipTypeTextures;
 import io.github.mcnaberius.bukkit.gui.MembershipEntry;
 import io.github.mcnaberius.bukkit.gui.MembershipGui;
 import io.github.mcnaberius.common.MCMembershipProvider;
-import io.github.mcoriax.common.MCIdentityProvider;
+import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
