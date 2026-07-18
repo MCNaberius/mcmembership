@@ -19,17 +19,18 @@ export GITHUB_ACTOR=your_github_username
 export GITHUB_TOKEN=your_github_token
 ```
 
-## Optional jar export paths
+## Optional jar export path
 
-Each platform module exposes an `exportJar` task that copies the freshly built plugin jar to a
-local path, for example a test server `plugins/` folder. Each path is optional; when unset the
-export step is skipped.
+The `platforms:engine` module builds the single universal jar distributed for every platform, and
+it exposes an `exportJar` task that copies the freshly built jar to a local path — for example a
+test server `plugins/` folder — after a build. The path is optional; when unset the export step is
+skipped. (The former per-platform `SPIGOTMC_PLUGIN_JAR_PATH`, `PAPERMC_PLUGIN_JAR_PATH`, and
+`FOLIAMC_PLUGIN_JAR_PATH` variables were removed together with the per-platform export tasks, since
+the engine now produces the one distributed jar.)
 
 ```bash
-# Copy the built jar for the matching platform to this path after a build.
-export SPIGOTMC_PLUGIN_JAR_PATH=your_spigot_server_plugins_path
-export PAPERMC_PLUGIN_JAR_PATH=your_paper_server_plugins_path
-export FOLIAMC_PLUGIN_JAR_PATH=your_folia_server_plugins_path
+# Copy the built universal jar to this path after a build (e.g. a test server plugins/ folder).
+export ENGINE_PLUGIN_JAR_PATH=your_server_plugins_path
 ```
 
 ## External database examples
