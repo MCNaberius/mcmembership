@@ -10,10 +10,11 @@ Structural index for MCMembership. See [`README.md`](README.md) for goals, setup
 - [`platforms/spigotmc/`](platforms/spigotmc): SpigotMC entry point — installs the classic Bukkit scheduler and shades the shared modules into `MCMembershipSpigotMC`.
 - [`platforms/papermc/`](platforms/papermc): PaperMC entry point — installs the classic Bukkit scheduler and shades the shared modules into `MCMembershipPaperMC`.
 - [`platforms/foliamc/`](platforms/foliamc): Folia entry point — installs the region-aware async scheduler and shades the shared modules into `MCMembershipFoliaMC`.
+- [`platforms/engine/`](platforms/engine): Universal "central loader" and the **only distributed artifact**. Detects the server (SpigotMC, PaperMC, or Folia) at enable time via reflection, installs the matching scheduler, and shades the shared modules together with all three platform entry points into a single `MCMembership` jar.
 
 ## Build
 
-- `build.gradle`, `settings.gradle`, `gradle.properties`: Gradle multi-module build configuration and project identity/version. Publishing is centralized in the root `build.gradle`; only `api`, `common`, and `bukkit` publish to GitHub Packages, while the platform modules produce shaded plugin jars.
+- `build.gradle`, `settings.gradle`, `gradle.properties`: Gradle multi-module build configuration and project identity/version. Publishing is centralized in the root `build.gradle`; only `api`, `common`, and `bukkit` publish to GitHub Packages. The platform modules build thin shaded jars that the `platforms/engine` module bundles into the single universal `MCMembership` jar that is distributed.
 - `gradle/libs.versions.toml`: Centralized dependency version catalog.
 
 ## Documentation

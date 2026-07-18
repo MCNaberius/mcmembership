@@ -15,11 +15,12 @@ This project follows a modular architecture to ensure separation of concerns and
 - **`api/`**: Defines the core interfaces and data models. It serves as the primary entry point for other plugins or extensions to interact with the membership system.
 - **`common/`**: Contains the core business logic, including the `MCMembershipManager` for caching and state management, and the `IMembershipDatabase` implementations (SQLite, MySQL, PostgreSQL, MongoDB).
 - **`bukkit/`**: The shared Bukkit implementation reused by every platform — the abstract plugin bootstrap, the MCIdentity integration listener, and a platform-agnostic scheduler abstraction. It is compiled against the plain Spigot API so a single module can back all three platforms.
-- **`platforms/spigotmc/`**, **`platforms/papermc/`**, **`platforms/foliamc/`**: Thin platform entry points. Each installs the scheduler appropriate for its platform and shades the shared modules into one plugin jar (`MCMembershipSpigotMC`, `MCMembershipPaperMC`, `MCMembershipFoliaMC`).
+- **`platforms/spigotmc/`**, **`platforms/papermc/`**, **`platforms/foliamc/`**: Thin platform entry points. Each installs the scheduler appropriate for its platform (`MCMembershipSpigotMC`, `MCMembershipPaperMC`, `MCMembershipFoliaMC`).
+- **`platforms/engine/`**: The universal "central loader" — the single distributed jar. It detects the server (SpigotMC, PaperMC, or Folia) at enable time, installs the matching scheduler, and shades the shared modules and all three platform entry points into one `MCMembership` jar.
 
 ## Features
 
-- **Multi-Platform**: One shared implementation targets SpigotMC, PaperMC, and Folia with no duplicated logic; each platform produces its own plugin artifact.
+- **Multi-Platform**: One shared implementation targets SpigotMC, PaperMC, and Folia with no duplicated logic, packaged as a single universal jar that detects the server at enable time and installs the matching scheduler.
 - **MCIdentity Integration**: Memberships are keyed to the active identity UUID (account type `identity`, `AccountTypes.IDENTITY` in the `api` module), loaded when an identity is equipped and evicted when it is unequipped.
 - **Open Account Types**: The account type is free-form, so other plugins can bind memberships to their own entities — a clan plugin can use the type `clan` keyed by the clan UUID, a guild plugin the type `guild` keyed by the guild UUID, and so on. Each clan and each guild then has its own memberships, exactly like each identity does. See [Developer API Usage](wiki/api.md).
 - **Membership Management**: Support for granting, revoking, and querying active memberships with expiration dates.
@@ -52,7 +53,7 @@ This project follows a modular architecture to ensure separation of concerns and
 ./gradlew build
 ```
 
-The plugin jar for each platform is produced under `platforms/<platform>/build/libs/`.
+The single universal plugin jar is produced under `platforms/engine/build/libs/`. It runs on SpigotMC, PaperMC, and Folia, detecting the server automatically at enable time.
 
 ### Commands
 
