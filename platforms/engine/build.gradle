@@ -101,8 +101,24 @@ tasks.register('exportJar') {
     def exportPath = System.getenv("ENGINE_PLUGIN_JAR_PATH")
     def projectName = rootProject.name
     def shadowJarFile = shadowJar.archiveFile
+    def rootBuildDir = rootProject.layout.buildDirectory.get().asFile
 
     doLast {
+        // Export to root build directory
+        if (!rootBuildDir.exists()) {
+            rootBuildDir.mkdirs()
+        }
+        def sourceFile = shadowJarFile.get().asFile
+        def rootTargetFile = new File(rootBuildDir, sourceFile.name)
+
+        java.nio.file.Files.copy(
+            sourceFile.toPath(),
+            rootTargetFile.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+        )
+        println "Exported ${sourceFile.name} to root build directory"
+
+        // Export to local test server path if environment variable is provided
         if (exportPath != null && !exportPath.isEmpty()) {
             def destDir = new File(exportPath)
             if (destDir.exists() && destDir.isDirectory()) {
@@ -115,7 +131,6 @@ tasks.register('exportJar') {
                 }
 
                 // Copy the new jar using Java NIO for Configuration Cache compatibility
-                def sourceFile = shadowJarFile.get().asFile
                 def targetFile = new File(destDir, sourceFile.name)
 
                 java.nio.file.Files.copy(

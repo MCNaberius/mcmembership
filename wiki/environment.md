@@ -22,9 +22,9 @@ export GITHUB_TOKEN=your_github_token
 ## Optional jar export path
 
 The `platforms:engine` module builds the single universal jar distributed for every platform, and
-it exposes an `exportJar` task that copies the freshly built jar to a local path — for example a
-test server `plugins/` folder — after a build. The path is optional; when unset the export step is
-skipped. (The former per-platform `SPIGOTMC_PLUGIN_JAR_PATH`, `PAPERMC_PLUGIN_JAR_PATH`, and
+it exposes an `exportJar` task that copies the freshly built jar to the repository root `build/`
+directory after a build, and additionally to a local path — for example a test server `plugins/`
+folder — when one is set. The local path is optional; when unset, only the root `build/` copy is made. (The former per-platform `SPIGOTMC_PLUGIN_JAR_PATH`, `PAPERMC_PLUGIN_JAR_PATH`, and
 `FOLIAMC_PLUGIN_JAR_PATH` variables were removed together with the per-platform export tasks, since
 the engine now produces the one distributed jar.)
 
