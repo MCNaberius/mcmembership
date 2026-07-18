@@ -1,8 +1,9 @@
 # System Architecture
 
 MCMembership is a modular, multi platform Bukkit plugin. One shared implementation backs
-SpigotMC, PaperMC, and Folia, and each platform ships a thin entry point that shades the shared
-modules into a single plugin jar.
+SpigotMC, PaperMC, and Folia. Each platform provides a thin entry point, and the `engine` module
+bundles all of them plus the shared modules into a single universal jar — the only distributed
+artifact — that detects the running server at enable time and installs the matching scheduler.
 
 ## Modules
 
@@ -11,13 +12,16 @@ modules into a single plugin jar.
 | `api` | `:api` | Yes (`io.github.mcnaberius:api`) | Core interfaces and immutable data models, including the `AccountTypes` constants. The integration surface for other plugins. |
 | `common` | `:common` | Yes (`io.github.mcnaberius:common`) | Business logic: the `MCMembershipManager` cache and state, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB). |
 | `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:bukkit`) | Shared Bukkit layer: the abstract plugin bootstrap, the MCIdentity integration listener, the `/membership` command and GUI, and the scheduler abstraction. Compiled against the plain Spigot API. |
-| `platforms/spigotmc` | `:platforms:spigotmc` | No | SpigotMC entry point; installs the classic Bukkit scheduler and shades the shared modules into `MCMembershipSpigotMC`. |
-| `platforms/papermc` | `:platforms:papermc` | No | PaperMC entry point; shades the shared modules into `MCMembershipPaperMC`. |
-| `platforms/foliamc` | `:platforms:foliamc` | No | Folia entry point; installs the region aware scheduler and shades the shared modules into `MCMembershipFoliaMC`. |
+| `platforms/spigotmc` | `:platforms:spigotmc` | No | SpigotMC entry point; installs the classic Bukkit scheduler. Built as a thin jar (`MCMembershipSpigotMC`) bundled by the engine. |
+| `platforms/papermc` | `:platforms:papermc` | No | PaperMC entry point; installs the classic Bukkit scheduler. Built as a thin jar (`MCMembershipPaperMC`) bundled by the engine. |
+| `platforms/foliamc` | `:platforms:foliamc` | No | Folia entry point; installs the region aware scheduler. Built as a thin jar bundled by the engine. |
+| `platforms/engine` | `:platforms:engine` | No | Universal "central loader" and the only distributed artifact. Detects the server at enable time, installs the matching scheduler, and shades the shared modules and all three platform entry points into one `MCMembership` jar. |
 
-Dependency direction: `api` ← `common` ← `bukkit` ← { `spigotmc`, `papermc`, `foliamc` }.
+Dependency direction: `api` ← `common` ← `bukkit` ← { `spigotmc`, `papermc`, `foliamc` } ← `engine`.
 Modules reference each other with Gradle `project(':...')` references, so one build compiles the
-whole project with no intermediate publishing step.
+whole project with no intermediate publishing step. The platform modules now compile the shared
+modules `compileOnly`, so their jars are thin; the `engine` shades `api`/`common`/`bukkit` exactly
+once and bundles the three thin platform jars.
 
 ## Platform abstraction
 
