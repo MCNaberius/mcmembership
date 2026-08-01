@@ -4,9 +4,9 @@ Structural index for MCMembership. See [`README.md`](README.md) for goals, setup
 
 ## Modules
 
-- [`api/`](api): Core interfaces and data models, including the `AccountTypes` constants. Public entry point for other plugins to interact with the membership system.
+- [`api/`](api): Core interfaces and data models, including the `AccountTypes` constants and the platform-free `IdentitySource` / `IdentityBindingListener` contracts. Public entry point for other plugins to interact with the membership system.
 - [`common/`](common): Core business logic — `MCMembershipManager` (caching and state) and the `IMembershipDatabase` implementations (SQLite, MySQL, PostgreSQL, MongoDB).
-- [`bukkit/`](bukkit): Shared Bukkit implementation reused by every platform — the abstract plugin bootstrap, the MCIdentity integration listener, the `/membership` GUI command, and the platform-agnostic scheduler abstraction. Compiled against the plain Spigot API.
+- [`bukkit/`](bukkit): Shared Bukkit implementation reused by every platform — the abstract plugin bootstrap, the `MCIdentityBridge` that binds the MCIdentity plugin reflectively at runtime, the integration listener it feeds, the `/membership` GUI command, and the platform-agnostic scheduler abstraction. Compiled against the plain Spigot API; MCIdentity is never on the compile classpath.
 - [`platforms/spigotmc/`](platforms/spigotmc): SpigotMC entry point — installs the classic Bukkit scheduler and shades the shared modules into `MCMembershipSpigotMC`.
 - [`platforms/papermc/`](platforms/papermc): PaperMC entry point — installs the classic Bukkit scheduler and shades the shared modules into `MCMembershipPaperMC`.
 - [`platforms/foliamc/`](platforms/foliamc): Folia entry point — installs the region-aware async scheduler and shades the shared modules into `MCMembershipFoliaMC`.

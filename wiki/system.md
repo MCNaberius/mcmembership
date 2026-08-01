@@ -31,13 +31,38 @@ Paper install the classic Bukkit scheduler; Folia installs a region aware schedu
 and player operations are always dispatched to the thread that owns the player, so the same GUI
 and listener code is safe on every platform.
 
+## Platform detection
+
+The engine picks its scheduler from marker classes probed with `Class.forName`, ordered from the
+most specific server to the least, because each flavour is a superset of the next:
+
+| Flavour | Markers | Scheduler |
+| --- | --- | --- |
+| Folia | `io.papermc.paper.threadedregions.RegionizedServer` | Region aware async scheduler |
+| Paper | `com.destroystokyo.paper.event.server.AsyncTabCompleteEvent`, `io.papermc.paper.configuration.GlobalConfiguration`, `com.destroystokyo.paper.PaperConfig` | Classic Bukkit scheduler |
+| Spigot | none — the fallback when nothing more specific matches | Classic Bukkit scheduler |
+
+A flavour matches when *any* of its markers resolves, so detection survives a server moving or
+removing one: Paper dropped `com.destroystokyo.paper.PaperConfig` in 1.19, which is why the
+Paper API event class is the primary marker and the configuration classes are secondary. The
+engine compiles against the Folia API alone — the superset of all three — so no Spigot or Paper
+artifact is on its classpath.
+
 ## MCIdentity integration
 
 MCMembership binds memberships to the active identity rather than the raw player account. When
 a player equips an identity, the integration listener keys membership state to the identity
 UUID with account type `identity` (`AccountTypes.IDENTITY`), loading it into the cache; when the
-identity is unequipped, the state is evicted. The MCIdentity classes are consumed `compileOnly`
-and provided by the server at runtime, so nothing from MCIdentity is shaded into the plugin jar.
+identity is unequipped, the state is evicted.
+
+MCIdentity is **not** a compile dependency. `MCIdentityBridge` in the `bukkit` module resolves
+the core plugin's provider and its equip/unequip events reflectively through the core plugin's
+own classloader, which `depend: [MCIdentity]` guarantees is loaded first. The rest of the code
+sees only the platform-free `IdentitySource` and `IdentityBindingListener` contracts from the
+`api` module. This keeps MCIdentity out of the build entirely — no artifact, no GitHub Packages
+credentials to compile — and lets one jar run against any compatible MCIdentity release. Every
+failure path degrades to an empty result: a missing or incompatible core logs once at enable
+time and leaves identity lookups unavailable instead of preventing the plugin from enabling.
 
 ## Caching and persistence
 
