@@ -1,9 +1,11 @@
 package io.github.mcnaberius.bukkit;
 
 import io.github.mcnaberius.api.database.IMembershipDatabase;
+import io.github.mcnaberius.api.identity.IdentitySource;
 import io.github.mcnaberius.bukkit.commands.MembershipCommand;
 import io.github.mcnaberius.bukkit.config.MembershipTypeTextures;
 import io.github.mcnaberius.bukkit.gui.MembershipGuiListener;
+import io.github.mcnaberius.bukkit.identity.MCIdentityBridge;
 import io.github.mcnaberius.bukkit.scheduler.PlatformScheduler;
 import io.github.mcnaberius.bukkit.scheduler.PlatformTask;
 import io.github.mcnaberius.bukkit.scheduler.Schedulers;
@@ -18,6 +20,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.util.Optional;
 import java.util.logging.Logger;
 
 /**
@@ -86,16 +89,24 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         this.manager = new MCMembershipManager(database);
         this.provider = new MCMembershipProvider(this.manager, database);
 
-        // Bind membership data to the active MCIdentity identity (account type "identity").
-        getServer().getPluginManager().registerEvents(
-                new MCMembershipIdentityListener(this.provider, this.manager), this);
+        // Bind membership data to the active MCIdentity identity (account type
+        // "identity"). MCIdentity is resolved reflectively through its own
+        // classloader, so it is never on this plugin's compile classpath; when it
+        // cannot be bound the plugin keeps running with identity lookups
+        // unavailable rather than failing to enable.
+        Optional<MCIdentityBridge> bridge = MCIdentityBridge.resolve(
+                this, getServer().getPluginManager().getPlugin(MCIdentityBridge.CORE_PLUGIN_NAME));
+        bridge.ifPresent(identities ->
+                identities.subscribe(new MCMembershipIdentityListener(this.provider, this.manager)));
+        IdentitySource identities = bridge.map(IdentitySource.class::cast)
+                .orElseGet(IdentitySource::unavailable);
 
         // The /membership GUI, showing the active identity's memberships.
         getServer().getPluginManager().registerEvents(new MembershipGuiListener(), this);
         PluginCommand membership = getCommand("membership");
         if (membership != null) {
             membership.setExecutor(new MembershipCommand(
-                    this.provider, MembershipTypeTextures.parse(getConfig()), logger));
+                    this.provider, identities, MembershipTypeTextures.parse(getConfig()), logger));
         }
 
         // Periodically evict expired memberships from the cache, using the
