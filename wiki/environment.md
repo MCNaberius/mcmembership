@@ -7,15 +7,17 @@ variables below cover the build and the optional external databases.
 
 ## Build and publish variables
 
-GitHub Packages authentication is required to resolve the MCIdentity `compileOnly` artifacts
-and to publish the `api`, `common`, and `bukkit` libraries. The token needs the
-`read:packages` scope to build and `write:packages` to publish.
+Building needs no credentials. MCIdentity is bound reflectively at runtime rather than compiled
+against, so `./gradlew build` resolves only public repositories.
+
+GitHub Packages authentication is required solely to **publish** the `api`, `common`, and
+`bukkit` libraries. The token needs the `write:packages` scope.
 
 ```bash
 # GitHub account name used for GitHub Packages authentication.
 export GITHUB_ACTOR=your_github_username
 
-# GitHub token with read:packages (build) and write:packages (publish) scopes.
+# GitHub token with the write:packages scope. Only needed to publish.
 export GITHUB_TOKEN=your_github_token
 ```
 

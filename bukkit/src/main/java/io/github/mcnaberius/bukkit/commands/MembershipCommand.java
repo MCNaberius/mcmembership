@@ -1,12 +1,12 @@
 package io.github.mcnaberius.bukkit.commands;
 
+import io.github.mcnaberius.api.identity.IdentitySource;
 import io.github.mcnaberius.api.model.AccountTypes;
 import io.github.mcnaberius.api.model.Membership;
 import io.github.mcnaberius.bukkit.config.MembershipTypeTextures;
 import io.github.mcnaberius.bukkit.gui.MembershipEntry;
 import io.github.mcnaberius.bukkit.gui.MembershipGui;
 import io.github.mcnaberius.common.MCMembershipProvider;
-import io.github.mcoriax.mcidentity.common.MCIdentityProvider;
 
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -35,6 +35,11 @@ public class MembershipCommand implements CommandExecutor {
     private final MCMembershipProvider provider;
 
     /**
+     * The active identity lookup, bound to the identity plugin at runtime.
+     */
+    private final IdentitySource identities;
+
+    /**
      * Per-membership-type head textures from {@code config.yml}.
      */
     private final MembershipTypeTextures textures;
@@ -47,11 +52,14 @@ public class MembershipCommand implements CommandExecutor {
     /**
      * Constructs the command.
      * @param provider The membership provider.
+     * @param identities The active identity lookup.
      * @param textures The per-type head textures.
      * @param logger The plugin logger for error reporting.
      */
-    public MembershipCommand(MCMembershipProvider provider, MembershipTypeTextures textures, Logger logger) {
+    public MembershipCommand(MCMembershipProvider provider, IdentitySource identities,
+                             MembershipTypeTextures textures, Logger logger) {
         this.provider = provider;
+        this.identities = identities;
         this.textures = textures;
         this.logger = logger;
     }
@@ -62,12 +70,12 @@ public class MembershipCommand implements CommandExecutor {
             sender.sendMessage(ChatColor.RED + "Only players can open the membership GUI.");
             return true;
         }
-        if (!MCIdentityProvider.hasDatabase()) {
+        if (!identities.isReady()) {
             player.sendMessage(ChatColor.RED + "The identity system is not ready yet. Try again in a moment.");
             return true;
         }
 
-        MCIdentityProvider.instance.getActiveIdentity(player.getUniqueId())
+        identities.activeIdentity(player.getUniqueId())
                 .thenAccept(optIdentity -> optIdentity.ifPresentOrElse(
                         identityUuid -> openFor(player, identityUuid),
                         () -> player.sendMessage(ChatColor.RED

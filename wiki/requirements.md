@@ -7,8 +7,9 @@ application.
 ## Runtime requirements
 
 - **Java 25** or newer on the server that runs the plugin.
-- A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.1.x` API line. Deploy the
-  platform jar that matches the server.
+- A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.1.x` API line. Deploy the single
+  universal `MCMembership` jar; it detects the server at enable time, so there is no
+  per-platform jar to choose.
 - The **MCIdentity** plugin (`MCOriax/mcidentity`) installed on the server. It is a hard
   dependency declared as `depend: [MCIdentity]` in every platform `plugin.yml`, so MCIdentity
   always initializes first.
@@ -19,7 +20,8 @@ application.
 
 - The bundled **Gradle wrapper**. No system Gradle is required.
 - A **Java 25** toolchain. The Gradle build provisions its own JDK 25 toolchain.
-- **GitHub Packages credentials** to resolve the MCIdentity `compileOnly` artifacts and to
+- **No credentials to build.** MCIdentity is bound reflectively at runtime, so no MCIdentity
+  artifact is resolved at compile time. **GitHub Packages credentials** are needed only to
   publish the `api`, `common`, and `bukkit` libraries. See
   [`environment.md`](environment.md) for the variables involved.
 
@@ -45,7 +47,8 @@ application.
 ## Non functional requirements
 
 - **Multi platform.** One shared implementation targets SpigotMC, PaperMC, and Folia with no
-  duplicated logic. Each platform produces its own plugin artifact.
+  duplicated logic, distributed as a single universal jar. The platform modules build thin
+  jars that the `engine` bundles; only the engine jar is released.
 - **Thread safety.** Inventory access always runs on the thread that owns the player (the main
   thread on Spigot and Paper, the region thread on Folia) through the scheduler abstraction.
 - **Performance.** A `ConcurrentHashMap` based cache with periodic eviction of expired entries

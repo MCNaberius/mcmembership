@@ -14,8 +14,8 @@ This project follows a modular architecture to ensure separation of concerns and
 
 - **`api/`**: Defines the core interfaces and data models. It serves as the primary entry point for other plugins or extensions to interact with the membership system.
 - **`common/`**: Contains the core business logic, including the `MCMembershipManager` for caching and state management, and the `IMembershipDatabase` implementations (SQLite, MySQL, PostgreSQL, MongoDB).
-- **`bukkit/`**: The shared Bukkit implementation reused by every platform — the abstract plugin bootstrap, the MCIdentity integration listener, and a platform-agnostic scheduler abstraction. It is compiled against the plain Spigot API so a single module can back all three platforms.
-- **`platforms/spigotmc/`**, **`platforms/papermc/`**, **`platforms/foliamc/`**: Thin platform entry points. Each installs the scheduler appropriate for its platform (`MCMembershipSpigotMC`, `MCMembershipPaperMC`, `MCMembershipFoliaMC`).
+- **`bukkit/`**: The shared Bukkit implementation reused by every platform — the abstract plugin bootstrap, the MCIdentity integration (bound reflectively at runtime, never compiled against), and a platform-agnostic scheduler abstraction. It is compiled against the plain Spigot API so a single module can back all three platforms.
+- **`platforms/spigotmc/`**, **`platforms/papermc/`**, **`platforms/foliamc/`**: Thin platform entry points. Each installs the scheduler appropriate for its platform (`MCMembershipSpigotMC`, `MCMembershipPaperMC`, `MCMembershipFoliaMC`). They compile the shared modules `compileOnly`, so their jars carry only their own entry point and are bundled by the engine rather than distributed.
 - **`platforms/engine/`**: The universal "central loader" — the single distributed jar. It detects the server (SpigotMC, PaperMC, or Folia) at enable time, installs the matching scheduler, and shades the shared modules and all three platform entry points into one `MCMembership` jar.
 
 ## Features
@@ -52,6 +52,8 @@ This project follows a modular architecture to ensure separation of concerns and
 ```bash
 ./gradlew build
 ```
+
+No credentials are required to build: the server platform APIs and MCIdentity are all reached by runtime reflection rather than compiled against.
 
 The single universal plugin jar is produced under `platforms/engine/build/libs/`. It runs on SpigotMC, PaperMC, and Folia, detecting the server automatically at enable time.
 

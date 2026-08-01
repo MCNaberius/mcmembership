@@ -1,13 +1,9 @@
 package io.github.mcnaberius.bukkit;
 
+import io.github.mcnaberius.api.identity.IdentityBindingListener;
 import io.github.mcnaberius.api.model.AccountTypes;
 import io.github.mcnaberius.common.MCMembershipManager;
 import io.github.mcnaberius.common.MCMembershipProvider;
-import io.github.mcoriax.mcidentity.bukkit.event.MCIdentityEquipEvent;
-import io.github.mcoriax.mcidentity.bukkit.event.MCIdentityUnequipEvent;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
 
 import java.util.UUID;
 
@@ -20,8 +16,13 @@ import java.util.UUID;
  * cache when it is equipped and evicts it when it is unequipped, mirroring the
  * "load on equip, unload on unequip" contract from the MCIdentity API guide.
  * </p>
+ * <p>
+ * The MCIdentity events themselves are subscribed reflectively by
+ * {@link io.github.mcnaberius.bukkit.identity.MCIdentityBridge}, so this class
+ * reacts to plain identity UUIDs and carries no dependency on the core plugin.
+ * </p>
  */
-public class MCMembershipIdentityListener implements Listener {
+public class MCMembershipIdentityListener implements IdentityBindingListener {
 
     /**
      * Account type used to key memberships to an MCIdentity identity.
@@ -53,11 +54,10 @@ public class MCMembershipIdentityListener implements Listener {
     /**
      * Warms the membership cache for the identity a player just equipped.
      *
-     * @param event the equip event carrying the identity UUID
+     * @param identityUuid the identity that was equipped
      */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onIdentityEquip(MCIdentityEquipEvent event) {
-        UUID identityUuid = event.getIdentityUuid();
+    @Override
+    public void onIdentityEquipped(UUID identityUuid) {
         // Bind the data to the identity, not the human behind it.
         provider.getAccountMemberships(ACCOUNT_TYPE, identityUuid.toString());
     }
@@ -65,11 +65,10 @@ public class MCMembershipIdentityListener implements Listener {
     /**
      * Evicts the membership cache for the identity a player just unequipped.
      *
-     * @param event the unequip event carrying the identity UUID
+     * @param identityUuid the identity that was unequipped
      */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onIdentityUnequip(MCIdentityUnequipEvent event) {
-        UUID identityUuid = event.getIdentityUuid();
+    @Override
+    public void onIdentityUnequipped(UUID identityUuid) {
         manager.invalidateCache(ACCOUNT_TYPE, identityUuid.toString());
     }
 }
