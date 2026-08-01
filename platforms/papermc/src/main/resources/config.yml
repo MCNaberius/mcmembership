@@ -13,7 +13,7 @@ types:
 database:
   # Type of database: sqlite, mysql, postgresql, mongodb
   type: "sqlite"
-  
+
   sqlite:
     file: "mcmembership.db"
 
