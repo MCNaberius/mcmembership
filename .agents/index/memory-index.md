@@ -14,6 +14,12 @@ description: Index of MCMembership's memory — current repository state and the
 |---|---|
 | [`../memory/state/repository-state.md`](../memory/state/repository-state.md) | The repository's current known state — stack, what the instruction system contains, what is not built, and the next step. |
 
+## Decisions
+
+| File | Purpose |
+|---|---|
+| [`../memory/decisions/branch-convention-recovery.md`](../memory/decisions/branch-convention-recovery.md) | Why the MCIdentity-optional work first landed on a tool-named branch, and the decision to rebuild it as a stack — the auto-activation diagnostic report. |
+
 ## Tasks
 
 | File | Purpose |

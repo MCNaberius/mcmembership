@@ -58,14 +58,14 @@ identity UUID with no other binding available.
 
 ## Task list
 
-| # | Title | Scope | Branch | Base | Files / areas |
-|---|---|---|---|---|---|
-| 1 | Task record | This file — the plan, before the work | `chore/mcidentity-optional-plan` | `master` | `.agents/memory/tasks/`, `.agents/index/memory-index.md` |
-| 2 | Platform API bump | Latest spigot, paper and folia APIs | `build/platform-api` | 1 | `bukkit/build.gradle`, `platforms/*/build.gradle` |
-| 3 | The account contract | `AccountTypes.PLAYER` and `MembershipAccountSource` | `feat/account-source` | 2 | `api/` |
-| 4 | The optional binding | Source selection, player listener, command wiring, `softdepend` | `feat/account-binding` | 3 | `bukkit/`, `platforms/*/plugin.yml`, tests |
-| 5 | Documentation | Both wiki trees brought in line with the code | `docs/mcidentity-optional` | 4 | `README.md`, `wiki/`, `.agents/wiki/` |
-| 6 | Release | Memory state, index rows, the closing entry | `chore/mcidentity-optional-release` | 5 | `.agents/memory/`, `.agents/index/` |
+| # | Title | Scope | Branch | Base | Files / areas | PR |
+|---|---|---|---|---|---|---|
+| 1 | Task record | This file — the plan, before the work | `chore/mcidentity-optional-plan` | `master` | `.agents/memory/tasks/`, `.agents/index/memory-index.md` | #19 |
+| 2 | Platform API bump | Latest spigot, paper and folia APIs | `build/platform-api` | 1 | `bukkit/build.gradle`, `platforms/*/build.gradle` | #20 |
+| 3 | The account contract | `AccountTypes.PLAYER` and `MembershipAccountSource` | `feat/account-source` | 2 | `api/` | #21 |
+| 4 | The optional binding | Source selection, player listener, command wiring, `softdepend` | `feat/account-binding` | 3 | `bukkit/`, `platforms/*/plugin.yml`, tests | #22 |
+| 5 | Documentation | Both wiki trees brought in line with the code | `docs/mcidentity-optional` | 4 | `README.md`, `wiki/`, `.agents/wiki/` | #23 |
+| 6 | Release | Memory state, index rows, the closing entry | `chore/mcidentity-optional-release` | 5 | `.agents/memory/`, `.agents/index/` | #24 |
 
 Task 1 branches from `master` and task `k` from task `k-1`, so every branch already contains
 everything before it and the merges stay conflict-free — `{shared}/planning/task-workflow.md`
@@ -205,3 +205,35 @@ guarantees load order only when MCIdentity is installed, that its absence select
 binding rather than being a failure, and that a hard `depend` must never be restored — with
 a pointer to the four structure tests that enforce it.
 
+### Task 6 — the release
+
+No version bump and no `wiki/logs/` entry: `project-version` stays `1.1.0`, and a version
+directory is a version claim needing explicit approval.
+
+* `.agents/memory/state/repository-state.md` — stack, test count, the 26.2 API line, the
+  optional binding, and a next step naming the six-branch stack.
+* `.agents/memory/decisions/branch-convention-recovery.md` — new. The auto-activation
+  diagnostic: this work first landed on `claude/dazzling-heisenberg-ad40tl`, because a
+  harness-injected branch assignment was mis-read as a precedence-1 user instruction when
+  `{shared}/rules/auto-activation.md` ranks tool-injected defaults *below* rules. Recorded
+  rather than left in the session, since the next session starts by reading memory and this
+  is a failure an agent will meet again.
+* `.agents/index/memory-index.md` — a new **Decisions** section carrying that row.
+* This record closed out below.
+
+The repository's configuration was deliberately left alone. `AGENTS.md` mirrors the shared
+trigger table correctly and activation succeeded; it did not cause the failure. The real gap
+belongs to the shared set and is raised as a `shared` discovery finding.
+
+## State
+
+**Done**, as a six-branch stack off `master` (`82c5786`), opened as #19 → #24: `chore/mcidentity-optional-plan` →
+`build/platform-api` → `feat/account-source` → `feat/account-binding` →
+`docs/mcidentity-optional` → `chore/mcidentity-optional-release`. The tool-named branch this
+work first landed on is deleted, locally and on the remote.
+
+Verified: `./gradlew clean build` green, 32 tests across 9 classes, 0 failures; the shaded
+`MCMembership-1.1.0.jar` carries one `plugin.yml` and it declares `softdepend`.
+
+Not verified: either binding on a live server — no test can equip an identity or join a
+server. Not done: no pull requests (§F gates those on an explicit yes) and no version bump.

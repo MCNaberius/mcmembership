@@ -5,7 +5,7 @@ description: MCMembership's known state after the agent instruction system was s
 
 # Repository State
 
-*Last updated: the `docs/agents-setup` branch, on project version 1.1.0.*
+*Last updated: the MCIdentity-optional work, on project version 1.1.0.*
 
 ## What this repository is
 
@@ -16,13 +16,22 @@ licensed to MCNaberius (2026). Version `1.1.0`, unchanged by the setup.
 ## The stack, as verified
 
 * Seven modules: `api`, `common`, `bukkit`, `platforms/{spigotmc,papermc,foliamc,engine}`.
-* `./gradlew build` passes end to end: 7 test classes across `common`, `bukkit`, the three
-  platform modules and the engine, then the shaded `MCMembership-1.1.0.jar` exported to the
-  root `build/` directory. No credentials were needed.
+* `./gradlew build` passes end to end: 9 test classes and 32 tests across `api`, `common`,
+  `bukkit`, the three platform modules and the engine, then the shaded
+  `MCMembership-1.1.0.jar` exported to the root `build/` directory. No credentials were
+  needed. `api` has had a test source set since the account contract landed.
 * Java 25 toolchain provisioned by the build; configuration cache, parallel execution and
   the build cache all on.
+* Server APIs are on the **26.2** line: `spigot-api 26.2-R0.1-SNAPSHOT`,
+  `paper-api 26.2.build.+`, `folia-api 26.2.build.7-beta` — Folia publishes no 26.2 stable,
+  so its newest is a beta.
 * MCIdentity and the server flavour are bound by runtime reflection, never compiled
   against.
+* **MCIdentity is optional** (`softdepend`). `AbstractMCMembershipPlugin.bindAccountSource()`
+  picks the binding once at enable time: account type `identity` keyed by the identity UUID
+  where MCIdentity resolves, `player` keyed by the player UUID where it does not, each with
+  its own cache listener. `MembershipAccountSource` in `api` carries the pair, and
+  `getAccountSource()` exposes it to consumers.
 
 ## What the instruction system now contains
 
@@ -41,12 +50,17 @@ licensed to MCNaberius (2026). Version `1.1.0`, unchanged by the setup.
 
 * No CI: there is no `.github/` directory, so nothing runs tests on push. The pre-commit
   checks in `.agents/rules/build-and-test.md` are manual.
+* No live-server verification of either binding. The tests cover the contracts, the
+  descriptors and the wiring; equipping an identity and joining without MCIdentity have not
+  been exercised on a running server.
 * No `wiki/logs/` history before `1.1.0` — the tree starts at the current version.
 * The version catalog at `gradle/libs.versions.toml` is barely used; module dependencies
   are declared inline in each `build.gradle`.
 
 ## Next obvious step
 
-Push `docs/agents-setup` and decide whether it merges into `master`. After that, every
-request follows `{shared}/planning/task-workflow.md` from task 1 — the task record is
-written before the work, not after.
+Decide whether the six-branch `mcidentity-optional` stack merges into `master` — pull
+requests have not been opened, that gate is unspent — and run both bindings on a test server,
+the one part of the change no test can cover. `.agents/rules/reflection-integration.md`
+carries a known-stale statement about MCIdentity being a hard `depend`; it is reported as a
+discovery finding and awaits selection, since instruction files are gated.
