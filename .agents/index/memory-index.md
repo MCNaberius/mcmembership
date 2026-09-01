@@ -1,0 +1,25 @@
+---
+name: memory-index
+description: Index of MCMembership's memory — current repository state and the task records to continue rather than restart.
+---
+
+# Memory Index
+
+**Scope:** `.agents/memory/`
+**Parent:** [`root-index.md`](root-index.md)
+
+## State
+
+| File | Purpose |
+|---|---|
+| [`../memory/state/repository-state.md`](../memory/state/repository-state.md) | The repository's current known state — stack, what the instruction system contains, what is not built, and the next step. |
+
+## Tasks
+
+| File | Purpose |
+|---|---|
+| [`../memory/tasks/agents-setup.md`](../memory/tasks/agents-setup.md) | Record of the agent instruction system setup — goal, decisions, what landed, and what follows from it. |
+
+This index is read at the start of **every** session; load only the rows whose scope matches
+the request. Any file added to or removed from `.agents/memory/` is reflected here in the
+same commit. Memory is local and is never written to the shared set.
