@@ -1,0 +1,84 @@
+# Configuration
+
+MCMembership is configured through `config.yml` in the `plugins/MCMembership` folder. The
+file shipped inside the universal jar is the default; the values below are those defaults.
+Build and publish variables are separate and live in
+[`../environments/env.md`](../environments/env.md).
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `/membership` | Opens a paged GUI showing every active membership of your **active identity**. No permission is required. One identity can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
+
+## config.yml
+
+```yaml
+# Enable or disable the plugin
+enable: true
+
+# License type (default: free)
+license: "free"
+
+# Head textures for the /membership GUI, keyed by membership type. Any type
+# without an entry here (including titles such as zombie_slayer or champion)
+# falls back to the "default" texture.
+types:
+  default: <base64 head texture>
+  vip: <base64 head texture>
+  mvp: <base64 head texture>
+
+# Database configuration
+database:
+  # Type of database: sqlite, mysql, postgresql, mongodb
+  type: "sqlite"
+
+  # Configuration for SQLite
+  sqlite:
+    file: "mcmembership.db"
+
+  # Configuration for MySQL
+  mysql:
+    host: "localhost"
+    port: 3306
+    database: "mcmembership"
+    username: "root"
+    password: ""
+    ssl: false
+
+  # Configuration for PostgreSQL
+  postgresql:
+    host: "localhost"
+    port: 5432
+    database: "mcmembership"
+    username: "postgres"
+    password: ""
+    ssl: false
+
+  # Configuration for MongoDB
+  mongodb:
+    connection_string: "mongodb://localhost:27017"
+    database: "mcmembership"
+
+# Cache maintenance
+cache:
+  # How often (in minutes) expired memberships are evicted from the in-memory cache.
+  prune_interval_minutes: 5
+```
+
+## Notes on the values
+
+* **`database.type`** selects the backend at enable time. An unsupported value is fatal:
+  the plugin logs `Unsupported database type: …` and shuts down rather than starting
+  without storage. SQLite needs no external service; the other three connect with the
+  credentials given in their own section.
+* **`types`** maps a membership type to a base64 head texture for the GUI. Any type without
+  an entry falls back to `default`, so titles need no configuration to render.
+* **`cache.prune_interval_minutes`** controls how often expired memberships are dropped from
+  the in-memory cache. Expiry itself is stored per membership; pruning only affects the
+  cache.
+* The JDBC and MongoDB drivers are declared as server `libraries` in the plugin descriptor
+  and downloaded by the server, so no driver has to be installed by hand.
+
+Running an external database for MySQL, PostgreSQL, or MongoDB is covered in
+[`../environments/env.md`](../environments/env.md).

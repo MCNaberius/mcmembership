@@ -2,7 +2,7 @@
 
 This document describes the environment variables and infrastructure configuration used when
 building, publishing, and running MCMembership. Runtime plugin behavior is configured through
-`config.yml` in the `plugins/MCMembership` folder (see the [`README.md`](../README.md)); the
+`config.yml` in the `plugins/MCMembership` folder (see the [`README.md`](../../README.md)); the
 variables below cover the build and the optional external databases.
 
 ## Build and publish variables

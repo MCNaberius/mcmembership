@@ -1,6 +1,6 @@
 # Developer API Usage
 
-[← Back to README](../README.md)
+[← Back to README](../../README.md)
 
 This guide explains how to integrate a **new custom plugin** (for example a shop,
 perk, or rank system) with **MCMembership**. The membership system is exposed
