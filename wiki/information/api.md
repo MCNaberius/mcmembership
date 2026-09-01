@@ -7,17 +7,22 @@ perk, or rank system) with **MCMembership**. The membership system is exposed
 through the pure‑Java `api`/`common` modules and the shared Bukkit layer in
 `bukkit`, all published to GitHub Packages.
 
-> MCMembership binds every membership to an **MCIdentity identity**, so it in turn
-> depends on [MCIdentity](https://github.com/MCOriax/mcidentity). See the
+> **MCIdentity is optional, and it decides what a membership belongs to.** Where
+> [MCIdentity](https://github.com/MCOriax/mcidentity) is installed, memberships bind
+> to the player's active **identity** (account type `"identity"`); where it is not,
+> they bind to the **player account** (account type `"player"`). Your plugin must key
+> its own data the same way this server does — read
+> [section 4](#4-architecture-warning--match-the-servers-account-binding) before
+> writing any membership call. The
 > [MCIdentity API guide](https://github.com/MCOriax/mcidentity/blob/master/wiki/api.md)
-> for how identities are equipped and unequipped.
+> covers how identities are equipped and unequipped.
 
 **Contents**
 
 1. [Dependency Import](#1-dependency-import)
 2. [API Usage](#2-api-usage)
 3. [Bukkit Integration](#3-bukkit-integration)
-4. [Architecture Warning — one identity is one account](#4-architecture-warning--one-identity-is-one-account)
+4. [Architecture Warning — match the server's account binding](#4-architecture-warning--match-the-servers-account-binding)
 5. [Custom account types — clan, guild, and beyond](#5-custom-account-types--clan-guild-and-beyond)
 
 ---
@@ -131,13 +136,35 @@ if (provider == null) {
 > API such as inventories or entities.
 
 The membership account is identified by an **account type** and an **account
-UUID**. When integrating with MCIdentity, the account type is the constant
-`"identity"` (exposed as
-`io.github.mcnaberius.api.model.AccountTypes.IDENTITY`) and the
-account UUID is the **identity UUID**, not the player UUID — see
-[section 4](#4-architecture-warning--one-identity-is-one-account). The account
-type is free-form, so any other plugin can bind memberships to its own entities
-by choosing its own type — see
+UUID**, and which pair a player maps onto depends on the server:
+
+| MCIdentity | Account type | Account UUID |
+| --- | --- | --- |
+| Installed | `AccountTypes.IDENTITY` (`"identity"`) | The active **identity UUID** |
+| Absent | `AccountTypes.PLAYER` (`"player"`) | The **player UUID** |
+
+Both constants live in `io.github.mcnaberius.api.model.AccountTypes`. Do not pick
+between them yourself — ask the plugin, which decided once at enable time:
+
+```java
+import io.github.mcnaberius.api.account.MembershipAccountSource;
+
+MembershipAccountSource accounts = membership.getAccountSource();
+
+String accountType = accounts.accountType();          // "identity" or "player"
+accounts.accountUuid(player.getUniqueId())            // CompletableFuture<Optional<UUID>>
+        .thenAccept(opt -> opt.ifPresent(accountUuid -> {
+            // every membership call for this player uses this pair
+        }));
+```
+
+The examples in 2.1–2.4 below use `AccountTypes.IDENTITY` and an identity UUID for
+concreteness; on a server without MCIdentity the same calls take
+`AccountTypes.PLAYER` and the player UUID. See
+[section 4](#4-architecture-warning--match-the-servers-account-binding).
+
+The account type is free-form, so any other plugin can bind memberships to its
+own entities by choosing its own type — see
 [section 5](#5-custom-account-types--clan-guild-and-beyond).
 
 ### 2.1 Check — is a membership active?
@@ -214,8 +241,8 @@ provider.revokeMembership(AccountTypes.IDENTITY, identityUuid.toString(), "vip")
 
 - **Description**: Checks whether the account has an active membership of the given type.
 - **Parameters**:
-    - `accountType`: The account type (e.g., `"identity"`).
-    - `accountUuid`: The account UUID (the identity UUID).
+    - `accountType`: The account type (`"identity"` or `"player"`; see section 4).
+    - `accountUuid`: The account UUID for that type — the identity UUID, or the player UUID.
     - `type`: The membership type (e.g., `"vip"`).
 - **Return Type**: `CompletableFuture<Boolean>`
 </details>
@@ -266,11 +293,14 @@ provider.revokeMembership(AccountTypes.IDENTITY, identityUuid.toString(), "vip")
 
 ## 3. Bukkit Integration
 
-MCMembership already listens to MCIdentity's `MCIdentityEquipEvent` and
-`MCIdentityUnequipEvent` and keeps each identity's membership cache warm. When
-you build your own perk/rank plugin on top of MCMembership, hook the **same
-MCIdentity events** so you load and unload your data at the exact moments an
-identity becomes (in)active.
+MCMembership keeps its own cache warm on whichever transitions its binding has:
+MCIdentity's `MCIdentityEquipEvent` and `MCIdentityUnequipEvent` where that plugin
+is installed, and Bukkit's `PlayerJoinEvent` and `PlayerQuitEvent` where it is not.
+Build your own perk/rank plugin on the same transitions, so you load and unload
+your data at the moments the account becomes (in)active.
+
+**With MCIdentity** — hook the identity events. Your plugin needs a
+`depend`/`softdepend` on MCIdentity of its own to compile and load against them.
 
 ```java
 package com.example.rank;
@@ -316,6 +346,30 @@ Register it in your plugin's `onEnable`:
 getServer().getPluginManager().registerEvents(new RankListener(provider), this);
 ```
 
+**Without MCIdentity** — join and quit are the equivalent transitions, and the
+account UUID is simply the player's:
+
+```java
+@EventHandler
+public void onJoin(PlayerJoinEvent event) {
+    UUID accountUuid = event.getPlayer().getUniqueId();
+    provider.hasActiveMembership(AccountTypes.PLAYER, accountUuid.toString(), "vip")
+            .thenAccept(isVip -> { /* apply or clear the rank */ });
+}
+
+@EventHandler
+public void onQuit(PlayerQuitEvent event) {
+    // clear any cached rank state you keyed by the player UUID
+}
+```
+
+**Supporting both from one jar.** Register the identity listener only when
+`getServer().getPluginManager().getPlugin("MCIdentity") != null`, and the join/quit
+listener otherwise — the same decision MCMembership makes in
+`AbstractMCMembershipPlugin.bindAccountSource()`. Take the account type from
+`getAccountSource().accountType()` rather than repeating the test at each call
+site, and never register both: that would key one player under two accounts.
+
 **Folia / async safety.** MCIdentity's events mark themselves asynchronous
 whenever they are fired off the primary thread. Keep your handlers thread‑safe
 and, when you must call main‑thread‑only Bukkit API, schedule back onto the
@@ -323,69 +377,92 @@ appropriate scheduler instead of calling it directly.
 
 ---
 
-## 4. Architecture Warning — one identity is one account
+## 4. Architecture Warning — match the server's account binding
 
 > [!WARNING]
-> **Each identity is an entirely separate character. Key your membership data by
-> the Identity UUID with account type `"identity"`, never by the base Player
-> UUID.**
+> **On a server running MCIdentity, key your membership data by the Identity
+> UUID with account type `"identity"` — never by the base Player UUID. Each
+> identity is an entirely separate character, and keying by the player collapses
+> them all into one account.**
 
 MCMembership stores memberships against an *account type* + *account UUID* pair.
-For MCIdentity integration the account type is `"identity"` and the account UUID
-is the **identity UUID** — because a single player owns many identities and each
-one is a distinct account. Switching identities is a full context switch.
+Which pair is correct is not your plugin's choice — it is the server's, and
+MCMembership has already made it:
 
-**Do this — key data by the Identity UUID:**
+* **MCIdentity installed** → account type `"identity"`, account UUID = the
+  identity UUID. A single player owns many identities and each one is a distinct
+  account; switching identities is a full context switch.
+* **MCIdentity absent** → account type `"player"`, account UUID = the player UUID.
+  There are no identities to separate, so the player *is* the account.
 
-```java
-// CORRECT: the membership belongs to the identity, not the human behind it.
-UUID identityUuid = event.getIdentityUuid();          // from equip/unequip events
-provider.grantMembership(AccountTypes.IDENTITY,
-        identityUuid.toString(), "vip", expiresAt);
-```
-
-**Never do this — keying by the Player UUID:**
+**Do this — take the binding from the plugin:**
 
 ```java
-// WRONG: every identity this player owns would share ONE membership.
-provider.grantMembership("player", player.getUniqueId().toString(), "vip", expiresAt);
+// CORRECT on both kinds of server: the account type comes from the plugin,
+// and the account UUID comes with it.
+MembershipAccountSource accounts = membership.getAccountSource();
+
+accounts.accountUuid(player.getUniqueId()).thenAccept(opt -> opt.ifPresent(accountUuid ->
+        provider.grantMembership(accounts.accountType(), accountUuid.toString(),
+                "vip", expiresAt)));
 ```
 
-Consequences of keying by `Player#getUniqueId()`:
+**Never do this — keying by the Player UUID on a server with MCIdentity:**
+
+```java
+// WRONG where MCIdentity is installed: every identity this player owns would
+// share ONE membership.
+provider.grantMembership(AccountTypes.PLAYER,
+        player.getUniqueId().toString(), "vip", expiresAt);
+```
+
+Consequences of keying by `Player#getUniqueId()` on an MCIdentity server:
 
 - Membership statuses, ranks, and perks leak across characters that are meant to
   be independent.
 - Perks earned on one identity appear on all of the player's other identities.
 - Per‑character progression and balancing become impossible.
 
+The same snippet is **correct** on a server without MCIdentity, which is exactly
+why it must not be hard‑coded either way.
+
 **Rules for third‑party plugins:**
 
-1. Resolve the current identity from MCIdentity (read `event.getIdentityUuid()`
-   from the equip/unequip events, or
-   `MCIdentityProvider.instance.getActiveIdentity(playerUuid)`) and use that UUID
-   as the account UUID for **all** membership calls, with account type
-   `AccountTypes.IDENTITY`.
-2. Load a character's membership on `MCIdentityEquipEvent` and unload it on
-   `MCIdentityUnequipEvent`.
-3. Even the default state is its own identity with its own UUID — if no identity
-   is active, hold your operation until one is equipped.
+1. Read the account type from `getAccountSource().accountType()` and the account
+   UUID from `getAccountSource().accountUuid(playerUuid)`. Use that pair for
+   **all** membership calls. Do not hard-code `"identity"` or `"player"`.
+2. Load and unload on the transitions your server's binding actually has —
+   `MCIdentityEquipEvent`/`MCIdentityUnequipEvent` with MCIdentity, and
+   `PlayerJoinEvent`/`PlayerQuitEvent` without it (see
+   [section 3](#3-bukkit-integration)).
+3. `accountUuid(...)` completing **empty** means the player has no account right
+   now — under the identity binding, no identity is equipped. Hold your operation
+   until one is; do not silently fall back to the player UUID, or one identity
+   will read another's memberships. Even the default state is its own identity
+   with its own UUID.
+4. The two account types never merge. Records written under `"player"` before
+   MCIdentity was installed stay in the database but stop being read once the
+   binding switches; migrating them, if wanted, is a deliberate operation and not
+   something MCMembership does for you.
 
 ---
 
 ## 5. Custom account types — clan, guild, and beyond
 
 Memberships are keyed by an *account type* + *account UUID* pair, and the
-account type is **free-form**. MCMembership itself only uses
-`AccountTypes.IDENTITY` (`"identity"`), so any other plugin can pick its own
-type string and instantly get a fully separate membership space for its own
-entities — no schema change and no extra plugin required.
+account type is **free-form**. MCMembership itself uses only
+`AccountTypes.IDENTITY` (`"identity"`) and `AccountTypes.PLAYER` (`"player"`), so
+any other plugin can pick its own type string and instantly get a fully separate
+membership space for its own entities — no schema change and no extra plugin
+required.
 
 Pick one stable, lower-case type per entity kind and always key by the entity's
 own UUID:
 
 | Plugin | Account type | Account UUID |
 | --- | --- | --- |
-| MCMembership (built-in) | `"identity"` | The MCIdentity identity UUID |
+| MCMembership, with MCIdentity | `"identity"` | The MCIdentity identity UUID |
+| MCMembership, without MCIdentity | `"player"` | The player UUID |
 | A clan plugin | `"clan"` | The clan UUID |
 | A guild plugin | `"guild"` | The guild UUID |
 

@@ -9,7 +9,7 @@ Build and publish variables are separate and live in
 
 | Command | Description |
 | --- | --- |
-| `/membership` | Opens a paged GUI showing every active membership of your **active identity**. No permission is required. One identity can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
+| `/membership` | Opens a paged GUI showing every active membership of **your membership account** — your active identity where MCIdentity is installed, your player account where it is not. No permission is required. One account can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
 
 ## config.yml
 
@@ -79,6 +79,10 @@ cache:
   cache.
 * The JDBC and MongoDB drivers are declared as server `libraries` in the plugin descriptor
   and downloaded by the server, so no driver has to be installed by hand.
+* **The account binding is not configured — it is detected.** MCIdentity is declared
+  `softdepend: [MCIdentity]`, so installing or removing that plugin is what switches
+  memberships between the `identity` and `player` account types. The choice is logged once
+  at enable time, and there is no `config.yml` key that overrides it.
 
 Running an external database for MySQL, PostgreSQL, or MongoDB is covered in
 [`../environments/env.md`](../environments/env.md).

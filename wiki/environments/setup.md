@@ -6,9 +6,10 @@ optional database services are documented in [`env.md`](env.md).
 ## Prerequisites
 
 * **Java 25** or newer.
-* A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.1.x` API line.
-* The **MCIdentity** plugin installed on that server — a hard dependency, declared as
-  `depend: [MCIdentity]`, so it always initializes first.
+* A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.2.x` API line.
+* The **MCIdentity** plugin, optionally. It is declared as `softdepend: [MCIdentity]`, so it
+  initializes first when it is installed and is simply not required when it is not.
+  Installing it binds memberships to identities; without it they bind to player accounts.
 
 The bundled Gradle wrapper provisions its own JDK 25 toolchain, so no system Gradle is
 needed and the local JDK does not have to match.
@@ -43,8 +44,10 @@ To have the build also drop the jar into a test server's `plugins/` folder, set
 
 ## Install
 
-1. Install MCIdentity on the server.
-2. Copy `MCMembership-<version>.jar` into the server's `plugins/` folder.
+1. Copy `MCMembership-<version>.jar` into the server's `plugins/` folder.
+2. Install MCIdentity into the same folder **if** memberships should belong to identities
+   rather than to player accounts. This step is optional and can be done later; the plugin
+   picks its binding at each start and logs which one it chose.
 3. Start the server once. The plugin creates `plugins/MCMembership/config.yml` with the
    defaults, using SQLite and requiring no external database.
 4. Adjust `config.yml` if another backend or custom head textures are wanted

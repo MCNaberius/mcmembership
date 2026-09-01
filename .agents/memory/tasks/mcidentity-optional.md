@@ -173,3 +173,35 @@ UUID" warning is now the right thing to do where MCIdentity is absent.
 Verified: `./gradlew build` green, 32 tests across 9 classes, 0 failures. The shaded
 `MCMembership-1.1.0.jar` carries exactly one `plugin.yml`, and it declares `softdepend`.
 
+### Task 5 — the documentation
+
+Both wiki trees brought in line with the code:
+
+* `README.md`, `wiki/information/overview.md` — MCIdentity described as optional, both
+  bindings named, the API line corrected to `26.2.x`.
+* `wiki/information/architecture.md` — a new **The account binding** section with the
+  two-row table and where the decision is made, and the MCIdentity section rewritten around
+  `softdepend` and the fallback.
+* `wiki/information/requirements.md`, `wiki/environments/setup.md` — MCIdentity moved from a
+  runtime requirement to an optional one; the install steps no longer start with it.
+* `wiki/information/configuration.md` — a note that the binding is detected, not configured:
+  there is no `config.yml` key for it.
+* `wiki/information/api.md` — the largest edit. Section 4 previously said *never* key by the
+  player UUID and showed `grantMembership("player", …)` as the wrong answer; that is now the
+  **right** answer on a server without MCIdentity. It is reframed as "match the server's
+  account binding", with the correct-on-both snippet reading the type off
+  `getAccountSource()`, the old warning kept but scoped to MCIdentity servers, and a fourth
+  rule saying the two account types never merge. Section 3 gained the join/quit path and how
+  to support both bindings from one jar.
+* `.agents/wiki/context/repository-map.md`, `.agents/wiki/domain/membership-model.md` — the
+  new `api` package, the second listener, the binding table, and the reason
+  `identities(...)` must not fall back to the player.
+
+`.agents/rules/reflection-integration.md` said `depend: [MCIdentity]` guarantees load order
+and called MCIdentity a hard dependency. Instruction files are gated by
+`{shared}/rules/discovery-protocol.md`, so it was **reported as a finding** and not touched
+until the user selected it; it is applied here. The rule now states that `softdepend`
+guarantees load order only when MCIdentity is installed, that its absence selects the player
+binding rather than being a failure, and that a hard `depend` must never be restored — with
+a pointer to the four structure tests that enforce it.
+
