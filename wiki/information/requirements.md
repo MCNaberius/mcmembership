@@ -23,7 +23,7 @@ application.
 - **No credentials to build.** MCIdentity is bound reflectively at runtime, so no MCIdentity
   artifact is resolved at compile time. **GitHub Packages credentials** are needed only to
   publish the `api`, `common`, and `bukkit` libraries. See
-  [`environment.md`](environment.md) for the variables involved.
+  [`env.md`](../environments/env.md) for the variables involved.
 
 ## Functional requirements
 
