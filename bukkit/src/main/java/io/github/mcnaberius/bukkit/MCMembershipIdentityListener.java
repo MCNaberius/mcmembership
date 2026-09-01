@@ -21,6 +21,12 @@ import java.util.UUID;
  * {@link io.github.mcnaberius.bukkit.identity.MCIdentityBridge}, so this class
  * reacts to plain identity UUIDs and carries no dependency on the core plugin.
  * </p>
+ * <p>
+ * MCIdentity is optional, so this listener is registered only on servers that
+ * have it. Where it does not, {@link MCMembershipPlayerListener} does the same
+ * job over join and quit for the player binding — exactly one of the two is ever
+ * active.
+ * </p>
  */
 public class MCMembershipIdentityListener implements IdentityBindingListener {
 
