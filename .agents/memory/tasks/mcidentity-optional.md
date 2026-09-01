@@ -1,0 +1,86 @@
+---
+name: memory-task-mcidentity-optional
+description: Record of making MCIdentity an optional dependency — identity binding when it is installed, player binding when it is not — and the platform API bump that shipped with it.
+---
+
+# Task — MCIdentity Becomes Optional
+
+*Opened on project version 1.1.0. The version is unchanged by this work.*
+
+## Goal
+
+MCMembership must run on a server that does not have MCIdentity installed. Today
+MCIdentity is a hard dependency: every `plugin.yml` declares `depend: [MCIdentity]`, so a
+server without it refuses to load the plugin at all, and every membership is keyed to an
+identity UUID with no other binding available.
+
+## Objective
+
+* With MCIdentity installed, nothing changes: memberships key to the active identity UUID
+  under account type `identity`.
+* Without MCIdentity, the plugin enables normally and memberships key to the player UUID
+  under account type `player`.
+* The three server APIs move to the latest versions published by their own repositories.
+* `./gradlew build` passes, compilation and tests.
+
+## Detail and constraints
+
+* **MCIdentity stays off every compile classpath.** It is still reached only through the
+  reflective `MCIdentityBridge`; no artifact is added, and the build still needs no
+  credentials.
+* **The degrade-to-empty contract holds.** An installed but incompatible MCIdentity logs
+  once and falls back to the player binding rather than failing to enable.
+* **Account types are never enumerated.** No switch over known types and no validation
+  that rejects an unknown one — the account type is selected once, at bind time, and
+  carried as data everywhere else.
+* **`project-version` is not bumped.** No version claim, and no new `wiki/logs/` directory.
+* `.agents/rules/` is gated by the discovery protocol, so a rule made stale by this work is
+  reported as a finding rather than edited.
+
+## Decisions
+
+* **A new `api` contract, `MembershipAccountSource`, rather than a second identity path.**
+  It answers "which account do this player's memberships belong to?" as an account type
+  plus an account UUID. `IdentitySource` keeps its single responsibility — reading the
+  active identity — and the two bindings become two factories on the new contract instead
+  of a branch at every call site.
+* **Account selection happens once, at enable time.** `AbstractMCMembershipPlugin` picks
+  the source and everything downstream reads `accountType()` off it, which is what keeps
+  the "never enumerate account types" rule intact.
+* **`softdepend`, not a removed `depend`.** MCIdentity is still loaded before MCMembership
+  when it is present, which the reflective bridge relies on; it is simply no longer
+  required to be present.
+* **Player mode gets the same cache lifecycle as identity mode.** Join warms the cache,
+  quit evicts it, mirroring equip/unequip — otherwise player mode would be the only
+  binding with a cold cache.
+* **Folia moves to a beta.** `26.2.build.7-beta` is the latest `folia-api` published; there
+  is no 26.2 stable yet. Spigot and Paper both have 26.2 lines.
+
+## Task list
+
+| # | Title | Scope | Branch | Base | Files / areas |
+|---|---|---|---|---|---|
+| 1 | Task record | This file — the plan, before the work | `chore/mcidentity-optional-plan` | `master` | `.agents/memory/tasks/`, `.agents/index/memory-index.md` |
+| 2 | Platform API bump | Latest spigot, paper and folia APIs | `build/platform-api` | 1 | `bukkit/build.gradle`, `platforms/*/build.gradle` |
+| 3 | The account contract | `AccountTypes.PLAYER` and `MembershipAccountSource` | `feat/account-source` | 2 | `api/` |
+| 4 | The optional binding | Source selection, player listener, command wiring, `softdepend` | `feat/account-binding` | 3 | `bukkit/`, `platforms/*/plugin.yml`, tests |
+| 5 | Documentation | Both wiki trees brought in line with the code | `docs/mcidentity-optional` | 4 | `README.md`, `wiki/`, `.agents/wiki/` |
+| 6 | Release | Memory state, index rows, the closing entry | `chore/mcidentity-optional-release` | 5 | `.agents/memory/`, `.agents/index/` |
+
+Task 1 branches from `master` and task `k` from task `k-1`, so every branch already contains
+everything before it and the merges stay conflict-free — `{shared}/planning/task-workflow.md`
+§C. One pull request per branch, opened only on explicit approval; no version bump, so there
+is no `wiki/logs/` entry and `project-version` stays `1.1.0`.
+
+## Progress
+
+### Task 1 — the record
+
+Wrote this file: goal, objective, constraints, the decisions above, and the task list, all
+before any source change exists. Registered it in
+[`../../index/memory-index.md`](../../index/memory-index.md) in the same commit.
+
+Nothing else landed. The next task is the platform API bump, which is independent of the
+binding work and is done first so the rest is written and tested against the API line the
+plugin will actually ship on.
+
