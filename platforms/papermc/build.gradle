@@ -19,14 +19,14 @@ dependencies {
     // Bundled by the server at runtime; compiled against but not shaded.
     compileOnly 'org.xerial:sqlite-jdbc:3.53.0.0'
 
-    compileOnly 'io.papermc.paper:paper-api:26.1.2.build.+'
+    compileOnly 'io.papermc.paper:paper-api:26.2.build.+'
 
     // compileOnly is not inherited by the test classpath, so the shared modules
     // are re-declared here for the structure tests.
     testImplementation project(':api')
     testImplementation project(':common')
     testImplementation project(':bukkit')
-    testImplementation 'io.papermc.paper:paper-api:26.1.2.build.+'
+    testImplementation 'io.papermc.paper:paper-api:26.2.build.+'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

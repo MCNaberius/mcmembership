@@ -84,3 +84,22 @@ Nothing else landed. The next task is the platform API bump, which is independen
 binding work and is done first so the rest is written and tested against the API line the
 plugin will actually ship on.
 
+### Task 2 — the platform API bump
+
+Read the latest version from each server's own repository and moved every declaration onto
+it:
+
+| API | Was | Now | Source |
+|---|---|---|---|
+| `org.spigotmc:spigot-api` | `26.1.2-R0.1-SNAPSHOT` | `26.2-R0.1-SNAPSHOT` | `hub.spigotmc.org` snapshots, `<latest>` |
+| `io.papermc.paper:paper-api` | `26.1.2.build.+` | `26.2.build.+` | `repo.papermc.io`, latest `26.2.build.121-stable` |
+| `dev.folia:folia-api` | `26.1.2.build.8-stable` | `26.2.build.7-beta` | `repo.papermc.io`, `<release>` |
+
+Each module keeps the version style it already used — Paper stays on a dynamic `.+` so it
+tracks the newest build of the line, Spigot and Folia stay pinned. **Folia's latest is a
+beta**: there is no `26.2` stable build published, so the newest API available on that line
+is `26.2.build.7-beta`. Both declarations carry a comment saying so, since a pinned beta
+otherwise reads as an accident.
+
+Nothing in the source needed changing for the bump — the full build passes on the new line.
+
