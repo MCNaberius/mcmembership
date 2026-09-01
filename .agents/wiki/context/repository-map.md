@@ -1,0 +1,91 @@
+---
+name: agent-wiki-context-repository-map
+description: Orientation for MCMembership — what lives where, the commands that work, the entry points, and the gotchas that bite first.
+---
+
+# Repository Map
+
+Read this before touching anything. It is the "where is what" page; the reasoning behind
+each convention lives in [`../../rules/repository.md`](../../rules/repository.md) and the
+rules it links.
+
+## What this is
+
+A Gradle multi-module Java 25 plugin for the Bukkit server family (SpigotMC, PaperMC,
+Folia). Memberships are keyed to an account type plus an account UUID, and the shipped
+binding is to the active MCIdentity identity. Group `io.github.mcnaberius`, version
+`1.1.0`, default branch `master`, remote `MCNaberius/mcmembership`.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `api/` | Interfaces and models — `Membership`, `AccountTypes`, `IMembershipDatabase`, `IdentitySource`, `IdentityBindingListener`. Published. |
+| `common/` | `MCMembershipManager` (cache + state), `MCMembershipProvider`, and the four database backends under `database/{sqlite,mysql,postgresql,mongodb}/`. Published. |
+| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable, config, database wiring), `MCMembershipIdentityListener`, `commands/MembershipCommand`, `gui/`, `identity/MCIdentityBridge`, `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`. Published. |
+| `platforms/spigotmc`, `platforms/papermc` | Entry point installing `BukkitPlatformScheduler`. Thin, bundled. |
+| `platforms/foliamc` | Entry point installing `FoliaPlatformScheduler` (`scheduler/FoliaPlatformScheduler`). Thin, bundled. |
+| `platforms/engine` | `MCMembershipEnginePlugin` — flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
+| `wiki/` | Human documentation. Routed from `.agents/index/project-wiki-index.md`. |
+| `.agents/` | This instruction set — rules, indexes, agent wiki, memory. |
+| `.devcontainer/` | Java 25 + Gradle dev container. |
+
+`gradle/libs.versions.toml` is the version catalog; `gradle.properties` carries the project
+identity (`project-group`, `git-org-name`, `git-repository`) and `project-version`.
+
+## Commands
+
+| Purpose | Command |
+|---|---|
+| Build and test everything | `./gradlew build` |
+| Tests only | `./gradlew test` |
+| One module | `./gradlew :common:test` |
+| The distributed jar | `./gradlew :platforms:engine:shadowJar` |
+| Publish the three libraries | `./gradlew publish` (needs `GITHUB_ACTOR` + `GITHUB_TOKEN`) |
+
+No credentials are needed to build. Details and the pre-commit checklist:
+[`../../rules/build-and-test.md`](../../rules/build-and-test.md).
+
+## Entry points
+
+* **Runtime:** `MCMembershipEnginePlugin` in the universal jar. It detects the flavour, then
+  runs the shared bootstrap in `AbstractMCMembershipPlugin` — config load, database
+  construction from `database.type`, `MCMembershipManager` and `MCMembershipProvider`
+  creation, MCIdentity binding, `/membership` registration, cache prune scheduling.
+* **Per-platform:** `MCMembershipPlugin` in each `platforms/*` module — a `createScheduler()`
+  override and nothing else.
+* **For other plugins:** `MCMembershipProvider`, reached through the plugin instance. The
+  compile surface is the `api` module.
+* **Descriptor:** `platforms/engine/src/main/resources/plugin.yml`, expanded at build time
+  with `name`, `version`, `group`; declares `depend: [MCIdentity]`, `folia-supported: true`,
+  the `membership` command, and the JDBC/Mongo drivers as server `libraries`.
+
+## Generated paths — never edit, never commit
+
+`build/`, `**/build/`, `.gradle/`, and the universal jar exported to the repository root
+`build/` directory by the engine's `exportJar` task (also copied to
+`ENGINE_PLUGIN_JAR_PATH` when set). All git-ignored.
+
+## Gotchas
+
+* **The platform APIs are mutually exclusive.** `spigot-api`, `paper-api`, and `folia-api`
+  share one Gradle capability. `bukkit` compiles against `spigot-api`; the engine and
+  `foliamc` against `folia-api`. Adding a second to a module breaks resolution.
+* **MCIdentity is never compiled against.** Only `MCIdentityBridge` names it, reflectively.
+  Adding the artifact reintroduces a credential requirement at build time —
+  [`../../rules/reflection-integration.md`](../../rules/reflection-integration.md).
+* **Shared modules are `compileOnly` outside the engine.** The engine shades each exactly
+  once; switching a scope duplicates classes in the jar.
+* **`compileOnly` does not reach the test classpath.** Modules re-declare what tests need as
+  `testImplementation` — follow that, do not widen the main scope.
+* **The configuration cache is on.** Capture values at configuration time; a task action
+  that touches `project` fails the build.
+* **`plugin.yml` and `config.yml` are de-duplicated during shading.** Only the engine's own
+  copies survive; a resource added elsewhere will not ship.
+* **Detection order matters.** Folia → Paper → Spigot, most specific first, because each is
+  a superset of the next.
+
+## Shared instruction set
+
+Resolved through the `lxagents-agents-base` MCP connector, never vendored. Route from
+[`../../index/root-index.md`](../../index/root-index.md).
