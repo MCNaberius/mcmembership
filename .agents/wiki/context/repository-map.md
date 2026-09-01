@@ -28,6 +28,7 @@ binding is to the active MCIdentity identity. Group `io.github.mcnaberius`, vers
 | `platforms/engine` | `MCMembershipEnginePlugin` — flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
 | `wiki/` | Human documentation. Routed from `.agents/index/project-wiki-index.md`. |
 | `.agents/` | This instruction set — rules, indexes, agent wiki, memory. |
+| `.claude/` | Claude Code configuration. `CLAUDE.md` is an **import of `../AGENTS.md`**, never a copy — Claude Code reads `CLAUDE.md` and not `AGENTS.md`, so the import keeps both on one file. |
 | `.devcontainer/` | Java 25 + Gradle dev container. |
 
 `gradle/libs.versions.toml` is the version catalog; `gradle.properties` carries the project
