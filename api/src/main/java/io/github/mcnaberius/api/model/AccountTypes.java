@@ -20,6 +20,19 @@ public final class AccountTypes {
      */
     public static final String IDENTITY = "identity";
 
+    /**
+     * Accounts owned by the raw player account. The account UUID is the
+     * <strong>player UUID</strong>.
+     * <p>
+     * This is the binding used when MCIdentity is not installed: with no
+     * identity to key to, a player's memberships belong to the player. A server
+     * that later installs MCIdentity keeps these records — they simply stop
+     * being the account the plugin reads, because the binding is chosen once at
+     * enable time and never mixed.
+     * </p>
+     */
+    public static final String PLAYER = "player";
+
     private AccountTypes() {
     }
 }
