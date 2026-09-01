@@ -18,12 +18,12 @@ merged in order — both gates granted explicitly.
 
 | # | Title | Scope (one line) | Repository | Branch | Files / areas | PR |
 |---|---|---|---|---|---|---|
-| 1 | Task record | This record, written before the work | `MCNaberius/mcmembership` | `chore/claude-md-import-plan` | `.agents/memory/tasks/claude-md-import.md` | |
-| 2 | The import file | Create `.claude/CLAUDE.md` and state the directory in the repository map | `MCNaberius/mcmembership` | `docs/claude-md-import` | `.claude/CLAUDE.md`, `.agents/wiki/context/repository-map.md` | |
-| 3 | Release | Log the change against 1.1.0 and close this record | `MCNaberius/mcmembership` | `chore/claude-md-import-release` | `wiki/logs/1/1/0/CHANGELOG.md`, this file | |
+| 1 | Task record | This record, written before the work | `MCNaberius/mcmembership` | `chore/claude-md-import-plan` | `.agents/memory/tasks/claude-md-import.md` | #16 |
+| 2 | The import file | Create `.claude/CLAUDE.md` and state the directory in the repository map | `MCNaberius/mcmembership` | `docs/claude-md-import` | `.claude/CLAUDE.md`, `.agents/wiki/context/repository-map.md` | #17 |
+| 3 | Release | Log the change against 1.1.0 and close this record | `MCNaberius/mcmembership` | `chore/claude-md-import-release` | `wiki/logs/1/1/0/CHANGELOG.md`, this file | #18 |
 
 The chain sits on top of `docs/agents-setup`, which carries the instruction system itself
-and merges first as pull request 1 of 4.
+and merges first as pull request #15 — 1 of 4.
 
 ### Task 1 — chore/claude-md-import-plan
 
@@ -46,3 +46,24 @@ and merges first as pull request 1 of 4.
 
 **What the next task depends on.** Nothing beyond this record; task 2 writes the file
 exactly as specified.
+
+### Task 2 — docs/claude-md-import
+
+**Landed.** `.claude/CLAUDE.md`, written verbatim as specified: the `@../AGENTS.md` import
+and the block comment explaining why the file is only an import. A row for `.claude/` added
+to `.agents/wiki/context/repository-map.md`, naming it as an import rather than a copy.
+
+**Verified.** The import target resolves — `.claude/../AGENTS.md` is the root `AGENTS.md`
+on this branch. No instruction text was duplicated: the file is the import line plus the
+comment, and nothing else.
+
+### Task 3 — chore/claude-md-import-release
+
+**Landed.** The `.claude/CLAUDE.md` entry added to the `1.1.0` changelog under `Added`, and
+this record closed with the pull request numbers filled in above.
+
+`1.1.0` is unreleased — its log was opened on `docs/agents-setup`, which has not merged —
+so this is an addition to an open version, not a rewrite of a released one.
+
+**Record status: done.**
+
