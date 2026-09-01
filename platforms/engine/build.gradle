@@ -27,10 +27,11 @@ dependencies {
     // mutually exclusive on one classpath. Folia is the superset (built on
     // Paper, built on Spigot) and provides every Bukkit/Paper/Folia type the
     // bundled schedulers reference. Platform detection is reflection-based, so
-    // no compile-time Paper/Spigot dependency is needed.
-    compileOnly 'dev.folia:folia-api:26.1.2.build.8-stable'
+    // no compile-time Paper/Spigot dependency is needed. Folia has no 26.2
+    // stable build yet, so the newest API available on that line is a beta.
+    compileOnly 'dev.folia:folia-api:26.2.build.7-beta'
 
-    testImplementation 'dev.folia:folia-api:26.1.2.build.8-stable'
+    testImplementation 'dev.folia:folia-api:26.2.build.7-beta'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
