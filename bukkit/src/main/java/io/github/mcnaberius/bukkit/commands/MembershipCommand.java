@@ -1,7 +1,6 @@
 package io.github.mcnaberius.bukkit.commands;
 
-import io.github.mcnaberius.api.identity.IdentitySource;
-import io.github.mcnaberius.api.model.AccountTypes;
+import io.github.mcnaberius.api.account.MembershipAccountSource;
 import io.github.mcnaberius.api.model.Membership;
 import io.github.mcnaberius.bukkit.config.MembershipTypeTextures;
 import io.github.mcnaberius.bukkit.gui.MembershipEntry;
@@ -21,23 +20,25 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * {@code /membership} — opens the paged membership GUI for the sender's
- * <em>active identity</em>. No permission is required.
+ * {@code /membership} — opens the paged membership GUI for the sender's own
+ * membership account. No permission is required.
  * <p>
- * Memberships belong to identities, never to the raw player, so the command
- * first resolves the active MCIdentity identity and then loads that identity's
- * active memberships asynchronously before opening the GUI on the player's
- * thread. Every membership type renders as a custom head, textured through the
- * {@code types} config section (with the {@code default} texture as fallback).
+ * Which account that is depends on the server: the player's active identity
+ * where MCIdentity is installed, the player account itself where it is not. The
+ * command asks the {@link MembershipAccountSource} rather than deciding, then
+ * loads that account's active memberships asynchronously before opening the GUI
+ * on the player's thread. Every membership type renders as a custom head,
+ * textured through the {@code types} config section (with the {@code default}
+ * texture as fallback).
  */
 public class MembershipCommand implements CommandExecutor {
 
     private final MCMembershipProvider provider;
 
     /**
-     * The active identity lookup, bound to the identity plugin at runtime.
+     * The account lookup, bound to whatever this server keys memberships to.
      */
-    private final IdentitySource identities;
+    private final MembershipAccountSource accounts;
 
     /**
      * Per-membership-type head textures from {@code config.yml}.
@@ -52,14 +53,14 @@ public class MembershipCommand implements CommandExecutor {
     /**
      * Constructs the command.
      * @param provider The membership provider.
-     * @param identities The active identity lookup.
+     * @param accounts The account lookup for this server's binding.
      * @param textures The per-type head textures.
      * @param logger The plugin logger for error reporting.
      */
-    public MembershipCommand(MCMembershipProvider provider, IdentitySource identities,
+    public MembershipCommand(MCMembershipProvider provider, MembershipAccountSource accounts,
                              MembershipTypeTextures textures, Logger logger) {
         this.provider = provider;
-        this.identities = identities;
+        this.accounts = accounts;
         this.textures = textures;
         this.logger = logger;
     }
@@ -70,18 +71,25 @@ public class MembershipCommand implements CommandExecutor {
             sender.sendMessage(ChatColor.RED + "Only players can open the membership GUI.");
             return true;
         }
-        if (!identities.isReady()) {
-            player.sendMessage(ChatColor.RED + "The identity system is not ready yet. Try again in a moment.");
+        // The account type names the binding in every message below, so the
+        // wording follows the server's configuration instead of assuming one.
+        // Nothing here branches on which binding is active.
+        String account = accounts.accountType();
+
+        if (!accounts.isReady()) {
+            player.sendMessage(ChatColor.RED + "The " + account
+                    + " system is not ready yet. Try again in a moment.");
             return true;
         }
 
-        identities.activeIdentity(player.getUniqueId())
-                .thenAccept(optIdentity -> optIdentity.ifPresentOrElse(
-                        identityUuid -> openFor(player, identityUuid),
-                        () -> player.sendMessage(ChatColor.RED
-                                + "You have no active identity. Memberships belong to your active identity, so equip one first.")))
+        accounts.accountUuid(player.getUniqueId())
+                .thenAccept(optAccount -> optAccount.ifPresentOrElse(
+                        accountUuid -> openFor(player, accountUuid),
+                        () -> player.sendMessage(ChatColor.RED + "You have no active " + account
+                                + ". Memberships belong to it, so activate one first.")))
                 .exceptionally(throwable -> {
-                    this.logger.log(Level.SEVERE, "Failed to resolve the active identity for /membership", throwable);
+                    this.logger.log(Level.SEVERE,
+                            "Failed to resolve the " + account + " account for /membership", throwable);
                     player.sendMessage(ChatColor.RED + "Could not load your memberships. Try again later.");
                     return null;
                 });
@@ -89,10 +97,10 @@ public class MembershipCommand implements CommandExecutor {
     }
 
     /**
-     * Loads the identity's active memberships and opens the GUI.
+     * Loads the account's active memberships and opens the GUI.
      */
-    private void openFor(Player player, UUID identityUuid) {
-        provider.getAccountMemberships(AccountTypes.IDENTITY, identityUuid.toString())
+    private void openFor(Player player, UUID accountUuid) {
+        provider.getAccountMemberships(accounts.accountType(), accountUuid.toString())
                 .thenAccept(memberships -> {
                     List<MembershipEntry> entries = new ArrayList<>(memberships.size());
                     for (Membership membership : memberships) {
@@ -104,7 +112,8 @@ public class MembershipCommand implements CommandExecutor {
                     MembershipGui.open(player, entries, 0);
                 })
                 .exceptionally(throwable -> {
-                    this.logger.log(Level.SEVERE, "Failed to load memberships for identity " + identityUuid, throwable);
+                    this.logger.log(Level.SEVERE, "Failed to load memberships for "
+                            + accounts.accountType() + " " + accountUuid, throwable);
                     player.sendMessage(ChatColor.RED + "Could not load your memberships. Try again later.");
                     return null;
                 });

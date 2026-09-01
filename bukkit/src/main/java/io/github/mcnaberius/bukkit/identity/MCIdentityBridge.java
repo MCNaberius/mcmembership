@@ -26,15 +26,18 @@ import java.util.logging.Logger;
  * </p>
  * <p>
  * Everything is resolved reflectively through the core plugin's own classloader.
- * Bukkit's {@code depend} declaration guarantees MCIdentity is loaded first and
- * makes its classes reachable, and resolving at runtime keeps this jar from
- * having to be recompiled against every core release — the same reason the
- * universal engine detects its server platform by reflection rather than
- * compiling against three server APIs.
+ * Bukkit's {@code softdepend} declaration guarantees MCIdentity is loaded first
+ * <em>when it is installed</em> and makes its classes reachable, and resolving
+ * at runtime keeps this jar from having to be recompiled against every core
+ * release — the same reason the universal engine detects its server platform by
+ * reflection rather than compiling against three server APIs.
  * </p>
  * <p>
- * Every failure path degrades to an empty result, so a broken integration
- * leaves memberships unresolved rather than throwing on the server thread.
+ * MCIdentity is optional. A server without it never reaches this class at all:
+ * the plugin binds memberships to player accounts instead. This bridge exists
+ * only for the servers that do have it, and every failure path still degrades to
+ * an empty result, so a broken integration falls back rather than throwing on
+ * the server thread.
  * </p>
  */
 public final class MCIdentityBridge implements IdentitySource {
@@ -124,15 +127,16 @@ public final class MCIdentityBridge implements IdentitySource {
      * </p>
      *
      * @param plugin     this plugin, used for its logger and event registration
-     * @param corePlugin the loaded MCIdentity plugin, used for its classloader
+     * @param corePlugin the loaded MCIdentity plugin, used for its classloader,
+     *                   or {@code null} when MCIdentity is not installed
      * @return the bound bridge, or empty when the core plugin is missing or does
      *         not expose the expected surface
      */
     public static Optional<MCIdentityBridge> resolve(Plugin plugin, Plugin corePlugin) {
-        Logger logger = plugin.getLogger();
         if (corePlugin == null) {
-            logger.severe("The " + CORE_PLUGIN_NAME + " plugin is not loaded. Memberships stay bound to "
-                    + "identities, so the /membership GUI and identity cache warming are disabled.");
+            // Not an error: MCIdentity is optional, and the caller reports which
+            // binding it settled on. Logging here would claim a problem where
+            // there is only a server that does not run MCIdentity.
             return Optional.empty();
         }
         try {
@@ -154,9 +158,10 @@ public final class MCIdentityBridge implements IdentitySource {
                     equipEvent.getMethod(IDENTITY_UUID_METHOD),
                     unequipEvent.getMethod(IDENTITY_UUID_METHOD)));
         } catch (ReflectiveOperationException | RuntimeException e) {
-            logger.severe("Could not bind to " + CORE_PLUGIN_NAME + " ("
+            plugin.getLogger().severe("Could not bind to " + CORE_PLUGIN_NAME + " ("
                     + e.getClass().getSimpleName() + ": " + e.getMessage()
-                    + "). The installed " + CORE_PLUGIN_NAME + " version may be incompatible.");
+                    + "). The installed " + CORE_PLUGIN_NAME + " version may be incompatible; "
+                    + "memberships fall back to player accounts.");
             return Optional.empty();
         }
     }
@@ -261,7 +266,7 @@ public final class MCIdentityBridge implements IdentitySource {
         }
         lookupFailureLogged = true;
         logger.log(Level.WARNING, "Failed to read identity state from " + CORE_PLUGIN_NAME
-                + ". Memberships will not resolve until this is fixed. "
+                + ". Identity memberships will not resolve until this is fixed. "
                 + "This message is logged once.", error);
     }
 }

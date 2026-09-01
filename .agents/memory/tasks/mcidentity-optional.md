@@ -125,3 +125,51 @@ no identity is equipped — that would show one identity another's memberships.
 The `api` module had no test source set; it has one now (JUnit 5, matching every other
 module) and nine tests covering both bindings. Publication is unaffected.
 
+### Task 4 — the optional binding
+
+`depend: [MCIdentity]` became `softdepend: [MCIdentity]` in all four `plugin.yml` files.
+That is the change that actually makes MCIdentity optional: a hard `depend` stops the server
+loading the plugin at all before any code runs, while `softdepend` still guarantees
+MCIdentity loads first when it is installed.
+
+`AbstractMCMembershipPlugin.bindAccountSource()` now decides the binding once, at enable
+time, and registers the cache listener that binding needs:
+
+* MCIdentity resolved → `MembershipAccountSource.identities(bridge)`, with
+  `MCMembershipIdentityListener` subscribed over the reflective bridge (warm on equip, evict
+  on unequip). Logged at INFO.
+* MCIdentity absent, or installed but unbindable → `MembershipAccountSource.players()`, with
+  the new `MCMembershipPlayerListener` registered (warm on join, evict on quit). The absent
+  case is logged at INFO by the bootstrap; the unbindable case is already logged at SEVERE by
+  `MCIdentityBridge.resolve`, so it is not logged twice.
+
+`MCIdentityBridge.resolve` no longer logs when the core plugin is simply absent — that was a
+`severe` claiming a problem where there is only a server that does not run MCIdentity. The
+incompatible-core message now names the player fallback instead of saying memberships will
+not resolve.
+
+The `bukkit/build.gradle` comment describing MCIdentity as "a hard runtime dependency
+(`depend: [MCIdentity]`)" is corrected in the same commit — it is the file this change makes
+false, so leaving it for the documentation task would ship a self-contradicting build script.
+
+`MembershipCommand` takes a `MembershipAccountSource` in place of an `IdentitySource` and
+interpolates `accountType()` into its messages, so "You have no active identity" on an
+MCIdentity server and the player wording elsewhere come from one code path with no branch on
+the type.
+
+Tests: `MembershipCacheListenerTest` in `bukkit` asserts the two listeners key to different
+account types, that the player listener is a Bukkit `Listener` handling join and quit at
+MONITOR, and that the identity listener stays free of Bukkit events. All four platform
+structure tests now assert that **every** `plugin.yml` on the classpath declares
+`softdepend: [MCIdentity]` and no hard `depend:` — the engine's scan covers the three
+bundled platform descriptors as well as its own, which is what a regression here would break.
+
+`AbstractMCMembershipPlugin.getAccountSource()` exposes the chosen binding beside
+`getManager()` and `getProvider()`. Without it a third-party plugin storing its own
+memberships would have to hard-code an account type and would be wrong on half the servers —
+and the API guide could not give correct advice, since its standing "never key by the player
+UUID" warning is now the right thing to do where MCIdentity is absent.
+
+Verified: `./gradlew build` green, 32 tests across 9 classes, 0 failures. The shaded
+`MCMembership-1.1.0.jar` carries exactly one `plugin.yml`, and it declares `softdepend`.
+

@@ -1,7 +1,8 @@
 package io.github.mcnaberius.bukkit;
 
+import io.github.mcnaberius.api.account.MembershipAccountSource;
 import io.github.mcnaberius.api.database.IMembershipDatabase;
-import io.github.mcnaberius.api.identity.IdentitySource;
+import io.github.mcnaberius.api.model.AccountTypes;
 import io.github.mcnaberius.bukkit.commands.MembershipCommand;
 import io.github.mcnaberius.bukkit.config.MembershipTypeTextures;
 import io.github.mcnaberius.bukkit.gui.MembershipGuiListener;
@@ -17,6 +18,7 @@ import io.github.mcnaberius.common.database.postgresql.MCMembershipPostgreSQL;
 import io.github.mcnaberius.common.database.sqlite.MCMembershipSQLite;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -31,6 +33,12 @@ import java.util.logging.Logger;
  * Folia. Each platform module supplies only its scheduler via
  * {@link #createScheduler()} and extends this class with a concrete entry point.
  * </p>
+ * <p>
+ * MCIdentity is optional. {@link #bindAccountSource()} decides once, at enable
+ * time, whether memberships are keyed to identities or to player accounts, and
+ * everything downstream reads that decision off the resulting
+ * {@link MembershipAccountSource} rather than testing for the plugin again.
+ * </p>
  */
 public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
 
@@ -43,6 +51,11 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
      * Provider serving as the primary API entry point for memberships.
      */
     private MCMembershipProvider provider;
+
+    /**
+     * The account memberships are keyed to on this server, chosen at enable time.
+     */
+    private MembershipAccountSource accounts;
 
     /**
      * Handle to the repeating cache-prune task, cancelled on disable.
@@ -89,24 +102,17 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         this.manager = new MCMembershipManager(database);
         this.provider = new MCMembershipProvider(this.manager, database);
 
-        // Bind membership data to the active MCIdentity identity (account type
-        // "identity"). MCIdentity is resolved reflectively through its own
-        // classloader, so it is never on this plugin's compile classpath; when it
-        // cannot be bound the plugin keeps running with identity lookups
-        // unavailable rather than failing to enable.
-        Optional<MCIdentityBridge> bridge = MCIdentityBridge.resolve(
-                this, getServer().getPluginManager().getPlugin(MCIdentityBridge.CORE_PLUGIN_NAME));
-        bridge.ifPresent(identities ->
-                identities.subscribe(new MCMembershipIdentityListener(this.provider, this.manager)));
-        IdentitySource identities = bridge.map(IdentitySource.class::cast)
-                .orElseGet(IdentitySource::unavailable);
+        // Decide what a membership belongs to on this server, and register the
+        // cache lifecycle for that binding. Both paths keep MCIdentity off the
+        // compile classpath; only the reflective bridge ever names it.
+        this.accounts = bindAccountSource();
 
-        // The /membership GUI, showing the active identity's memberships.
+        // The /membership GUI, showing the viewer's own account's memberships.
         getServer().getPluginManager().registerEvents(new MembershipGuiListener(), this);
         PluginCommand membership = getCommand("membership");
         if (membership != null) {
             membership.setExecutor(new MembershipCommand(
-                    this.provider, identities, MembershipTypeTextures.parse(getConfig()), logger));
+                    this.provider, this.accounts, MembershipTypeTextures.parse(getConfig()), logger));
         }
 
         // Periodically evict expired memberships from the cache, using the
@@ -116,6 +122,52 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         this.pruneTask = Schedulers.runAsyncAtFixedRate(this.manager::pruneExpired, pruneMillis, pruneMillis);
 
         logger.info("MCMembership Plugin has been successfully enabled!");
+    }
+
+    /**
+     * Chooses the account memberships are keyed to on this server, and registers
+     * the cache lifecycle that binding needs.
+     * <p>
+     * MCIdentity is a {@code softdepend}, so it may simply not be installed.
+     * When it is, memberships belong to the player's active identity (account
+     * type {@code "identity"}) and are warmed on equip and evicted on unequip.
+     * When it is not — or when it is installed but exposes a surface this
+     * release cannot bind to — memberships belong to the player account itself
+     * (account type {@code "player"}), warmed on join and evicted on quit.
+     * </p>
+     * <p>
+     * The choice is made once and never revisited, which is what keeps the two
+     * bindings from mixing: a server does not hold some memberships under one
+     * account type and some under the other.
+     * </p>
+     *
+     * @return the account source every membership lookup goes through
+     */
+    private MembershipAccountSource bindAccountSource() {
+        Logger logger = getLogger();
+        Plugin corePlugin = getServer().getPluginManager().getPlugin(MCIdentityBridge.CORE_PLUGIN_NAME);
+
+        Optional<MCIdentityBridge> bridge = MCIdentityBridge.resolve(this, corePlugin);
+        if (bridge.isPresent()) {
+            MCIdentityBridge identities = bridge.get();
+            identities.subscribe(new MCMembershipIdentityListener(this.provider, this.manager));
+            logger.info("Found " + MCIdentityBridge.CORE_PLUGIN_NAME
+                    + ". Memberships are bound to the active identity (account type \""
+                    + AccountTypes.IDENTITY + "\").");
+            return MembershipAccountSource.identities(identities);
+        }
+
+        // Either MCIdentity is absent, or it is present but could not be bound —
+        // resolve() has already logged the second case. Both leave this server
+        // with no identities to key to, so memberships belong to the player.
+        if (corePlugin == null) {
+            logger.info(MCIdentityBridge.CORE_PLUGIN_NAME
+                    + " is not installed. Memberships are bound to the player account (account type \""
+                    + AccountTypes.PLAYER + "\").");
+        }
+        getServer().getPluginManager().registerEvents(
+                new MCMembershipPlayerListener(this.provider, this.manager), this);
+        return MembershipAccountSource.players();
     }
 
     /**
@@ -186,5 +238,21 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
      */
     public MCMembershipProvider getProvider() {
         return this.provider;
+    }
+
+    /**
+     * Gets the account binding chosen for this server.
+     * <p>
+     * A third-party plugin storing its own memberships should key them the way
+     * this server does — {@code identity} where MCIdentity is installed,
+     * {@code player} where it is not — rather than hard-coding either. Reading
+     * the type off this source is how a consumer gets that right on both.
+     * </p>
+     *
+     * @return the active account source, or {@code null} before the plugin has
+     *         enabled or after a failed enable.
+     */
+    public MembershipAccountSource getAccountSource() {
+        return this.accounts;
     }
 }

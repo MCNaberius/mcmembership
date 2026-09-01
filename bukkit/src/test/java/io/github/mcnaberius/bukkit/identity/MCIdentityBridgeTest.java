@@ -39,6 +39,9 @@ class MCIdentityBridgeTest {
     @Test
     @DisplayName("Resolving without the core plugin yields an empty bridge, not a failure")
     void testResolveWithoutCorePlugin() {
+        // MCIdentity is optional, so this is the ordinary case on a server that
+        // does not run it. The caller reads the empty result as "bind to player
+        // accounts instead"; nothing here may throw or refuse.
         assertEquals(Optional.empty(), MCIdentityBridge.resolve(stubPlugin(), null));
     }
 

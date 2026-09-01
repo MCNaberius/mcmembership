@@ -5,11 +5,15 @@ api-version: '1.20'
 folia-supported: true
 author: MCNaberius
 description: A plugin for Folia
-depend: [MCIdentity]
+# MCIdentity is optional. Declared soft so that it still loads before this
+# plugin when it is installed, without being required to be installed:
+# memberships bind to the active identity when it is there, and to the
+# player account when it is not.
+softdepend: [MCIdentity]
 
 commands:
   membership:
-    description: Open the membership GUI for your active identity.
+    description: Open the membership GUI for your membership account.
     usage: /membership
 
 libraries:
