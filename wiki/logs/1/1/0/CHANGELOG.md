@@ -20,6 +20,9 @@ restructures its documentation. No source or build change; `project-version` sta
 - **`wiki/information/overview.md`**, **`wiki/information/configuration.md`**, and
   **`wiki/environments/setup.md`** — pages built from detail relocated out of `README.md`.
 - **`wiki/logs/`** — this changelog, and the version directory shape for future releases.
+- **`.claude/CLAUDE.md`** — a single import of the root `AGENTS.md`, so Claude Code
+  activates the same instructions every other agent reads. It holds no instruction content
+  of its own.
 
 ## Changed
 
