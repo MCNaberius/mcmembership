@@ -18,12 +18,12 @@ merged in order — both gates granted explicitly.
 
 | # | Title | Scope (one line) | Repository | Branch | Files / areas | PR |
 |---|---|---|---|---|---|---|
-| 1 | Task record | This record, written before the work | `MCNaberius/mcmembership` | `chore/claude-md-import-plan` | `.agents/memory/tasks/claude-md-import.md` | |
-| 2 | The import file | Create `.claude/CLAUDE.md` and state the directory in the repository map | `MCNaberius/mcmembership` | `docs/claude-md-import` | `.claude/CLAUDE.md`, `.agents/wiki/context/repository-map.md` | |
-| 3 | Release | Log the change against 1.1.0 and close this record | `MCNaberius/mcmembership` | `chore/claude-md-import-release` | `wiki/logs/1/1/0/CHANGELOG.md`, this file | |
+| 1 | Task record | This record, written before the work | `MCNaberius/mcmembership` | `chore/claude-md-import-plan` | `.agents/memory/tasks/claude-md-import.md` | #16 |
+| 2 | The import file | Create `.claude/CLAUDE.md` and state the directory in the repository map | `MCNaberius/mcmembership` | `docs/claude-md-import` | `.claude/CLAUDE.md`, `.agents/wiki/context/repository-map.md` | #17 |
+| 3 | Release | Log the change against 1.1.0 and close this record | `MCNaberius/mcmembership` | `chore/claude-md-import-release` | `wiki/logs/1/1/0/CHANGELOG.md`, this file | #18 |
 
 The chain sits on top of `docs/agents-setup`, which carries the instruction system itself
-and merges first as pull request 1 of 4.
+and merges first as pull request #15 — 1 of 4.
 
 ### Task 1 — chore/claude-md-import-plan
 
