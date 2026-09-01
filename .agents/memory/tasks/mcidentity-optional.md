@@ -103,3 +103,25 @@ otherwise reads as an accident.
 
 Nothing in the source needed changing for the bump — the full build passes on the new line.
 
+### Task 3 — the account contract
+
+Added `AccountTypes.PLAYER` (`"player"`) beside the existing `IDENTITY`, and
+`io.github.mcnaberius.api.account.MembershipAccountSource` — the contract that answers
+"which account do this player's memberships belong to?" as an account type plus an account
+UUID, with two static factories: `players()` and `identities(IdentitySource)`.
+
+Why a new contract rather than a branch at each call site: `IdentitySource` keeps its one
+job, reading the active identity, and the difference between the two bindings collapses to
+which factory the bootstrap calls. Callers read `accountType()` off the source they were
+handed, so nothing downstream tests for MCIdentity or switches over known types — the rule
+in `.agents/wiki/domain/membership-model.md` stays intact by construction, and a
+third-party consumer supplying its own source travels the same path.
+
+`players()` is deliberately always ready and always resolving, which is what makes it usable
+as the fallback when an installed MCIdentity cannot be bound: it can never itself be the
+thing that fails. `identities(...)` deliberately does **not** fall back to the player when
+no identity is equipped — that would show one identity another's memberships.
+
+The `api` module had no test source set; it has one now (JUnit 5, matching every other
+module) and nine tests covering both bindings. Publication is unaffected.
+
