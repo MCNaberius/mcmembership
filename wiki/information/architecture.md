@@ -9,9 +9,9 @@ artifact — that detects the running server at enable time and installs the mat
 
 | Module | Gradle path | Published | Responsibility |
 | --- | --- | --- | --- |
-| `api` | `:api` | Yes (`io.github.mcnaberius:api`) | Core interfaces and immutable data models, including the `AccountTypes` constants. The integration surface for other plugins. |
+| `api` | `:api` | Yes (`io.github.mcnaberius:api`) | Core interfaces and immutable data models, including the `AccountTypes` constants and the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
 | `common` | `:common` | Yes (`io.github.mcnaberius:common`) | Business logic: the `MCMembershipManager` cache and state, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB). |
-| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:bukkit`) | Shared Bukkit layer: the abstract plugin bootstrap, the MCIdentity integration listener, the `/membership` command and GUI, and the scheduler abstraction. Compiled against the plain Spigot API. |
+| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:bukkit`) | Shared Bukkit layer: the abstract plugin bootstrap, the two cache listeners (identity and player), the `/membership` command and GUI, and the scheduler abstraction. Compiled against the plain Spigot API. |
 | `platforms/spigotmc` | `:platforms:spigotmc` | No | SpigotMC entry point; installs the classic Bukkit scheduler. Built as a thin jar (`MCMembershipSpigotMC`) bundled by the engine. |
 | `platforms/papermc` | `:platforms:papermc` | No | PaperMC entry point; installs the classic Bukkit scheduler. Built as a thin jar (`MCMembershipPaperMC`) bundled by the engine. |
 | `platforms/foliamc` | `:platforms:foliamc` | No | Folia entry point; installs the region aware scheduler. Built as a thin jar bundled by the engine. |
@@ -48,21 +48,44 @@ Paper API event class is the primary marker and the configuration classes are se
 engine compiles against the Folia API alone — the superset of all three — so no Spigot or Paper
 artifact is on its classpath.
 
+## The account binding
+
+A membership is keyed by an account type plus an account UUID. Which pair a given player maps
+onto depends on what is installed on the server, and that is the one thing
+`MembershipAccountSource` in the `api` module exists to answer:
+
+| MCIdentity | Account type | Account UUID | Cache warmed / evicted on |
+| --- | --- | --- | --- |
+| Installed | `identity` (`AccountTypes.IDENTITY`) | The active identity UUID | Identity equip / unequip |
+| Absent | `player` (`AccountTypes.PLAYER`) | The player UUID | Player join / quit |
+
+`AbstractMCMembershipPlugin.bindAccountSource()` decides between them **once, at enable time**,
+registers the matching cache listener — `MCMembershipIdentityListener` over the reflective
+bridge, or `MCMembershipPlayerListener` over Bukkit's join and quit events — and logs which
+binding it settled on. Everything downstream, the `/membership` command included, reads the
+account type off the source it was handed rather than testing for MCIdentity again. Nothing
+enumerates account types, so a third-party consumer supplying its own source travels the same
+path as the two bindings shipped here.
+
+Because the choice is made once, a server never holds accounts under both types. Installing or
+removing MCIdentity switches the binding on the next start; the records written under the other
+type stay in the database untouched, but they are no longer the account the plugin reads.
+
 ## MCIdentity integration
 
-MCMembership binds memberships to the active identity rather than the raw player account. When
-a player equips an identity, the integration listener keys membership state to the identity
-UUID with account type `identity` (`AccountTypes.IDENTITY`), loading it into the cache; when the
-identity is unequipped, the state is evicted.
+MCIdentity is **optional and not a compile dependency**. It is declared
+`softdepend: [MCIdentity]`, which still guarantees it loads first when it is installed but
+allows the plugin to enable on a server without it. `MCIdentityBridge` in the `bukkit` module
+resolves the core plugin's provider and its equip/unequip events reflectively through the core
+plugin's own classloader. The rest of the code sees only the platform-free `IdentitySource` and
+`IdentityBindingListener` contracts from the `api` module. This keeps MCIdentity out of the
+build entirely — no artifact, no GitHub Packages credentials to compile — and lets one jar run
+against any compatible MCIdentity release.
 
-MCIdentity is **not** a compile dependency. `MCIdentityBridge` in the `bukkit` module resolves
-the core plugin's provider and its equip/unequip events reflectively through the core plugin's
-own classloader, which `depend: [MCIdentity]` guarantees is loaded first. The rest of the code
-sees only the platform-free `IdentitySource` and `IdentityBindingListener` contracts from the
-`api` module. This keeps MCIdentity out of the build entirely — no artifact, no GitHub Packages
-credentials to compile — and lets one jar run against any compatible MCIdentity release. Every
-failure path degrades to an empty result: a missing or incompatible core logs once at enable
-time and leaves identity lookups unavailable instead of preventing the plugin from enabling.
+Every failure path degrades rather than throwing. An absent MCIdentity is not an error at all
+and is reported as the player binding being chosen; an MCIdentity that is installed but exposes
+a surface this release cannot bind to logs once at enable time and falls back to the same player
+binding, instead of preventing the plugin from enabling.
 
 ## Caching and persistence
 
@@ -73,7 +96,8 @@ SQLite, MySQL, PostgreSQL, and MongoDB backends selected by `database.type` in `
 
 ## Membership GUI
 
-The `/membership` command builds a paged inventory, one custom head per membership type. The
+The `/membership` command builds a paged inventory of the sender's own account, one custom head
+per membership type. The
 inventory height is derived from the memberships on the current page: one content row for every
 nine memberships, plus a navigation row only when the memberships span more than one page.
 Leftover content slots and the navigation row are padded with a black glass pane whose tooltip

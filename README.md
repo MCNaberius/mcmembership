@@ -2,18 +2,20 @@
 
 MCMembership is a multi-module Minecraft plugin that manages account-based memberships
 across the entire Bukkit family of servers — **SpigotMC**, **PaperMC**, and **Folia** —
-from a single shared codebase. It integrates with
-[MCIdentity](https://github.com/MCOriax/mcidentity) so that every membership is bound to a
-player's active **identity**, not to the raw player account, and ships as one universal jar
-that detects the server at enable time.
+from a single shared codebase. It ships as one universal jar that detects the server at
+enable time. [MCIdentity](https://github.com/MCOriax/mcidentity) is optional: install it and
+every membership binds to a player's active **identity**; leave it out and memberships bind
+to the **player account** instead.
 
 ## Features
 
 - One shared implementation for SpigotMC, PaperMC, and Folia, distributed as a single jar.
-- Memberships keyed to the active MCIdentity identity, loaded and evicted with it.
+- **MCIdentity is optional.** With it, memberships key to the active identity (account type
+  `identity`) and load and evict with it; without it, they key to the player (account type
+  `player`) and load and evict on join and quit. The binding is chosen once at enable time.
 - Open account types, so another plugin can give its own entities memberships.
 - Granting, revoking, and querying memberships, with optional expiry and archival.
-- `/membership` — a paged GUI of the active identity's memberships, one head per type.
+- `/membership` — a paged GUI of your account's memberships, one head per type.
 - Memberships double as titles, so no separate title plugin is needed.
 - SQLite, MySQL, PostgreSQL, and MongoDB storage backends.
 
@@ -25,8 +27,9 @@ that detects the server at enable time.
 
 Java 25 is provisioned by the Gradle toolchain and no credentials are needed to build. The
 universal jar lands in `platforms/engine/build/libs/` and in the root `build/` directory;
-drop it into a server's `plugins/` folder alongside MCIdentity and start the server once to
-generate `plugins/MCMembership/config.yml`.
+drop it into a server's `plugins/` folder and start the server once to generate
+`plugins/MCMembership/config.yml`. Add MCIdentity to that folder too if you want memberships
+bound to identities rather than to player accounts.
 
 ## Documentation
 

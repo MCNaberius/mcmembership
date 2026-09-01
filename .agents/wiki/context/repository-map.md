@@ -12,17 +12,18 @@ rules it links.
 ## What this is
 
 A Gradle multi-module Java 25 plugin for the Bukkit server family (SpigotMC, PaperMC,
-Folia). Memberships are keyed to an account type plus an account UUID, and the shipped
-binding is to the active MCIdentity identity. Group `io.github.mcnaberius`, version
+Folia). Memberships are keyed to an account type plus an account UUID. **MCIdentity is
+optional**: with it the binding is the active identity (`"identity"`), without it the player
+account (`"player"`), decided once at enable time. Group `io.github.mcnaberius`, version
 `1.1.0`, default branch `master`, remote `MCNaberius/mcmembership`.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `api/` | Interfaces and models — `Membership`, `AccountTypes`, `IMembershipDatabase`, `IdentitySource`, `IdentityBindingListener`. Published. |
+| `api/` | Interfaces and models — `Membership`, `AccountTypes`, `IMembershipDatabase`, `IdentitySource`, `IdentityBindingListener`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
 | `common/` | `MCMembershipManager` (cache + state), `MCMembershipProvider`, and the four database backends under `database/{sqlite,mysql,postgresql,mongodb}/`. Published. |
-| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable, config, database wiring), `MCMembershipIdentityListener`, `commands/MembershipCommand`, `gui/`, `identity/MCIdentityBridge`, `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`. Published. |
+| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable, config, database wiring, `bindAccountSource()`), `MCMembershipIdentityListener` and `MCMembershipPlayerListener` (one per binding), `commands/MembershipCommand`, `gui/`, `identity/MCIdentityBridge`, `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`. Published. |
 | `platforms/spigotmc`, `platforms/papermc` | Entry point installing `BukkitPlatformScheduler`. Thin, bundled. |
 | `platforms/foliamc` | Entry point installing `FoliaPlatformScheduler` (`scheduler/FoliaPlatformScheduler`). Thin, bundled. |
 | `platforms/engine` | `MCMembershipEnginePlugin` — flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
@@ -52,14 +53,16 @@ No credentials are needed to build. Details and the pre-commit checklist:
 * **Runtime:** `MCMembershipEnginePlugin` in the universal jar. It detects the flavour, then
   runs the shared bootstrap in `AbstractMCMembershipPlugin` — config load, database
   construction from `database.type`, `MCMembershipManager` and `MCMembershipProvider`
-  creation, MCIdentity binding, `/membership` registration, cache prune scheduling.
+  creation, account binding (`bindAccountSource()`), `/membership` registration, cache prune
+  scheduling.
 * **Per-platform:** `MCMembershipPlugin` in each `platforms/*` module — a `createScheduler()`
   override and nothing else.
-* **For other plugins:** `MCMembershipProvider`, reached through the plugin instance. The
-  compile surface is the `api` module.
+* **For other plugins:** `MCMembershipProvider`, reached through the plugin instance, plus
+  `getAccountSource()` for the account type and UUID this server keys by. The compile surface
+  is the `api` module.
 * **Descriptor:** `platforms/engine/src/main/resources/plugin.yml`, expanded at build time
-  with `name`, `version`, `group`; declares `depend: [MCIdentity]`, `folia-supported: true`,
-  the `membership` command, and the JDBC/Mongo drivers as server `libraries`.
+  with `name`, `version`, `group`; declares `softdepend: [MCIdentity]`, `folia-supported:
+  true`, the `membership` command, and the JDBC/Mongo drivers as server `libraries`.
 
 ## Generated paths — never edit, never commit
 
@@ -72,9 +75,14 @@ No credentials are needed to build. Details and the pre-commit checklist:
 * **The platform APIs are mutually exclusive.** `spigot-api`, `paper-api`, and `folia-api`
   share one Gradle capability. `bukkit` compiles against `spigot-api`; the engine and
   `foliamc` against `folia-api`. Adding a second to a module breaks resolution.
-* **MCIdentity is never compiled against.** Only `MCIdentityBridge` names it, reflectively.
-  Adding the artifact reintroduces a credential requirement at build time —
+* **MCIdentity is never compiled against, and never required.** Only `MCIdentityBridge` names
+  it, reflectively, and the descriptors declare it `softdepend` — a hard `depend` would stop a
+  server without it loading the plugin at all. Adding the artifact reintroduces a credential
+  requirement at build time —
   [`../../rules/reflection-integration.md`](../../rules/reflection-integration.md).
+* **The account binding is decided once.** `bindAccountSource()` picks identity or player at
+  enable time and registers exactly one cache listener. Nothing downstream re-tests for
+  MCIdentity or switches over account types; it reads `accountType()` off the source.
 * **Shared modules are `compileOnly` outside the engine.** The engine shades each exactly
   once; switching a scope duplicates classes in the jar.
 * **`compileOnly` does not reach the test classpath.** Modules re-declare what tests need as
