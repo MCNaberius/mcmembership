@@ -19,6 +19,7 @@ description: Index of MCMembership's memory — current repository state and the
 | File | Purpose |
 |---|---|
 | [`../memory/tasks/agents-setup.md`](../memory/tasks/agents-setup.md) | Record of the agent instruction system setup — goal, decisions, what landed, and what follows from it. |
+| [`../memory/tasks/claude-md-import.md`](../memory/tasks/claude-md-import.md) | Record of pointing Claude Code at the root `AGENTS.md` through an import instead of a second copy. |
 
 This index is read at the start of **every** session; load only the rows whose scope matches
 the request. Any file added to or removed from `.agents/memory/` is reflected here in the
