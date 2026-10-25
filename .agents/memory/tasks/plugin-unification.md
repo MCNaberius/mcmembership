@@ -66,3 +66,27 @@ The spigot, paper and folia APIs moved to the 26.3 line (spigot `26.3-R0.1-SNAPS
 paper `26.3.build`, folia `26.3.build.5-alpha`, because Folia has no stable 26.3 build
 yet). The engine layout already matched MCIdentity, so nothing structural changed.
 `./gradlew build` passes locally.
+
+### Task 4 — feat/agent-tools
+
+Added the pure-Java `tools` module (`include 'tools'`, depends on `api` only, shaded by the
+engine, not published) with two read-only tools for normal players:
+
+* `get_my_memberships` — the caller's own active memberships, each with its expiry and time left.
+* `check_my_membership` — whether the caller's own account holds one `type`, and when it expires.
+
+Both fail closed for anything but an online `player` caller and never take a player or account
+argument. They implement a local `PluginTool` mirror of MCAgents' `AITool`; MCAgents is bound by
+reflection, not by `io.github.mcpaimon:mcagents-tools`, because that registry belongs to another
+organisation. `MCAgentsToolAdapter` builds the `AITool` proxy from MCAgents' classloader;
+`bukkit/agents/MCAgentsToolRegistrar` registers it on enable (one info line when MCAgents is
+absent, one warning when it cannot be bound), and `BukkitMembershipToolPort` reads through the
+same account source and provider as `/membership`. Every `plugin.yml` is now
+`softdepend: [MCIdentity, MCAgents]`, and the four structure tests assert that line. Tests:
+`MembershipToolsTest` (tools) and `MCAgentsToolRegistrarTest` (bukkit), against fixtures at
+MCAgents' real class names. Human page: `wiki/information/ai-tools.md`.
+
+Left: not exercised on a live server with MCAgents installed; MCAgents has no
+`unregisterTool`, so a tool registered before a reload answers "not ready" until restart.
+`.agents/rules/module-boundaries.md` ("seven modules") and `reflection-integration.md` (MCIdentity
+and the server flavour only) are stale and were reported as discovery findings.
