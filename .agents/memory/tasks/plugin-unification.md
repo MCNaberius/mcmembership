@@ -29,6 +29,8 @@ carrying its own copy of the logic.
   so no structural change is made to it.
 * `project-version` is not bumped and no `wiki/logs/` directory is created, so there is
   no release task in this chain.
+* *Later:* the owner approved a release, so tasks 5 and 6 were added and the chain closes on
+  version 1.2.0 — the line above is kept as it was written.
 * The same branch names are used in every plugin repository; `MCEngine/actions` merges
   first, and the tools task waits for `MCPaimon/mcagents`.
 
@@ -36,10 +38,12 @@ carrying its own copy of the logic.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `chore/plugin-unification-plan` | |
-| 2 | Shared Publish and Release callers | `ci/release-workflows` | |
-| 3 | Minecraft 26.3 support | `build/minecraft-26-3` | |
-| 4 | MCAgents tools sub-project | `feat/agent-tools` | |
+| 1 | Task record | `chore/plugin-unification-plan` | #25 |
+| 2 | Shared Publish and Release callers | `ci/release-workflows` | #26 |
+| 3 | Minecraft 26.3 support | `build/minecraft-26-3` | #28 |
+| 4 | MCAgents tools sub-project | `feat/agent-tools` | #29 |
+| 5 | Publish only after a release branch merges | `ci/release-branch-gate` | #30 |
+| 6 | Release 1.2.0 | `release/1.2.0` | #31 |
 
 ## Entries
 
@@ -90,3 +94,25 @@ Left: not exercised on a live server with MCAgents installed; MCAgents has no
 `unregisterTool`, so a tool registered before a reload answers "not ready" until restart.
 `.agents/rules/module-boundaries.md` ("seven modules") and `reflection-integration.md` (MCIdentity
 and the server flavour only) are stale and were reported as discovery findings.
+
+### Task 5 — ci/release-branch-gate
+
+`.github/workflows/publish.yml` now triggers on a merged pull request from a
+`release/{version}` branch into `master` instead of on every push to `master`;
+`workflow_dispatch` stays as the retry. `release.yml` follows Publish runs on `release/**`
+and `master`. The logic — including the check that `{version}` is the merged
+`project-version` — lives in `MCEngine/actions` (MCEngine/actions#3); the callers here only
+gate on the event.
+
+### Task 6 — release/1.2.0
+
+Owner-approved minor bump: `project-version` 1.1.0 → 1.2.0 in `gradle.properties`.
+`wiki/logs/1/2/0/CHANGELOG.md` records #27 (the task 2 follow-up), #28, #29 and #30 against
+1.2.0, with its row at the top of `.agents/index/logs-index.md`. The version stated in
+`wiki/information/api.md` and `.agents/wiki/context/repository-map.md` moved with it.
+`./gradlew build` passes.
+
+## State
+
+**Done.** Closed on version 1.2.0. Merging `release/1.2.0` is what publishes it and tags
+`v1.2.0`.
