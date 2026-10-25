@@ -24,6 +24,7 @@ description: Index of MCMembership's memory — current repository state and the
 
 | File | Purpose |
 |---|---|
+| [`../memory/tasks/agents-config.md`](../memory/tasks/agents-config.md) | Record of the `agents` block — `agents.model` / `agents.token`, `global` by default, resolved from MCAgents' own settings. |
 | [`../memory/tasks/agents-setup.md`](../memory/tasks/agents-setup.md) | Record of the agent instruction system setup — goal, decisions, what landed, and what follows from it. |
 | [`../memory/tasks/claude-md-import.md`](../memory/tasks/claude-md-import.md) | Record of pointing Claude Code at the root `AGENTS.md` through an import instead of a second copy. |
 | [`../memory/tasks/mcidentity-optional.md`](../memory/tasks/mcidentity-optional.md) | Record of making MCIdentity optional — identity binding when it is installed, player binding when it is not — with the platform API bump that shipped alongside it. |
