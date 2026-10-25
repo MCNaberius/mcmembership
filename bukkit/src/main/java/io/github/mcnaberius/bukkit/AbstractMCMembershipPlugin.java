@@ -4,8 +4,10 @@ import io.github.mcnaberius.api.account.MembershipAccountSource;
 import io.github.mcnaberius.api.database.IMembershipDatabase;
 import io.github.mcnaberius.api.model.AccountTypes;
 import io.github.mcnaberius.bukkit.agents.BukkitMembershipToolPort;
+import io.github.mcnaberius.bukkit.agents.MCAgentsGlobal;
 import io.github.mcnaberius.bukkit.agents.MCAgentsToolRegistrar;
 import io.github.mcnaberius.bukkit.commands.MembershipCommand;
+import io.github.mcnaberius.bukkit.config.AgentsSettings;
 import io.github.mcnaberius.bukkit.config.MembershipTypeTextures;
 import io.github.mcnaberius.bukkit.gui.MembershipGuiListener;
 import io.github.mcnaberius.bukkit.identity.MCIdentityBridge;
@@ -69,6 +71,13 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
     private PlatformTask pruneTask;
 
     /**
+     * The {@code agents} block of config.yml — the model and OpenRouter key this
+     * plugin's agent work runs on. Both are {@code global} until
+     * {@link #onEnable()} has read the file.
+     */
+    private AgentsSettings agentsSettings = new AgentsSettings(AgentsSettings.GLOBAL, AgentsSettings.GLOBAL);
+
+    /**
      * Supplies the platform specific scheduler installed during {@link #onEnable()}.
      * @return the scheduler implementation for this platform.
      */
@@ -88,6 +97,11 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         }
 
         logger.info("License: " + getConfig().getString("license", "free"));
+
+        // The model and key agent work runs on; 'global' defers to MCAgents.
+        // The key itself is never logged.
+        this.agentsSettings = AgentsSettings.read(getConfig());
+        logger.info("AI agent model: " + (this.agentsSettings.globalModel() ? "global (MCAgents)" : this.agentsSettings.model()));
 
         logger.info("Initializing Database...");
         IMembershipDatabase database;
@@ -245,6 +259,33 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         }
 
         getLogger().info("MCMembership Plugin has been disabled!");
+    }
+
+    /**
+     * Gets the {@code agents} block as written in config.yml.
+     * @return the settings; {@code global} values are not resolved here.
+     */
+    public AgentsSettings getAgentsSettings() {
+        return this.agentsSettings;
+    }
+
+    /**
+     * Gets the model this plugin's agent work runs on: {@code agents.model}, or
+     * MCAgents' own {@code agents.model} when it is {@code global}.
+     * @return the model, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsModel() {
+        return this.agentsSettings.resolveModel(new MCAgentsGlobal());
+    }
+
+    /**
+     * Gets the OpenRouter API key this plugin's agent work spends:
+     * {@code agents.token}, or MCAgents' own {@code agents.token} when it is
+     * {@code global}.
+     * @return the key, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsToken() {
+        return this.agentsSettings.resolveToken(new MCAgentsGlobal());
     }
 
     /**

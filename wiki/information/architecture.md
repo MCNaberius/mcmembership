@@ -102,6 +102,14 @@ cannot be bound logs one warning, and the plugin carries on without the tools. T
 through `BukkitMembershipToolPort`, which uses the same account source and provider as
 `/membership`.
 
+The `agents` block of `config.yml` (`config/AgentsSettings`) names the model and OpenRouter key
+this plugin's agent work runs on. Its `global` values are read from MCAgents on every call by
+`MCAgentsGlobal` in `bukkit/agents/`, which calls the `getAgentsModel()` / `getAgentsToken()`
+getters MCAgents 6.2.0 added to its plugin class, or the provider's `getDefaultModel()` /
+`getServerApiKey()` on an older MCAgents. Without MCAgents both resolve blank. The plugin
+exposes the result as `getAgentsModel()` and `getAgentsToken()` — see
+[Configuration](configuration.md).
+
 ## Caching and persistence
 
 `MCMembershipManager` holds membership state in a `ConcurrentHashMap` based cache and prunes
