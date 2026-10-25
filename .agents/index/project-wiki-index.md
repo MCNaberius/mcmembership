@@ -15,6 +15,7 @@ description: Index of MCMembership's human documentation under wiki/ — what ea
 | [`../../wiki/information/overview.md`](../../wiki/information/overview.md) | What MCMembership is, its features, and its technical profile. |
 | [`../../wiki/information/architecture.md`](../../wiki/information/architecture.md) | Module map, platform abstraction and detection, MCIdentity integration, caching, and the GUI. |
 | [`../../wiki/information/api.md`](../../wiki/information/api.md) | Developer API usage — integrating another plugin, including custom account types. |
+| [`../../wiki/information/ai-tools.md`](../../wiki/information/ai-tools.md) | The read-only MCAgents AI tools — names, answers, who may call them, and that MCAgents is optional. |
 | [`../../wiki/information/configuration.md`](../../wiki/information/configuration.md) | `config.yml` reference, the `/membership` command, and what each value does. |
 | [`../../wiki/information/requirements.md`](../../wiki/information/requirements.md) | Functional and non functional requirements, runtime and build. |
 

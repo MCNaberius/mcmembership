@@ -29,6 +29,7 @@ dependencies {
     // are re-declared here for the structure tests.
     testImplementation project(':api')
     testImplementation project(':common')
+    testImplementation project(':tools')
     testImplementation project(':bukkit')
     testImplementation 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'

@@ -14,6 +14,7 @@ dependencies {
     // platform entry point so a single artifact runs on Spigot, Paper and Folia.
     implementation project(':api')
     implementation project(':common')
+    implementation project(':tools')
     implementation project(':bukkit')
     implementation project(':platforms:spigotmc')
     implementation project(':platforms:papermc')

@@ -18,6 +18,7 @@ dependencies {
     // so they are compiled against but never bundled here.
     compileOnly project(':api')
     compileOnly project(':common')
+    compileOnly project(':tools')
 
     // Spigot API is the common denominator across SpigotMC, PaperMC and Folia,
     // which lets this single module back every platform.
@@ -32,6 +33,7 @@ dependencies {
 
     testImplementation project(':api')
     testImplementation project(':common')
+    testImplementation project(':tools')
     testImplementation 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'

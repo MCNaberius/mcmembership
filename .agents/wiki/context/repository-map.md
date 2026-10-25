@@ -23,7 +23,8 @@ account (`"player"`), decided once at enable time. Group `io.github.mcnaberius`,
 |---|---|
 | `api/` | Interfaces and models — `Membership`, `AccountTypes`, `IMembershipDatabase`, `IdentitySource`, `IdentityBindingListener`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
 | `common/` | `MCMembershipManager` (cache + state), `MCMembershipProvider`, and the four database backends under `database/{sqlite,mysql,postgresql,mongodb}/`. Published. |
-| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable, config, database wiring, `bindAccountSource()`), `MCMembershipIdentityListener` and `MCMembershipPlayerListener` (one per binding), `commands/MembershipCommand`, `gui/`, `identity/MCIdentityBridge`, `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`. Published. |
+| `tools/` | Pure-Java MCAgents AI tools — `PluginTool` (local mirror of `AITool`), `ToolCaller`, `MembershipToolPort`, `MCAgentsToolAdapter` (reflective `AITool` proxy), `GetMyMembershipsTool`, `CheckMyMembershipTool`. Depends on `api` only; shaded by the engine; not published. |
+| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable, config, database wiring, `bindAccountSource()`), `MCMembershipIdentityListener` and `MCMembershipPlayerListener` (one per binding), `commands/MembershipCommand`, `gui/`, `identity/MCIdentityBridge`, `agents/MCAgentsToolRegistrar` and `agents/BukkitMembershipToolPort` (the MCAgents binding), `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`. Published. |
 | `platforms/spigotmc`, `platforms/papermc` | Entry point installing `BukkitPlatformScheduler`. Thin, bundled. |
 | `platforms/foliamc` | Entry point installing `FoliaPlatformScheduler` (`scheduler/FoliaPlatformScheduler`). Thin, bundled. |
 | `platforms/engine` | `MCMembershipEnginePlugin` — flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
@@ -61,7 +62,7 @@ No credentials are needed to build. Details and the pre-commit checklist:
   `getAccountSource()` for the account type and UUID this server keys by. The compile surface
   is the `api` module.
 * **Descriptor:** `platforms/engine/src/main/resources/plugin.yml`, expanded at build time
-  with `name`, `version`, `group`; declares `softdepend: [MCIdentity]`, `folia-supported:
+  with `name`, `version`, `group`; declares `softdepend: [MCIdentity, MCAgents]`, `folia-supported:
   true`, the `membership` command, and the JDBC/Mongo drivers as server `libraries`.
 
 ## Generated paths — never edit, never commit
@@ -80,6 +81,10 @@ No credentials are needed to build. Details and the pre-commit checklist:
   server without it loading the plugin at all. Adding the artifact reintroduces a credential
   requirement at build time —
   [`../../rules/reflection-integration.md`](../../rules/reflection-integration.md).
+* **MCAgents is never compiled against, and never required.** `MCAgentsToolRegistrar` binds
+  `MCAgents#getProvider()`, `io.github.mcpaimon.mcagents.tools.AITool`, and the provider's
+  `registerTool(AITool)` / `registerCategory(String, String)` by name; `MCAgentsToolAdapter`
+  reads `accountType()` / `accountUuid()` off `AIAccount`. A miss logs one warning.
 * **The account binding is decided once.** `bindAccountSource()` picks identity or player at
   enable time and registers exactly one cache listener. Nothing downstream re-tests for
   MCIdentity or switches over account types; it reads `accountType()` off the source.

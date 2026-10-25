@@ -25,6 +25,7 @@ dependencies {
     // are re-declared here for the structure tests.
     testImplementation project(':api')
     testImplementation project(':common')
+    testImplementation project(':tools')
     testImplementation project(':bukkit')
     testImplementation 'io.papermc.paper:paper-api:26.3.build.+'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
