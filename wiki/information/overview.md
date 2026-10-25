@@ -45,7 +45,7 @@ matching scheduler, so there is no per-platform download to choose between.
 
 - **Language:** Java 25
 - **Build system:** Gradle (Groovy DSL), multi-module
-- **Target platforms:** SpigotMC, PaperMC, and Folia on the `26.2.x` API line
+- **Target platforms:** SpigotMC, PaperMC, and Folia on the `26.3.x` API line
 - **Optional dependency:** MCIdentity, declared `softdepend`; without it memberships bind to
   player accounts
 

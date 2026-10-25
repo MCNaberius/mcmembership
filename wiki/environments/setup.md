@@ -6,7 +6,7 @@ optional database services are documented in [`env.md`](env.md).
 ## Prerequisites
 
 * **Java 25** or newer.
-* A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.2.x` API line.
+* A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line.
 * The **MCIdentity** plugin, optionally. It is declared as `softdepend: [MCIdentity]`, so it
   initializes first when it is installed and is simply not required when it is not.
   Installing it binds memberships to identities; without it they bind to player accounts.
