@@ -5,7 +5,7 @@ description: Record of the agents block (model and token, global by default) tha
 
 # Task — Agents config
 
-*Opened on project version 1.2.0.*
+*Opened on project version 1.2.0; closed on 1.3.0.*
 
 ## Goal
 
@@ -39,9 +39,9 @@ sets the model and key once for the whole server.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `chore/agents-config-plan` | |
-| 2 | Agents block with global fallback | `feat/agents-config` | |
-| 3 | Release | `release/1.3.0` | |
+| 1 | Task record | `chore/agents-config-plan` | #32 |
+| 2 | Agents block with global fallback | `feat/agents-config` | #33 |
+| 3 | Release | `release/1.3.0` | #34 |
 
 ## Entries
 
@@ -62,3 +62,15 @@ All four `config.yml` copies gained the block; `wiki/information/configuration.m
 `architecture.md` and `.agents/wiki/context/repository-map.md` describe it. Tests:
 `AgentsSettingsTest` (4) and `MCAgentsGlobalTest` (3); `./gradlew build` passes with 49 tests.
 Next: the release task.
+
+### Task 3 — release/1.3.0
+
+Owner-approved minor bump: `project-version` 1.2.0 → 1.3.0 in `gradle.properties`.
+`wiki/logs/1/3/0/CHANGELOG.md` records #32 and #33, with its row at the top of
+`.agents/index/logs-index.md`. The version stated in `wiki/information/api.md` and
+`.agents/wiki/context/repository-map.md` moved with it. `./gradlew build` passes.
+
+## State
+
+**Done.** Closed on version 1.3.0. The chain merges in order #32 to #34; merging #34 runs
+Publish, which tags `v1.3.0`, then Release, which attaches `MCMembership-1.3.0.jar`.
