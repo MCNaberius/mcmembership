@@ -7,7 +7,7 @@ application.
 ## Runtime requirements
 
 - **Java 25** or newer on the server that runs the plugin.
-- A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.2.x` API line. Deploy the single
+- A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line. Deploy the single
   universal `MCMembership` jar; it detects the server at enable time, so there is no
   per-platform jar to choose.
 - The **MCIdentity** plugin (`MCOriax/mcidentity`) is **optional**. It is declared as
