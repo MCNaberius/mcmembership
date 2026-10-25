@@ -5,13 +5,13 @@ description: MCMembership's known state after the agent instruction system was s
 
 # Repository State
 
-*Last updated: the MCIdentity-optional work, on project version 1.1.0.*
+*Last updated: the 1.2.0 release, on project version 1.2.0.*
 
 ## What this repository is
 
 MCMembership — a Gradle multi-module Java 25 plugin for SpigotMC, PaperMC, and Folia, group
 `io.github.mcnaberius`, remote `MCNaberius/mcmembership`, default branch `master`, MIT
-licensed to MCNaberius (2026). Version `1.1.0`, unchanged by the setup.
+licensed to MCNaberius (2026). Version `1.2.0`.
 
 ## The stack, as verified
 
@@ -32,6 +32,10 @@ licensed to MCNaberius (2026). Version `1.1.0`, unchanged by the setup.
   where MCIdentity resolves, `player` keyed by the player UUID where it does not, each with
   its own cache listener. `MembershipAccountSource` in `api` carries the pair, and
   `getAccountSource()` exposes it to consumers.
+
+* **Released 1.2.0** (`release/1.2.0`): the MCAgents `tools` module, the Minecraft 26.3
+  server APIs (superseding the 26.2 line above), and Publish gated on a merged
+  `release/{version}` pull request — `wiki/logs/1/2/0/CHANGELOG.md`.
 
 ## What the instruction system now contains
 
