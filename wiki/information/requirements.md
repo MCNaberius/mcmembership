@@ -11,9 +11,12 @@ application.
   universal `MCMembership` jar; it detects the server at enable time, so there is no
   per-platform jar to choose.
 - The **MCIdentity** plugin (`MCOriax/mcidentity`) is **optional**. It is declared as
-  `softdepend: [MCIdentity]` in every platform `plugin.yml`, so it initializes first when it
+  `softdepend: [MCIdentity, MCAgents]` in every platform `plugin.yml`, so it initializes first when it
   is installed, and the plugin loads normally when it is not. Installing it is what binds
   memberships to identities rather than to player accounts.
+- The **MCAgents** plugin (`MCPaimon/mcagents`) is **optional** too, on the same `softdepend`
+  line. When it is installed the read-only membership AI tools register with it; when it is
+  not, nothing else changes.
 - A database backend. **SQLite** is the default and needs no external service. **MySQL**,
   **PostgreSQL**, or **MongoDB** are required only when selected as the backend.
 

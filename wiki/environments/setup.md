@@ -7,9 +7,11 @@ optional database services are documented in [`env.md`](env.md).
 
 * **Java 25** or newer.
 * A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line.
-* The **MCIdentity** plugin, optionally. It is declared as `softdepend: [MCIdentity]`, so it
+* The **MCIdentity** plugin, optionally. It is declared as `softdepend: [MCIdentity, MCAgents]`, so it
   initializes first when it is installed and is simply not required when it is not.
   Installing it binds memberships to identities; without it they bind to player accounts.
+* The **MCAgents** plugin, optionally, on the same `softdepend` line. Installing it registers
+  the read-only membership AI tools — see [`../information/ai-tools.md`](../information/ai-tools.md).
 
 The bundled Gradle wrapper provisions its own JDK 25 toolchain, so no system Gradle is
 needed and the local JDK does not have to match.

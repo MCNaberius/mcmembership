@@ -11,13 +11,15 @@ artifact — that detects the running server at enable time and installs the mat
 | --- | --- | --- | --- |
 | `api` | `:api` | Yes (`io.github.mcnaberius:api`) | Core interfaces and immutable data models, including the `AccountTypes` constants and the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
 | `common` | `:common` | Yes (`io.github.mcnaberius:common`) | Business logic: the `MCMembershipManager` cache and state, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB). |
+| `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Implements a local mirror of the MCAgents `AITool` contract and reaches MCAgents only through a reflective proxy. Shaded by the engine. See [AI tools](ai-tools.md). |
 | `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:bukkit`) | Shared Bukkit layer: the abstract plugin bootstrap, the two cache listeners (identity and player), the `/membership` command and GUI, and the scheduler abstraction. Compiled against the plain Spigot API. |
 | `platforms/spigotmc` | `:platforms:spigotmc` | No | SpigotMC entry point; installs the classic Bukkit scheduler. Built as a thin jar (`MCMembershipSpigotMC`) bundled by the engine. |
 | `platforms/papermc` | `:platforms:papermc` | No | PaperMC entry point; installs the classic Bukkit scheduler. Built as a thin jar (`MCMembershipPaperMC`) bundled by the engine. |
 | `platforms/foliamc` | `:platforms:foliamc` | No | Folia entry point; installs the region aware scheduler. Built as a thin jar bundled by the engine. |
 | `platforms/engine` | `:platforms:engine` | No | Universal "central loader" and the only distributed artifact. Detects the server at enable time, installs the matching scheduler, and shades the shared modules and all three platform entry points into one `MCMembership` jar. |
 
-Dependency direction: `api` ← `common` ← `bukkit` ← { `spigotmc`, `papermc`, `foliamc` } ← `engine`.
+Dependency direction: `api` ← `common` ← `bukkit` ← { `spigotmc`, `papermc`, `foliamc` } ← `engine`, with `tools`
+depending on `api` alone and used by `bukkit` (`compileOnly`) and the `engine` (`implementation`).
 Modules reference each other with Gradle `project(':...')` references, so one build compiles the
 whole project with no intermediate publishing step. The platform modules now compile the shared
 modules `compileOnly`, so their jars are thin; the `engine` shades `api`/`common`/`bukkit` exactly
@@ -74,7 +76,7 @@ type stay in the database untouched, but they are no longer the account the plug
 ## MCIdentity integration
 
 MCIdentity is **optional and not a compile dependency**. It is declared
-`softdepend: [MCIdentity]`, which still guarantees it loads first when it is installed but
+`softdepend: [MCIdentity, MCAgents]`, which still guarantees it loads first when it is installed but
 allows the plugin to enable on a server without it. `MCIdentityBridge` in the `bukkit` module
 resolves the core plugin's provider and its equip/unequip events reflectively through the core
 plugin's own classloader. The rest of the code sees only the platform-free `IdentitySource` and
@@ -86,6 +88,19 @@ Every failure path degrades rather than throwing. An absent MCIdentity is not an
 and is reported as the player binding being chosen; an MCIdentity that is installed but exposes
 a surface this release cannot bind to logs once at enable time and falls back to the same player
 binding, instead of preventing the plugin from enabling.
+
+## MCAgents integration
+
+MCAgents is optional in the same way: `softdepend: [MCIdentity, MCAgents]` loads it first when
+it is installed. On enable, `MCAgentsToolRegistrar` in `bukkit/agents/` finds the `MCAgents`
+plugin, calls its `getProvider()` reflectively, loads
+`io.github.mcpaimon.mcagents.tools.AITool` from that plugin's classloader, and calls
+`registerTool(AITool)` with a proxy built by `MCAgentsToolAdapter` for each tool in the `tools`
+module. It also adds a `membership` tool category through `registerCategory` where the provider
+has it. No MCAgents artifact is on the build. An absent MCAgents logs one info line; one that
+cannot be bound logs one warning, and the plugin carries on without the tools. The tools read
+through `BukkitMembershipToolPort`, which uses the same account source and provider as
+`/membership`.
 
 ## Caching and persistence
 

@@ -15,6 +15,7 @@ rootProject.name = 'mcmembership'
 
 include 'api'
 include 'common'
+include 'tools'
 include 'bukkit'
 include 'platforms:spigotmc'
 include 'platforms:papermc'

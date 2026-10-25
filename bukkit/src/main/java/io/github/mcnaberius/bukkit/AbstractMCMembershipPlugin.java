@@ -3,6 +3,8 @@ package io.github.mcnaberius.bukkit;
 import io.github.mcnaberius.api.account.MembershipAccountSource;
 import io.github.mcnaberius.api.database.IMembershipDatabase;
 import io.github.mcnaberius.api.model.AccountTypes;
+import io.github.mcnaberius.bukkit.agents.BukkitMembershipToolPort;
+import io.github.mcnaberius.bukkit.agents.MCAgentsToolRegistrar;
 import io.github.mcnaberius.bukkit.commands.MembershipCommand;
 import io.github.mcnaberius.bukkit.config.MembershipTypeTextures;
 import io.github.mcnaberius.bukkit.gui.MembershipGuiListener;
@@ -16,12 +18,16 @@ import io.github.mcnaberius.common.database.mongodb.MCMembershipMongoDB;
 import io.github.mcnaberius.common.database.mysql.MCMembershipMySQL;
 import io.github.mcnaberius.common.database.postgresql.MCMembershipPostgreSQL;
 import io.github.mcnaberius.common.database.sqlite.MCMembershipSQLite;
+import io.github.mcnaberius.tools.CheckMyMembershipTool;
+import io.github.mcnaberius.tools.GetMyMembershipsTool;
+import io.github.mcnaberius.tools.MembershipToolPort;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.util.List;
 import java.util.Optional;
 import java.util.logging.Logger;
 
@@ -115,6 +121,10 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
                     this.provider, this.accounts, MembershipTypeTextures.parse(getConfig()), logger));
         }
 
+        // Read-only AI tools for MCAgents, when it is installed. MCAgents is a
+        // softdepend reached by reflection, so its absence costs one info line.
+        registerAgentTools();
+
         // Periodically evict expired memberships from the cache, using the
         // scheduler appropriate for the running platform.
         long pruneMinutes = Math.max(1L, getConfig().getLong("cache.prune_interval_minutes", 5L));
@@ -168,6 +178,19 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new MCMembershipPlayerListener(this.provider, this.manager), this);
         return MembershipAccountSource.players();
+    }
+
+    /**
+     * Hands the membership AI tools to MCAgents, if it is installed and enabled.
+     * Every failure degrades to a single log line inside the registrar; this
+     * never stops the plugin enabling.
+     */
+    private void registerAgentTools() {
+        MembershipToolPort port = new BukkitMembershipToolPort(this, this.provider, this.accounts);
+        MCAgentsToolRegistrar.register(
+                getServer().getPluginManager().getPlugin(MCAgentsToolRegistrar.PLUGIN_NAME),
+                List.of(new GetMyMembershipsTool(port), new CheckMyMembershipTool(port)),
+                getLogger());
     }
 
     /**

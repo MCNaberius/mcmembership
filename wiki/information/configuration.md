@@ -80,7 +80,7 @@ cache:
 * The JDBC and MongoDB drivers are declared as server `libraries` in the plugin descriptor
   and downloaded by the server, so no driver has to be installed by hand.
 * **The account binding is not configured — it is detected.** MCIdentity is declared
-  `softdepend: [MCIdentity]`, so installing or removing that plugin is what switches
+  `softdepend: [MCIdentity, MCAgents]`, so installing or removing that plugin is what switches
   memberships between the `identity` and `player` account types. The choice is logged once
   at enable time, and there is no `config.yml` key that overrides it.
 
