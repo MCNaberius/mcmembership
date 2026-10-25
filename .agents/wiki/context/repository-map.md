@@ -24,7 +24,7 @@ account (`"player"`), decided once at enable time. Group `io.github.mcnaberius`,
 | `api/` | Interfaces and models — `Membership`, `AccountTypes`, `IMembershipDatabase`, `IdentitySource`, `IdentityBindingListener`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
 | `common/` | `MCMembershipManager` (cache + state), `MCMembershipProvider`, and the four database backends under `database/{sqlite,mysql,postgresql,mongodb}/`. Published. |
 | `tools/` | Pure-Java MCAgents AI tools — `PluginTool` (local mirror of `AITool`), `ToolCaller`, `MembershipToolPort`, `MCAgentsToolAdapter` (reflective `AITool` proxy), `GetMyMembershipsTool`, `CheckMyMembershipTool`. Depends on `api` only; shaded by the engine; not published. |
-| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable, config, database wiring, `bindAccountSource()`), `MCMembershipIdentityListener` and `MCMembershipPlayerListener` (one per binding), `commands/MembershipCommand`, `gui/`, `identity/MCIdentityBridge`, `agents/MCAgentsToolRegistrar` and `agents/BukkitMembershipToolPort` (the MCAgents binding), `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`. Published. |
+| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable, config, database wiring, `bindAccountSource()`), `MCMembershipIdentityListener` and `MCMembershipPlayerListener` (one per binding), `commands/MembershipCommand`, `gui/`, `identity/MCIdentityBridge`, `agents/MCAgentsToolRegistrar`, `agents/BukkitMembershipToolPort` and `agents/MCAgentsGlobal` (the MCAgents binding), `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`, `config/AgentsSettings` (the `agents` block). Published. |
 | `platforms/spigotmc`, `platforms/papermc` | Entry point installing `BukkitPlatformScheduler`. Thin, bundled. |
 | `platforms/foliamc` | Entry point installing `FoliaPlatformScheduler` (`scheduler/FoliaPlatformScheduler`). Thin, bundled. |
 | `platforms/engine` | `MCMembershipEnginePlugin` — flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
@@ -85,6 +85,9 @@ No credentials are needed to build. Details and the pre-commit checklist:
   `MCAgents#getProvider()`, `io.github.mcpaimon.mcagents.tools.AITool`, and the provider's
   `registerTool(AITool)` / `registerCategory(String, String)` by name; `MCAgentsToolAdapter`
   reads `accountType()` / `accountUuid()` off `AIAccount`. A miss logs one warning.
+  `MCAgentsGlobal` resolves `global` in the `agents` block by calling the plugin's
+  `getAgentsModel()` / `getAgentsToken()` (MCAgents 6.2.0), or the provider's
+  `getDefaultModel()` / `getServerApiKey()` on older releases, on every call; a miss is blank.
 * **The account binding is decided once.** `bindAccountSource()` picks identity or player at
   enable time and registers exactly one cache listener. Nothing downstream re-tests for
   MCIdentity or switches over account types; it reads `accountType()` off the source.
