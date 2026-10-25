@@ -64,6 +64,12 @@ database:
 cache:
   # How often (in minutes) expired memberships are evicted from the in-memory cache.
   prune_interval_minutes: 5
+
+# The model and OpenRouter API key this plugin's agent work runs on.
+# 'global' uses MCAgents' own agents.model / agents.token.
+agents:
+  model: global
+  token: global
 ```
 
 ## Notes on the values
@@ -83,6 +89,28 @@ cache:
   `softdepend: [MCIdentity, MCAgents]`, so installing or removing that plugin is what switches
   memberships between the `identity` and `player` account types. The choice is logged once
   at enable time, and there is no `config.yml` key that overrides it.
+
+## `agents.model` / `agents.token`
+
+The model and OpenRouter API key MCMembership's AI agent work runs on.
+
+| Value | Meaning |
+| --- | --- |
+| `global` (the default) | Use what MCAgents is configured with: its own `agents.model` and `agents.token` in `plugins/MCAgents/config.yml`, so the whole server shares one model and key. |
+| anything else | Used as written: an OpenRouter model id such as `openrouter/free` for `model` (lower-cased), or an OpenRouter API key for `token`. |
+
+* **How `global` is resolved.** At runtime, on every read, through the public
+  `getAgentsModel()` and `getAgentsToken()` getters MCAgents 6.2.0 added to its plugin
+  class. MCMembership calls them by reflection — MCAgents is never on its build — so the
+  answer follows MCAgents enabling, disabling or reloading.
+* **Fallback.** Against an MCAgents older than 6.2.0 the same values are read from its
+  provider's `getDefaultModel()` and `getServerApiKey()`. Without MCAgents, a `global` value
+  resolves blank; an explicit value is still used as written.
+* **Where it is read.** `AbstractMCMembershipPlugin` reads the block on enable and exposes
+  `getAgentsSettings()`, `getAgentsModel()` and `getAgentsToken()`. MCMembership sends no AI
+  prompts of its own today — its [AI tools](ai-tools.md) are answered on whatever model the
+  calling player uses — so the block is what later agent work reads. The startup log names
+  the model (`global (MCAgents)` or the value), never the key. Restart after changing it.
 
 Running an external database for MySQL, PostgreSQL, or MongoDB is covered in
 [`../environments/env.md`](../environments/env.md).

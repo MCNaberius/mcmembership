@@ -48,3 +48,17 @@ sets the model and key once for the whole server.
 ### Task 1 — chore/agents-config-plan
 
 Record created before any of the work, with the task list above. Nothing else changed.
+
+### Task 2 — feat/agents-config
+
+`bukkit/config/AgentsSettings` reads `agents.model` / `agents.token` (default `global`,
+model lower-cased). `bukkit/agents/MCAgentsGlobal` resolves `global` from MCAgents'
+`getAgentsModel()` / `getAgentsToken()`, falling back to the provider's `getDefaultModel()` /
+`getServerApiKey()` on an MCAgents older than 6.2.0; it sits beside `MCAgentsToolRegistrar`
+because a reflective binding stays in the package that owns the surface. The plugin exposes
+`getAgentsSettings()`, `getAgentsModel()` and `getAgentsToken()` and logs the model on enable
+(never the key). MCMembership sends no prompts, so nothing calls the getters yet.
+All four `config.yml` copies gained the block; `wiki/information/configuration.md`,
+`architecture.md` and `.agents/wiki/context/repository-map.md` describe it. Tests:
+`AgentsSettingsTest` (4) and `MCAgentsGlobalTest` (3); `./gradlew build` passes with 49 tests.
+Next: the release task.
