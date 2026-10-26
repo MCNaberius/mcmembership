@@ -75,7 +75,7 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
      * plugin's agent work runs on. Both are {@code global} until
      * {@link #onEnable()} has read the file.
      */
-    private AgentsSettings agentsSettings = new AgentsSettings(AgentsSettings.GLOBAL, AgentsSettings.GLOBAL);
+    private AgentsSettings agentsSettings = new AgentsSettings(AgentsSettings.GLOBAL, null);
 
     /**
      * Supplies the platform specific scheduler installed during {@link #onEnable()}.
@@ -101,7 +101,7 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         // The model and key agent work runs on; 'global' defers to MCAgents.
         // The key itself is never logged.
         this.agentsSettings = AgentsSettings.read(getConfig());
-        logger.info("AI agent model: " + (this.agentsSettings.globalModel() ? "global (MCAgents)" : this.agentsSettings.model()));
+        logger.info("AI agent model: " + (this.agentsSettings.globalModel(AgentsSettings.Modality.TEXT) ? "global (MCAgents)" : this.agentsSettings.model(AgentsSettings.Modality.TEXT)));
 
         logger.info("Initializing Database...");
         IMembershipDatabase database;
@@ -270,12 +270,12 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
     }
 
     /**
-     * Gets the model this plugin's agent work runs on: {@code agents.model}, or
-     * MCAgents' own {@code agents.model} when it is {@code global}.
+     * Gets the model this plugin's agent work runs on: {@code agents.text}, or
+     * MCAgents' own {@code agents.text} when it is {@code global}.
      * @return the model, blank when it is global and MCAgents has none.
      */
     public String getAgentsModel() {
-        return this.agentsSettings.resolveModel(new MCAgentsGlobal());
+        return this.agentsSettings.resolveModel(AgentsSettings.Modality.TEXT, new MCAgentsGlobal());
     }
 
     /**
