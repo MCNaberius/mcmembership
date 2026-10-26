@@ -65,12 +65,25 @@ cache:
   # How often (in minutes) expired memberships are evicted from the in-memory cache.
   prune_interval_minutes: 5
 
-# The model and OpenRouter API key this plugin's agent work runs on.
-# 'global' uses MCAgents' own agents.model / agents.token.
+# The OpenRouter API key and the model per modality this plugin's agent work
+# runs on. 'global' uses MCAgents' own value for the same key.
 agents:
-  model: global
   token: global
+  text: global
+  image: global
+  video: global
+  speech: global
+  decisions: global
+  embeddings: global
+  rerank: global
+  transcription: global
+  audio: global
 ```
+
+The nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embeddings`,
+`rerank`, `transcription`, `audio`) ship as `global`. This release does not read them
+yet: its model still comes from `agents.model` when an older `config.yml` carries it,
+and otherwise from MCAgents.
 
 ## Notes on the values
 
