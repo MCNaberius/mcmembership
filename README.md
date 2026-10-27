@@ -18,7 +18,7 @@ to the **player account** instead.
 - `/membership` — a paged GUI of your account's memberships, one head per type.
 - Optional read-only [MCAgents AI tools](wiki/information/ai-tools.md) so players can ask about their own memberships.
 - Memberships double as titles, so no separate title plugin is needed.
-- SQLite, MySQL, PostgreSQL, and MongoDB storage backends.
+- SQLite, MySQL, PostgreSQL, and MongoDB storage backends, or `database.type: central` to keep memberships on the central server shared by the whole network.
 
 ## Quick start
 

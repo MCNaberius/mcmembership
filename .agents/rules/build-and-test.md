@@ -35,7 +35,8 @@ is git-ignored output; never commit a jar.
 
 ## The tests that exist
 
-* `common` — `MCMembershipManagerPruneTest`: cache eviction of expired memberships.
+* `common` — `MCMembershipManagerPruneTest`: cache eviction of expired memberships;
+  `MCMembershipCentralTest`: the central backend against a local HTTP stub.
 * `bukkit` — `MembershipTypeTexturesTest` and `MCIdentityBridgeTest`: config texture
   resolution, and the reflective MCIdentity binding.
 * Every platform module and the engine — a structure test asserting the entry point's

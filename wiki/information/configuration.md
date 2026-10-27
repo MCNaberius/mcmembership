@@ -30,7 +30,7 @@ types:
 
 # Database configuration
 database:
-  # Type of database: sqlite, mysql, postgresql, mongodb
+  # Type of database: sqlite, mysql, postgresql, mongodb, central
   type: "sqlite"
 
   # Configuration for SQLite
@@ -59,6 +59,13 @@ database:
   mongodb:
     connection_string: "mongodb://localhost:27017"
     database: "mcmembership"
+
+# Central server (MCEngine/server-expressjs), used when database.type is "central".
+# The same block, with the same shape, in every plugin on the network.
+central_server:
+  url: "https://api.server.com"   # base URL, no trailing slash
+  token: ""                       # the central server's SERVER_API_TOKEN
+  timeout_seconds: 120            # HTTP request timeout
 
 # Cache maintenance
 cache:

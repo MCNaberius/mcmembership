@@ -20,6 +20,7 @@ import io.github.mcnaberius.common.database.mongodb.MCMembershipMongoDB;
 import io.github.mcnaberius.common.database.mysql.MCMembershipMySQL;
 import io.github.mcnaberius.common.database.postgresql.MCMembershipPostgreSQL;
 import io.github.mcnaberius.common.database.sqlite.MCMembershipSQLite;
+import io.github.mcnaberius.mcmembership.common.central.MCMembershipCentral;
 import io.github.mcnaberius.tools.CheckMyMembershipTool;
 import io.github.mcnaberius.tools.GetMyMembershipsTool;
 import io.github.mcnaberius.tools.MembershipToolPort;
@@ -242,6 +243,15 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
             return new MCMembershipMongoDB(
                     mongo.getString("connection_string"),
                     mongo.getString("database"));
+        } else if ("central".equalsIgnoreCase(dbType)) {
+            // The central server's settings are the top-level block every
+            // plugin on the network shares, not a database.* section.
+            String url = getConfig().getString("central_server.url", "");
+            getLogger().info("Keeping memberships on the central server at " + url);
+            return new MCMembershipCentral(
+                    url,
+                    getConfig().getString("central_server.token", ""),
+                    getConfig().getInt("central_server.timeout_seconds", 120));
         }
 
         getLogger().severe("Unsupported database type: " + dbType + ". Shutting down...");
