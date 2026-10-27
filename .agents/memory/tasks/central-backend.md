@@ -36,5 +36,5 @@ sees the same memberships without holding database credentials.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Central backend | `feat/central-backend` | |
-| 2 | Release 1.5.0 | `release/1.5.0` | |
+| 1 | Central backend | `feat/central-backend` | #38 |
+| 2 | Release 1.5.0 | `release/1.5.0` | #39 |
