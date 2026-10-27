@@ -10,7 +10,7 @@ artifact — that detects the running server at enable time and installs the mat
 | Module | Gradle path | Published | Responsibility |
 | --- | --- | --- | --- |
 | `api` | `:api` | Yes (`io.github.mcnaberius:api`) | Core interfaces and immutable data models, including the `AccountTypes` constants and the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
-| `common` | `:common` | Yes (`io.github.mcnaberius:common`) | Business logic: the `MCMembershipManager` cache and state, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB). |
+| `common` | `:common` | Yes (`io.github.mcnaberius:common`) | Business logic: the `MCMembershipManager` cache and state, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
 | `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Implements a local mirror of the MCAgents `AITool` contract and reaches MCAgents only through a reflective proxy. Shaded by the engine. See [AI tools](ai-tools.md). |
 | `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:bukkit`) | Shared Bukkit layer: the abstract plugin bootstrap, the two cache listeners (identity and player), the `/membership` command and GUI, and the scheduler abstraction. Compiled against the plain Spigot API. |
 | `platforms/spigotmc` | `:platforms:spigotmc` | No | SpigotMC entry point; installs the classic Bukkit scheduler. Built as a thin jar (`MCMembershipSpigotMC`) bundled by the engine. |
@@ -115,7 +115,11 @@ exposes the result as `getAgentsModel()` and `getAgentsToken()` — see
 `MCMembershipManager` holds membership state in a `ConcurrentHashMap` based cache and prunes
 expired entries on a periodic schedule (`cache.prune_interval_minutes`) to keep database load
 low. Persistence goes through the `IMembershipDatabase` abstraction, with interchangeable
-SQLite, MySQL, PostgreSQL, and MongoDB backends selected by `database.type` in `config.yml`.
+SQLite, MySQL, PostgreSQL, MongoDB and central-server backends selected by `database.type` in
+`config.yml`. The central backend (`io.github.mcnaberius.mcmembership.common.central`) keeps
+every membership on [`MCEngine/server-expressjs`](https://github.com/MCEngine/server-expressjs)
+under `/api/mcmembership`, so every server on the network shares them without database
+credentials; it reads the top-level `central_server` block every plugin on the network shares.
 
 ## Membership GUI
 
