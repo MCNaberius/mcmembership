@@ -46,7 +46,8 @@ application.
   `champion`). No separate title plugin is needed; a granted title appears in the GUI like any
   other membership.
 - **Membership GUI.** The `/membership` command opens a paged GUI of the sender's own account,
-  one custom head per membership type, with no permission required. The inventory sizes itself
+  one custom head per membership type, guarded by `mcnaberius.mcmembership.command.use`
+  (default `true`, so every player has it until an operator revokes it). The inventory sizes itself
   to the memberships on the page (one row for every nine memberships) and pads leftover slots,
   and the navigation row when a second page exists, with a black glass pane. A custom head
   texture is chosen per membership type, falling back to a `default` texture.

@@ -15,7 +15,9 @@ to the **player account** instead.
   `player`) and load and evict on join and quit. The binding is chosen once at enable time.
 - Open account types, so another plugin can give its own entities memberships.
 - Granting, revoking, and querying memberships, with optional expiry and archival.
-- `/membership` — a paged GUI of your account's memberships, one head per type.
+- `/membership` — a paged GUI of your account's memberships, one head per type, guarded by
+  `mcnaberius.mcmembership.command.use` (default `true`) — see
+  [Configuration](wiki/information/configuration.md#permissions).
 - Optional read-only [MCAgents AI tools](wiki/information/ai-tools.md) so players can ask about their own memberships.
 - Memberships double as titles, so no separate title plugin is needed.
 - SQLite, MySQL, PostgreSQL, and MongoDB storage backends, or `database.type: central` to keep memberships on the central server shared by the whole network.

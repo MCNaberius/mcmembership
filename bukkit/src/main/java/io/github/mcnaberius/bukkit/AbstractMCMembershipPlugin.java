@@ -132,8 +132,10 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new MembershipGuiListener(), this);
         PluginCommand membership = getCommand("membership");
         if (membership != null) {
-            membership.setExecutor(new MembershipCommand(
-                    this.provider, this.accounts, MembershipTypeTextures.parse(getConfig()), logger));
+            MembershipCommand command = new MembershipCommand(
+                    this.provider, this.accounts, MembershipTypeTextures.parse(getConfig()), logger);
+            membership.setExecutor(command);
+            membership.setTabCompleter(command);
         }
 
         // Read-only AI tools for MCAgents, when it is installed. MCAgents is a

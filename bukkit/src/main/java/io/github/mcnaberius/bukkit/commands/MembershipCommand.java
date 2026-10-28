@@ -11,6 +11,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -21,7 +22,8 @@ import java.util.logging.Logger;
 
 /**
  * {@code /membership} — opens the paged membership GUI for the sender's own
- * membership account. No permission is required.
+ * membership account. Requires {@link MembershipPermissions#USE}, which
+ * defaults to {@code true} so every player has it until an operator revokes it.
  * <p>
  * Which account that is depends on the server: the player's active identity
  * where MCIdentity is installed, the player account itself where it is not. The
@@ -30,8 +32,11 @@ import java.util.logging.Logger;
  * on the player's thread. Every membership type renders as a custom head,
  * textured through the {@code types} config section (with the {@code default}
  * texture as fallback).
+ * <p>
+ * The command takes no arguments, so tab completion offers nothing rather than
+ * Bukkit's default list of online player names.
  */
-public class MembershipCommand implements CommandExecutor {
+public class MembershipCommand implements CommandExecutor, TabCompleter {
 
     private final MCMembershipProvider provider;
 
@@ -71,6 +76,10 @@ public class MembershipCommand implements CommandExecutor {
             sender.sendMessage(ChatColor.RED + "Only players can open the membership GUI.");
             return true;
         }
+        if (!player.hasPermission(MembershipPermissions.USE)) {
+            player.sendMessage(ChatColor.RED + "You do not have permission to open the membership GUI.");
+            return true;
+        }
         // The account type names the binding in every message below, so the
         // wording follows the server's configuration instead of assuming one.
         // Nothing here branches on which binding is active.
@@ -94,6 +103,11 @@ public class MembershipCommand implements CommandExecutor {
                     return null;
                 });
         return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        return List.of();
     }
 
     /**

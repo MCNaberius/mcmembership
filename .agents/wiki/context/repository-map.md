@@ -24,7 +24,7 @@ account (`"player"`), decided once at enable time. Group `io.github.mcnaberius`,
 | `api/` | Interfaces and models — `Membership`, `AccountTypes`, `IMembershipDatabase`, `IdentitySource`, `IdentityBindingListener`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
 | `common/` | `MCMembershipManager` (cache + state), `MCMembershipProvider`, the four database backends under `database/{sqlite,mysql,postgresql,mongodb}/`, and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central`. Published. |
 | `tools/` | Pure-Java MCAgents AI tools — `PluginTool` (local mirror of `AITool`), `ToolCaller`, `MembershipToolPort`, `MCAgentsToolAdapter` (reflective `AITool` proxy), `GetMyMembershipsTool`, `CheckMyMembershipTool`. Depends on `api` only; shaded by the engine; not published. |
-| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable, config, database wiring, `bindAccountSource()`), `MCMembershipIdentityListener` and `MCMembershipPlayerListener` (one per binding), `commands/MembershipCommand`, `gui/`, `identity/MCIdentityBridge`, `agents/MCAgentsToolRegistrar`, `agents/BukkitMembershipToolPort` and `agents/MCAgentsGlobal` (the MCAgents binding), `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`, `config/AgentsSettings` (the `agents` block). Published. |
+| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable, config, database wiring, `bindAccountSource()`), `MCMembershipIdentityListener` and `MCMembershipPlayerListener` (one per binding), `commands/MembershipCommand` and `commands/MembershipPermissions` (the permission nodes), `gui/`, `identity/MCIdentityBridge`, `agents/MCAgentsToolRegistrar`, `agents/BukkitMembershipToolPort` and `agents/MCAgentsGlobal` (the MCAgents binding), `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`, `config/AgentsSettings` (the `agents` block). Published. |
 | `platforms/spigotmc`, `platforms/papermc` | Entry point installing `BukkitPlatformScheduler`. Thin, bundled. |
 | `platforms/foliamc` | Entry point installing `FoliaPlatformScheduler` (`scheduler/FoliaPlatformScheduler`). Thin, bundled. |
 | `platforms/engine` | `MCMembershipEnginePlugin` — flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
@@ -63,7 +63,7 @@ No credentials are needed to build. Details and the pre-commit checklist:
   is the `api` module.
 * **Descriptor:** `platforms/engine/src/main/resources/plugin.yml`, expanded at build time
   with `name`, `version`, `group`; declares `softdepend: [MCIdentity, MCAgents]`, `folia-supported:
-  true`, the `membership` command, and the JDBC/Mongo drivers as server `libraries`.
+  true`, the `membership` command, its `mcnaberius.mcmembership.*` permission nodes, and the JDBC/Mongo drivers as server `libraries`.
 
 ## Generated paths — never edit, never commit
 

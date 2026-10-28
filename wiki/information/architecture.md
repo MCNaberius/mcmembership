@@ -124,7 +124,9 @@ credentials; it reads the top-level `central_server` block every plugin on the n
 ## Membership GUI
 
 The `/membership` command builds a paged inventory of the sender's own account, one custom head
-per membership type. The
+per membership type. It is guarded by `mcnaberius.mcmembership.command.use` (default `true`),
+named once in `commands/MembershipPermissions` and checked by the handler as well as declared
+on the command in every `plugin.yml`. The
 inventory height is derived from the memberships on the current page: one content row for every
 nine memberships, plus a navigation row only when the memberships span more than one page.
 Leftover content slots and the navigation row are padded with a black glass pane whose tooltip

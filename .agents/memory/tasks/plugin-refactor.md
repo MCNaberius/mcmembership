@@ -1,0 +1,64 @@
+---
+name: memory-task-plugin-refactor
+description: Record of the permission audit and single-responsibility refactor — a declared node for /membership, the bootstrap, MCIdentity bridge, central backend and JDBC backends split, and the 1.6.0 release.
+---
+
+# Task — Plugin refactor and command permissions
+
+*Opened on project version 1.5.0.*
+
+## Goal
+
+MCMembership is easier to read and change, and every command a normal player should not run is
+guarded by a permission node declared in `plugin.yml`. Part of the cross-plugin plan
+"refactor every plugin and tighten command permissions" (requested by owen, 2026-10-28).
+
+## Objective
+
+* Every command and subcommand is audited, with a node and a default. Player-facing commands
+  keep `default: true`; admin or risky ones default to `op`.
+* Every node checked in code is declared in all four `plugin.yml` files, under a
+  `mcnaberius.mcmembership.*` wildcard that lists every child.
+* The largest multi-responsibility classes are split, behaviour, config keys, database schemas,
+  messages and the `api` module unchanged; `./gradlew build` green with tests.
+* Three stacked pull requests merged in order; Publish and Release green on `1.6.0`.
+
+## Decisions taken while the owner was away
+
+| Question | Choice |
+|---|---|
+| Node names | `mcnaberius.mcmembership.…`, the `{org}.{plugin}` form the other plugins use. No legacy node existed to keep. |
+| `/membership` | `mcnaberius.mcmembership.command.use`, default `true`: it reads only the sender's own memberships. |
+| Admin node | None. No command grants, revokes, reloads, or reads another account; that is API-only. The wildcard defaults to `op`. |
+| AI tools | Unchanged and unguarded: read-only, own account only, and MCAgents decides who may call tools. |
+| Package roots | Left mixed (`io.github.mcnaberius.common` and `io.github.mcnaberius.mcmembership.common.central`); renaming would break the published `common` API. Reported as a finding. |
+| Version | `1.6.0`: a new permission surface, no break. |
+
+## Tasks
+
+| # | Title | Branch | PR |
+|---|---|---|---|
+| 1 | Require a declared permission for /membership | `refactor/command-permissions` | — |
+| 2 | Split oversized classes into single-responsibility files | `refactor/single-responsibility` | — |
+| 3 | Release 1.6.0 | `release/1.6.0` | — |
+
+## Entries
+
+### Task 1 — refactor/command-permissions
+
+Audit: the plugin registers one command, `/membership`, with no subcommands, no other
+`getCommand`/`CommandMap` registration, and a display-only GUI (clicks are cancelled; the only
+actions are page arrows). Nothing grants, revokes, reloads, or reads another player's data.
+
+* `commands/MembershipPermissions` names `mcnaberius.mcmembership.command.use` and the
+  `mcnaberius.mcmembership.*` wildcard once.
+* `MembershipCommand` checks the node, and is also the command's `TabCompleter`, returning
+  nothing instead of Bukkit's online-player list since the command takes no arguments.
+* All four `plugin.yml` files put `permission:` on the command and declare both nodes; the
+  engine structure test asserts every descriptor on its classpath does.
+* README and `wiki/information/{configuration,overview,requirements,architecture}.md` name the
+  node; `configuration.md` gains a Permissions table.
+
+## State
+
+**Open.** Task 1 done; tasks 2 and 3 follow.

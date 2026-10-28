@@ -29,6 +29,7 @@ description: Index of MCMembership's memory — current repository state and the
 | [`../memory/tasks/central-backend.md`](../memory/tasks/central-backend.md) | Record of the `database.type: central` backend — memberships on the central server through the shared `central_server` block. |
 | [`../memory/tasks/claude-md-import.md`](../memory/tasks/claude-md-import.md) | Record of pointing Claude Code at the root `AGENTS.md` through an import instead of a second copy. |
 | [`../memory/tasks/mcidentity-optional.md`](../memory/tasks/mcidentity-optional.md) | Record of making MCIdentity optional — identity binding when it is installed, player binding when it is not — with the platform API bump that shipped alongside it. |
+| [`../memory/tasks/plugin-refactor.md`](../memory/tasks/plugin-refactor.md) | Record of the command permission audit, the single-responsibility refactor, and the 1.6.0 release. |
 | [`../memory/tasks/plugin-unification.md`](../memory/tasks/plugin-unification.md) | Record of the shared release workflows, Minecraft 26.3 support, the MCAgents tools sub-project, the release-branch Publish gate and the 1.2.0 release — closed. |
 
 This index is read at the start of **every** session; load only the rows whose scope matches
