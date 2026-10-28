@@ -32,7 +32,8 @@ matching scheduler, so there is no per-platform download to choose between.
   optional expiration dates; expired memberships are archived rather than deleted.
 - **Membership GUI.** `/membership` opens a paged view of every membership of the viewer's
   own account — their active identity, or the player account where MCIdentity is absent —
-  one custom head per type, sized to the memberships on the page. No permission is required.
+  one custom head per type, sized to the memberships on the page. Guarded by `mcnaberius.mcmembership.command.use`,
+  which every player has by default.
   See [`configuration.md`](configuration.md).
 - **Memberships as titles.** A membership type can equally be a title — `zombie_slayer`,
   `champion` — earned from an achievement, a quest, or a ranking, so no separate title

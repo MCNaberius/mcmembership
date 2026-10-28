@@ -9,7 +9,19 @@ Build and publish variables are separate and live in
 
 | Command | Description |
 | --- | --- |
-| `/membership` | Opens a paged GUI showing every active membership of **your membership account** — your active identity where MCIdentity is installed, your player account where it is not. No permission is required. One account can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
+| `/membership` | Opens a paged GUI showing every active membership of **your membership account** — your active identity where MCIdentity is installed, your player account where it is not. Requires `mcnaberius.mcmembership.command.use`, which every player has by default. One account can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
+
+## Permissions
+
+Every node is declared in `plugin.yml` with a default, so it can be granted or revoked with
+any permissions plugin. `/membership` only ever reads the sender's own memberships, and
+MCMembership has no command that grants, revokes, or reads another account's memberships —
+that is done through the API ([`api.md`](api.md)) — so there is no admin node.
+
+| Node | Default | Grants |
+| --- | --- | --- |
+| `mcnaberius.mcmembership.command.use` | `true` | `/membership` — open the GUI of your own membership account. Revoke it to hide the GUI from a group. |
+| `mcnaberius.mcmembership.*` | `op` | Every node above. |
 
 ## config.yml
 

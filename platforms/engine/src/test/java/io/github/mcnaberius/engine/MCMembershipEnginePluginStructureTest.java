@@ -1,5 +1,6 @@
 package io.github.mcnaberius.engine;
 
+import io.github.mcnaberius.bukkit.commands.MembershipPermissions;
 import io.github.mcnaberius.engine.MCMembershipEnginePlugin.ServerPlatform;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.jupiter.api.DisplayName;
@@ -88,6 +89,32 @@ class MCMembershipEnginePluginStructureTest {
                     descriptor + " must declare MCIdentity and MCAgents as soft dependencies");
             assertFalse(lines.stream().anyMatch(line -> line.startsWith("depend:")),
                     descriptor + " must not declare a hard dependency: MCIdentity and MCAgents are optional");
+        }
+    }
+
+    @Test
+    @DisplayName("Every plugin.yml on the classpath declares each permission node the code checks")
+    void testPermissionNodesDeclared() throws IOException {
+        // A node checked in code but missing from a descriptor gets Bukkit's
+        // implicit op default, so an operator can neither see nor grant it.
+        // Every descriptor is checked because each platform jar carries its own.
+        List<URL> descriptors = Collections.list(getClass().getClassLoader().getResources("plugin.yml"));
+        assertFalse(descriptors.isEmpty(), "the processed plugin.yml must be on the test classpath");
+
+        for (URL descriptor : descriptors) {
+            String yaml;
+            try (InputStream in = descriptor.openStream()) {
+                yaml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            }
+            List<String> lines = yaml.lines().map(String::strip).toList();
+            assertTrue(lines.contains("permission: " + MembershipPermissions.USE),
+                    descriptor + " must guard /membership with " + MembershipPermissions.USE);
+            assertTrue(lines.contains(MembershipPermissions.WILDCARD + ":"),
+                    descriptor + " must declare " + MembershipPermissions.WILDCARD);
+            assertTrue(lines.contains(MembershipPermissions.USE + ":"),
+                    descriptor + " must declare " + MembershipPermissions.USE);
+            assertTrue(lines.contains(MembershipPermissions.USE + ": true"),
+                    descriptor + " must list " + MembershipPermissions.USE + " under the wildcard");
         }
     }
 }

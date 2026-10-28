@@ -16,6 +16,17 @@ commands:
   membership:
     description: Open the membership GUI for your membership account.
     usage: /membership
+    permission: mcnaberius.mcmembership.command.use
+
+permissions:
+  mcnaberius.mcmembership.*:
+    description: Every MCMembership permission.
+    default: op
+    children:
+      mcnaberius.mcmembership.command.use: true
+  mcnaberius.mcmembership.command.use:
+    description: Open the membership GUI for your own membership account with /membership.
+    default: true
 
 libraries:
  - com.zaxxer:HikariCP:7.0.2
