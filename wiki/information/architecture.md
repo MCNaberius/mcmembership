@@ -61,7 +61,7 @@ onto depends on what is installed on the server, and that is the one thing
 | Installed | `identity` (`AccountTypes.IDENTITY`) | The active identity UUID | Identity equip / unequip |
 | Absent | `player` (`AccountTypes.PLAYER`) | The player UUID | Player join / quit |
 
-`AbstractMCMembershipPlugin.bindAccountSource()` decides between them **once, at enable time**,
+`AbstractMCMembershipPlugin.bindAccountSource()` (through `MembershipAccountBinder`) decides between them **once, at enable time**,
 registers the matching cache listener — `MCMembershipIdentityListener` over the reflective
 bridge, or `MCMembershipPlayerListener` over Bukkit's join and quit events — and logs which
 binding it settled on. Everything downstream, the `/membership` command included, reads the
@@ -79,7 +79,7 @@ MCIdentity is **optional and not a compile dependency**. It is declared
 `softdepend: [MCIdentity, MCAgents]`, which still guarantees it loads first when it is installed but
 allows the plugin to enable on a server without it. `MCIdentityBridge` in the `bukkit` module
 resolves the core plugin's provider and its equip/unequip events reflectively through the core
-plugin's own classloader. The rest of the code sees only the platform-free `IdentitySource` and
+plugin's own classloader; the events are resolved and forwarded by `MCIdentityEvents` beside it. The rest of the code sees only the platform-free `IdentitySource` and
 `IdentityBindingListener` contracts from the `api` module. This keeps MCIdentity out of the
 build entirely — no artifact, no GitHub Packages credentials to compile — and lets one jar run
 against any compatible MCIdentity release.

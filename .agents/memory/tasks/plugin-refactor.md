@@ -59,6 +59,26 @@ actions are page arrows). Nothing grants, revokes, reloads, or reads another pla
 * README and `wiki/information/{configuration,overview,requirements,architecture}.md` name the
   node; `configuration.md` gains a Permissions table.
 
+### Task 2 — refactor/single-responsibility
+
+Four commits, behaviour unchanged (config keys, schemas, SQL, messages, `api` untouched):
+
+* `common/database/jdbc/AbstractJdbcMembershipDatabase` — the SQLite, MySQL and PostgreSQL
+  backends were near copies; the base now owns the pool, close, read/list queries, row
+  mapping and the archive transaction. Each dialect keeps its pool settings, schema and
+  upsert; SQLite overrides the time-column hooks for its text timestamps. MongoDB is
+  untouched (different driver, nothing to share).
+* `MCMembershipCentral` → routes only; `CentralHttpClient` (transport) and
+  `CentralMembershipJson` (wire shape), both package-private.
+* `MCIdentityBridge` → provider lookup only; `MCIdentityEvents` (equip/unequip resolution and
+  forwarding) and `LookupFailureLog` (warn once), both package-private.
+* `AbstractMCMembershipPlugin` 332 → 240 lines: `database/MembershipDatabaseFactory` builds
+  the backend; `MembershipAccountBinder` makes the identity-or-player choice, with
+  `bindAccountSource()` kept as the one call so the rules that name it stay true.
+
+`./gradlew build` passes. Not covered by a test: the three SQL backends (no driver on the
+test classpath), as before the split.
+
 ## State
 
-**Open.** Task 1 done; tasks 2 and 3 follow.
+**Open.** Tasks 1 and 2 done; the release follows.

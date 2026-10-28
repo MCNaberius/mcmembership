@@ -24,7 +24,7 @@ account (`"player"`), decided once at enable time. Group `io.github.mcnaberius`,
 | `api/` | Interfaces and models — `Membership`, `AccountTypes`, `IMembershipDatabase`, `IdentitySource`, `IdentityBindingListener`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
 | `common/` | `MCMembershipManager` (cache + state), `MCMembershipProvider`, the four database backends under `database/{sqlite,mysql,postgresql,mongodb}/` (the three SQL ones extend `database/jdbc/AbstractJdbcMembershipDatabase`, which owns the shared queries and the archive transaction), and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (routes; `CentralHttpClient` is the transport, `CentralMembershipJson` the wire shape). Published. |
 | `tools/` | Pure-Java MCAgents AI tools — `PluginTool` (local mirror of `AITool`), `ToolCaller`, `MembershipToolPort`, `MCAgentsToolAdapter` (reflective `AITool` proxy), `GetMyMembershipsTool`, `CheckMyMembershipTool`. Depends on `api` only; shaded by the engine; not published. |
-| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable, config, database wiring, `bindAccountSource()`), `MCMembershipIdentityListener` and `MCMembershipPlayerListener` (one per binding), `commands/MembershipCommand` and `commands/MembershipPermissions` (the permission nodes), `gui/`, `identity/MCIdentityBridge`, `agents/MCAgentsToolRegistrar`, `agents/BukkitMembershipToolPort` and `agents/MCAgentsGlobal` (the MCAgents binding), `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`, `config/AgentsSettings` (the `agents` block). Published. |
+| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable lifecycle and wiring, `bindAccountSource()`), `MembershipAccountBinder` (the identity-or-player choice behind it), `database/MembershipDatabaseFactory` (`database.type` → backend), `MCMembershipIdentityListener` and `MCMembershipPlayerListener` (one per binding), `commands/MembershipCommand` and `commands/MembershipPermissions` (the permission nodes), `gui/`, `identity/MCIdentityBridge` (provider lookup) with `identity/MCIdentityEvents` (equip/unequip) and `identity/LookupFailureLog`, `agents/MCAgentsToolRegistrar`, `agents/BukkitMembershipToolPort` and `agents/MCAgentsGlobal` (the MCAgents binding), `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`, `config/AgentsSettings` (the `agents` block). Published. |
 | `platforms/spigotmc`, `platforms/papermc` | Entry point installing `BukkitPlatformScheduler`. Thin, bundled. |
 | `platforms/foliamc` | Entry point installing `FoliaPlatformScheduler` (`scheduler/FoliaPlatformScheduler`). Thin, bundled. |
 | `platforms/engine` | `MCMembershipEnginePlugin` — flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
@@ -53,8 +53,8 @@ No credentials are needed to build. Details and the pre-commit checklist:
 
 * **Runtime:** `MCMembershipEnginePlugin` in the universal jar. It detects the flavour, then
   runs the shared bootstrap in `AbstractMCMembershipPlugin` — config load, database
-  construction from `database.type`, `MCMembershipManager` and `MCMembershipProvider`
-  creation, account binding (`bindAccountSource()`), `/membership` registration, cache prune
+  construction from `database.type` (`MembershipDatabaseFactory`), `MCMembershipManager` and `MCMembershipProvider`
+  creation, account binding (`bindAccountSource()`, delegating to `MembershipAccountBinder`), `/membership` registration, cache prune
   scheduling.
 * **Per-platform:** `MCMembershipPlugin` in each `platforms/*` module — a `createScheduler()`
   override and nothing else.
@@ -76,8 +76,8 @@ No credentials are needed to build. Details and the pre-commit checklist:
 * **The platform APIs are mutually exclusive.** `spigot-api`, `paper-api`, and `folia-api`
   share one Gradle capability. `bukkit` compiles against `spigot-api`; the engine and
   `foliamc` against `folia-api`. Adding a second to a module breaks resolution.
-* **MCIdentity is never compiled against, and never required.** Only `MCIdentityBridge` names
-  it, reflectively, and the descriptors declare it `softdepend` — a hard `depend` would stop a
+* **MCIdentity is never compiled against, and never required.** Only the `identity/` package —
+  `MCIdentityBridge` and `MCIdentityEvents` — names it, reflectively, and the descriptors declare it `softdepend` — a hard `depend` would stop a
   server without it loading the plugin at all. Adding the artifact reintroduces a credential
   requirement at build time —
   [`../../rules/reflection-integration.md`](../../rules/reflection-integration.md).
