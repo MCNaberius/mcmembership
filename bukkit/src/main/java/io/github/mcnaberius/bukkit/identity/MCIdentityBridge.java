@@ -2,19 +2,13 @@ package io.github.mcnaberius.bukkit.identity;
 
 import io.github.mcnaberius.api.identity.IdentityBindingListener;
 import io.github.mcnaberius.api.identity.IdentitySource;
-import org.bukkit.event.Event;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.PluginManager;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  * Binds the pure {@link IdentitySource} contract to the live MCIdentity plugin.
@@ -39,6 +33,10 @@ import java.util.logging.Logger;
  * an empty result, so a broken integration falls back rather than throwing on
  * the server thread.
  * </p>
+ * <p>
+ * The bridge owns the provider lookup; the two events are {@link MCIdentityEvents},
+ * and the once-only failure warning is {@link LookupFailureLog}.
+ * </p>
  */
 public final class MCIdentityBridge implements IdentitySource {
 
@@ -52,24 +50,7 @@ public final class MCIdentityBridge implements IdentitySource {
      */
     private static final String PROVIDER_CLASS = "io.github.mcoriax.mcidentity.common.MCIdentityProvider";
 
-    /**
-     * Event published when a player equips an identity.
-     */
-    private static final String EQUIP_EVENT_CLASS = "io.github.mcoriax.mcidentity.bukkit.event.MCIdentityEquipEvent";
-
-    /**
-     * Event published when a player unequips an identity.
-     */
-    private static final String UNEQUIP_EVENT_CLASS = "io.github.mcoriax.mcidentity.bukkit.event.MCIdentityUnequipEvent";
-
-    /**
-     * Accessor both identity events expose, carrying the identity UUID.
-     */
-    private static final String IDENTITY_UUID_METHOD = "getIdentityUuid";
-
     private final Plugin plugin;
-
-    private final Logger logger;
 
     /**
      * Static {@code hasDatabase()} guard on the provider.
@@ -87,36 +68,23 @@ public final class MCIdentityBridge implements IdentitySource {
     private final Method getActiveIdentity;
 
     /**
-     * The two identity event classes, already narrowed to Bukkit events.
+     * The equip and unequip events, resolved alongside the provider.
      */
-    private final Class<? extends Event> equipEvent;
-    private final Class<? extends Event> unequipEvent;
+    private final MCIdentityEvents events;
 
     /**
-     * {@code getIdentityUuid()} on each of the two event classes.
+     * Reports the first lookup or dispatch failure and nothing after it.
      */
-    private final Method equipIdentityUuid;
-    private final Method unequipIdentityUuid;
-
-    /**
-     * Whether a lookup failure has already been logged, so a persistent problem
-     * does not flood the console on every interaction.
-     */
-    private volatile boolean lookupFailureLogged;
+    private final LookupFailureLog failures;
 
     private MCIdentityBridge(Plugin plugin, Method hasDatabase, Field providerInstance,
-                             Method getActiveIdentity, Class<? extends Event> equipEvent,
-                             Class<? extends Event> unequipEvent, Method equipIdentityUuid,
-                             Method unequipIdentityUuid) {
+                             Method getActiveIdentity, MCIdentityEvents events) {
         this.plugin = plugin;
-        this.logger = plugin.getLogger();
         this.hasDatabase = hasDatabase;
         this.providerInstance = providerInstance;
         this.getActiveIdentity = getActiveIdentity;
-        this.equipEvent = equipEvent;
-        this.unequipEvent = unequipEvent;
-        this.equipIdentityUuid = equipIdentityUuid;
-        this.unequipIdentityUuid = unequipIdentityUuid;
+        this.events = events;
+        this.failures = new LookupFailureLog(plugin.getLogger());
     }
 
     /**
@@ -147,16 +115,8 @@ public final class MCIdentityBridge implements IdentitySource {
             Field instance = providerClass.getField("instance");
             Method getActiveIdentity = providerClass.getMethod("getActiveIdentity", UUID.class);
 
-            Class<? extends Event> equipEvent =
-                    Class.forName(EQUIP_EVENT_CLASS, false, loader).asSubclass(Event.class);
-            Class<? extends Event> unequipEvent =
-                    Class.forName(UNEQUIP_EVENT_CLASS, false, loader).asSubclass(Event.class);
-
             return Optional.of(new MCIdentityBridge(
-                    plugin, hasDatabase, instance, getActiveIdentity,
-                    equipEvent, unequipEvent,
-                    equipEvent.getMethod(IDENTITY_UUID_METHOD),
-                    unequipEvent.getMethod(IDENTITY_UUID_METHOD)));
+                    plugin, hasDatabase, instance, getActiveIdentity, MCIdentityEvents.resolve(loader)));
         } catch (ReflectiveOperationException | RuntimeException e) {
             plugin.getLogger().severe("Could not bind to " + CORE_PLUGIN_NAME + " ("
                     + e.getClass().getSimpleName() + ": " + e.getMessage()
@@ -171,7 +131,7 @@ public final class MCIdentityBridge implements IdentitySource {
         try {
             return Boolean.TRUE.equals(hasDatabase.invoke(null));
         } catch (ReflectiveOperationException | RuntimeException e) {
-            logLookupFailureOnce(e);
+            failures.report(e);
             return false;
         }
     }
@@ -198,75 +158,19 @@ public final class MCIdentityBridge implements IdentitySource {
                     ? Optional.of(identityUuid)
                     : Optional.<UUID>empty());
         } catch (ReflectiveOperationException | RuntimeException e) {
-            logLookupFailureOnce(e);
+            failures.report(e);
             return CompletableFuture.completedFuture(Optional.empty());
         }
     }
 
     /**
      * Subscribes a listener to the identity equip and unequip transitions.
-     * <p>
-     * The event classes are only known reflectively, so the handlers are
-     * registered as dynamic executors instead of {@code @EventHandler} methods.
-     * Both run at {@link EventPriority#MONITOR} and skip cancelled events, so
-     * the listener observes only transitions that actually took effect.
-     * </p>
+     * Both run at {@code MONITOR} priority and skip cancelled events, so the
+     * listener observes only transitions that actually took effect.
      *
      * @param listener the listener notified on each transition
      */
     public void subscribe(IdentityBindingListener listener) {
-        PluginManager plugins = plugin.getServer().getPluginManager();
-        // Bukkit keys registrations by listener instance; this marker carries no
-        // handler methods of its own since the executors below do the dispatch.
-        Listener marker = new Listener() {
-        };
-
-        plugins.registerEvent(equipEvent, marker, EventPriority.MONITOR,
-                (ignored, event) -> dispatch(event, equipEvent, equipIdentityUuid,
-                        listener::onIdentityEquipped),
-                plugin, true);
-
-        plugins.registerEvent(unequipEvent, marker, EventPriority.MONITOR,
-                (ignored, event) -> dispatch(event, unequipEvent, unequipIdentityUuid,
-                        listener::onIdentityUnequipped),
-                plugin, true);
-    }
-
-    /**
-     * Reads the identity UUID off an event and hands it to a callback, swallowing
-     * a broken integration rather than propagating it into the event bus.
-     *
-     * @param event        the fired event
-     * @param expectedType the event class this executor was registered for
-     * @param accessor     the reflective {@code getIdentityUuid()} handle
-     * @param callback     the callback receiving the identity UUID
-     */
-    private void dispatch(Event event, Class<? extends Event> expectedType,
-                          Method accessor, java.util.function.Consumer<UUID> callback) {
-        if (!expectedType.isInstance(event)) {
-            return;
-        }
-        try {
-            if (accessor.invoke(event) instanceof UUID identityUuid) {
-                callback.accept(identityUuid);
-            }
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            logLookupFailureOnce(e);
-        }
-    }
-
-    /**
-     * Logs the first failure at warning level and stays quiet afterwards.
-     *
-     * @param error the failure to report
-     */
-    private void logLookupFailureOnce(Throwable error) {
-        if (lookupFailureLogged) {
-            return;
-        }
-        lookupFailureLogged = true;
-        logger.log(Level.WARNING, "Failed to read identity state from " + CORE_PLUGIN_NAME
-                + ". Identity memberships will not resolve until this is fixed. "
-                + "This message is logged once.", error);
+        events.subscribe(plugin, listener, failures);
     }
 }
