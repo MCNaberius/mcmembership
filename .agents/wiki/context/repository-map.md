@@ -15,7 +15,7 @@ A Gradle multi-module Java 25 plugin for the Bukkit server family (SpigotMC, Pap
 Folia). Memberships are keyed to an account type plus an account UUID. **MCIdentity is
 optional**: with it the binding is the active identity (`"identity"`), without it the player
 account (`"player"`), decided once at enable time. Group `io.github.mcnaberius`, version
-`1.3.0`, default branch `master`, remote `MCNaberius/mcmembership`.
+`1.6.0`, default branch `master`, remote `MCNaberius/mcmembership`.
 
 ## Layout
 

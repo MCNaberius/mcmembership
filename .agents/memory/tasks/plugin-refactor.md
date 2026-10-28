@@ -5,7 +5,7 @@ description: Record of the permission audit and single-responsibility refactor �
 
 # Task — Plugin refactor and command permissions
 
-*Opened on project version 1.5.0.*
+*Opened on project version 1.5.0; closed on 1.6.0.*
 
 ## Goal
 
@@ -38,9 +38,9 @@ guarded by a permission node declared in `plugin.yml`. Part of the cross-plugin 
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Require a declared permission for /membership | `refactor/command-permissions` | — |
-| 2 | Split oversized classes into single-responsibility files | `refactor/single-responsibility` | — |
-| 3 | Release 1.6.0 | `release/1.6.0` | — |
+| 1 | Require a declared permission for /membership | `refactor/command-permissions` | #40 |
+| 2 | Split oversized classes into single-responsibility files | `refactor/single-responsibility` | #41 |
+| 3 | Release 1.6.0 | `release/1.6.0` | #42 |
 
 ## Entries
 
@@ -79,6 +79,13 @@ Four commits, behaviour unchanged (config keys, schemas, SQL, messages, `api` un
 `./gradlew build` passes. Not covered by a test: the three SQL backends (no driver on the
 test classpath), as before the split.
 
+### Task 3 — release/1.6.0
+
+Owner-approved minor bump: `project-version` 1.5.0 → 1.6.0. `wiki/logs/1/6/0/CHANGELOG.md`
+records #40 and #41, with its row at the top of `.agents/index/logs-index.md`. The stale
+`1.3.0` in `wiki/information/api.md` and the repository map moved to 1.6.0.
+`./gradlew build` passes.
+
 ## State
 
-**Open.** Tasks 1 and 2 done; the release follows.
+**Done.** Closed on version 1.6.0. Merging `release/1.6.0` publishes it and tags `v1.6.0`.
