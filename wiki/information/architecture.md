@@ -116,7 +116,9 @@ exposes the result as `getAgentsModel()` and `getAgentsToken()` — see
 expired entries on a periodic schedule (`cache.prune_interval_minutes`) to keep database load
 low. Persistence goes through the `IMembershipDatabase` abstraction, with interchangeable
 SQLite, MySQL, PostgreSQL, MongoDB and central-server backends selected by `database.type` in
-`config.yml`. The central backend (`io.github.mcnaberius.mcmembership.common.central`) keeps
+`config.yml`. The three SQL backends share one base,
+`AbstractJdbcMembershipDatabase` in `io.github.mcnaberius.common.database.jdbc`, which runs the
+reads and the archive transaction; each dialect keeps its own schema and upsert. The central backend (`io.github.mcnaberius.mcmembership.common.central`) keeps
 every membership on [`MCEngine/server-expressjs`](https://github.com/MCEngine/server-expressjs)
 under `/api/mcmembership`, so every server on the network shares them without database
 credentials; it reads the top-level `central_server` block every plugin on the network shares.

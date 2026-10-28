@@ -27,9 +27,13 @@ account key is always the **pair** `(accountType, accountUuid)` — never the ac
 alone, because the type namespace is open
 ([`../domain/membership-model.md`](../domain/membership-model.md)).
 
-For a SQL store, follow the existing backends: a HikariCP `DataSource` built in the
-constructor, an active table and an archive table, and the same timestamp handling as its
-closest sibling.
+For a SQL store, extend `database/jdbc/AbstractJdbcMembershipDatabase` instead of
+implementing the contract from scratch: pass it a HikariCP `DataSource` from the
+constructor, then supply `initialize()` (the dialect's schema — the same active and archive
+tables as the siblings) and `upsertSql()`. Reads, listing, and the archive transaction are
+shared. Override the time-column hooks (`writeEndedTime`, `readInstant`,
+`readStoredEndedTime`, `writeStoredEndedTime`) only when the store has no SQL timestamp
+type, as `MCMembershipSQLite` does.
 
 ## 2. Declare the driver
 
