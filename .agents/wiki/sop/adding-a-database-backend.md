@@ -45,7 +45,7 @@ type, as `MCMembershipSQLite` does.
 
 ## 3. Wire the selection
 
-In `AbstractMCMembershipPlugin.createDatabase()`, add a branch for the new
+In `bukkit/database/MembershipDatabaseFactory.create()`, add a branch for the new
 `database.type` value, reading its settings from its own `ConfigurationSection`. Keep the
 existing shape: an unsupported type logs `Unsupported database type: …` and shuts the
 plugin down rather than silently starting without storage.

@@ -2,36 +2,26 @@ package io.github.mcnaberius.bukkit;
 
 import io.github.mcnaberius.api.account.MembershipAccountSource;
 import io.github.mcnaberius.api.database.IMembershipDatabase;
-import io.github.mcnaberius.api.model.AccountTypes;
 import io.github.mcnaberius.bukkit.agents.BukkitMembershipToolPort;
 import io.github.mcnaberius.bukkit.agents.MCAgentsGlobal;
 import io.github.mcnaberius.bukkit.agents.MCAgentsToolRegistrar;
 import io.github.mcnaberius.bukkit.commands.MembershipCommand;
 import io.github.mcnaberius.bukkit.config.AgentsSettings;
 import io.github.mcnaberius.bukkit.config.MembershipTypeTextures;
+import io.github.mcnaberius.bukkit.database.MembershipDatabaseFactory;
 import io.github.mcnaberius.bukkit.gui.MembershipGuiListener;
-import io.github.mcnaberius.bukkit.identity.MCIdentityBridge;
 import io.github.mcnaberius.bukkit.scheduler.PlatformScheduler;
 import io.github.mcnaberius.bukkit.scheduler.PlatformTask;
 import io.github.mcnaberius.bukkit.scheduler.Schedulers;
 import io.github.mcnaberius.common.MCMembershipManager;
 import io.github.mcnaberius.common.MCMembershipProvider;
-import io.github.mcnaberius.common.database.mongodb.MCMembershipMongoDB;
-import io.github.mcnaberius.common.database.mysql.MCMembershipMySQL;
-import io.github.mcnaberius.common.database.postgresql.MCMembershipPostgreSQL;
-import io.github.mcnaberius.common.database.sqlite.MCMembershipSQLite;
-import io.github.mcnaberius.mcmembership.common.central.MCMembershipCentral;
 import io.github.mcnaberius.tools.CheckMyMembershipTool;
 import io.github.mcnaberius.tools.GetMyMembershipsTool;
 import io.github.mcnaberius.tools.MembershipToolPort;
 import org.bukkit.command.PluginCommand;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.util.List;
-import java.util.Optional;
 import java.util.logging.Logger;
 
 /**
@@ -107,7 +97,7 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         logger.info("Initializing Database...");
         IMembershipDatabase database;
         try {
-            database = createDatabase();
+            database = MembershipDatabaseFactory.create(getConfig(), getDataFolder(), logger);
         } catch (Exception e) {
             logger.severe("Failed to initialize database: " + e.getMessage());
             e.printStackTrace();
@@ -152,49 +142,15 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
     }
 
     /**
-     * Chooses the account memberships are keyed to on this server, and registers
-     * the cache lifecycle that binding needs.
-     * <p>
-     * MCIdentity is a {@code softdepend}, so it may simply not be installed.
-     * When it is, memberships belong to the player's active identity (account
-     * type {@code "identity"}) and are warmed on equip and evicted on unequip.
-     * When it is not — or when it is installed but exposes a surface this
-     * release cannot bind to — memberships belong to the player account itself
-     * (account type {@code "player"}), warmed on join and evicted on quit.
-     * </p>
-     * <p>
-     * The choice is made once and never revisited, which is what keeps the two
-     * bindings from mixing: a server does not hold some memberships under one
-     * account type and some under the other.
-     * </p>
+     * Chooses the account memberships are keyed to on this server — the active
+     * identity where MCIdentity binds, the player account where it does not —
+     * and registers the cache lifecycle that binding needs. Decided once; see
+     * {@link MembershipAccountBinder}.
      *
      * @return the account source every membership lookup goes through
      */
     private MembershipAccountSource bindAccountSource() {
-        Logger logger = getLogger();
-        Plugin corePlugin = getServer().getPluginManager().getPlugin(MCIdentityBridge.CORE_PLUGIN_NAME);
-
-        Optional<MCIdentityBridge> bridge = MCIdentityBridge.resolve(this, corePlugin);
-        if (bridge.isPresent()) {
-            MCIdentityBridge identities = bridge.get();
-            identities.subscribe(new MCMembershipIdentityListener(this.provider, this.manager));
-            logger.info("Found " + MCIdentityBridge.CORE_PLUGIN_NAME
-                    + ". Memberships are bound to the active identity (account type \""
-                    + AccountTypes.IDENTITY + "\").");
-            return MembershipAccountSource.identities(identities);
-        }
-
-        // Either MCIdentity is absent, or it is present but could not be bound —
-        // resolve() has already logged the second case. Both leave this server
-        // with no identities to key to, so memberships belong to the player.
-        if (corePlugin == null) {
-            logger.info(MCIdentityBridge.CORE_PLUGIN_NAME
-                    + " is not installed. Memberships are bound to the player account (account type \""
-                    + AccountTypes.PLAYER + "\").");
-        }
-        getServer().getPluginManager().registerEvents(
-                new MCMembershipPlayerListener(this.provider, this.manager), this);
-        return MembershipAccountSource.players();
+        return MembershipAccountBinder.bind(this, this.provider, this.manager);
     }
 
     /**
@@ -208,56 +164,6 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
                 getServer().getPluginManager().getPlugin(MCAgentsToolRegistrar.PLUGIN_NAME),
                 List.of(new GetMyMembershipsTool(port), new CheckMyMembershipTool(port)),
                 getLogger());
-    }
-
-    /**
-     * Builds the storage backend selected by {@code database.type} in config.yml
-     * — SQLite (the default), MySQL, PostgreSQL, or MongoDB.
-     *
-     * @return the configured database, or {@code null} when the type is unsupported.
-     */
-    private IMembershipDatabase createDatabase() {
-        String dbType = getConfig().getString("database.type", "sqlite");
-
-        if ("sqlite".equalsIgnoreCase(dbType)) {
-            File dbFile = new File(getDataFolder(), getConfig().getString("database.sqlite.file", "mcmembership.db"));
-            return new MCMembershipSQLite(dbFile);
-        } else if ("mysql".equalsIgnoreCase(dbType)) {
-            ConfigurationSection mysql = getConfig().getConfigurationSection("database.mysql");
-            return new MCMembershipMySQL(
-                    mysql.getString("host"),
-                    mysql.getInt("port"),
-                    mysql.getString("database"),
-                    mysql.getString("username"),
-                    mysql.getString("password"),
-                    mysql.getBoolean("ssl"));
-        } else if ("postgresql".equalsIgnoreCase(dbType)) {
-            ConfigurationSection pg = getConfig().getConfigurationSection("database.postgresql");
-            return new MCMembershipPostgreSQL(
-                    pg.getString("host"),
-                    pg.getInt("port"),
-                    pg.getString("database"),
-                    pg.getString("username"),
-                    pg.getString("password"),
-                    pg.getBoolean("ssl"));
-        } else if ("mongodb".equalsIgnoreCase(dbType)) {
-            ConfigurationSection mongo = getConfig().getConfigurationSection("database.mongodb");
-            return new MCMembershipMongoDB(
-                    mongo.getString("connection_string"),
-                    mongo.getString("database"));
-        } else if ("central".equalsIgnoreCase(dbType)) {
-            // The central server's settings are the top-level block every
-            // plugin on the network shares, not a database.* section.
-            String url = getConfig().getString("central_server.url", "");
-            getLogger().info("Keeping memberships on the central server at " + url);
-            return new MCMembershipCentral(
-                    url,
-                    getConfig().getString("central_server.token", ""),
-                    getConfig().getInt("central_server.timeout_seconds", 120));
-        }
-
-        getLogger().severe("Unsupported database type: " + dbType + ". Shutting down...");
-        return null;
     }
 
     @Override
