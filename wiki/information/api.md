@@ -63,27 +63,27 @@ repositories {
 }
 ```
 
-### 1.2 Declare the dependencies (`compileOnly`, version `1.3.0`)
+### 1.2 Declare the dependencies (`compileOnly`, version `1.6.0`)
 
 MCMembership is present on the server at runtime, so you compile against it but
 do **not** bundle/shade it — use the `compileOnly` configuration. The published
-coordinates are group `io.github.mcnaberius`, version `1.3.0`:
+coordinates are group `io.github.mcnaberius`, version `1.6.0`:
 
 ```groovy
 // build.gradle
 dependencies {
     // MCMembership — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcnaberius:api:1.3.0'      // interfaces & models
-    compileOnly 'io.github.mcnaberius:common:1.3.0'   // MCMembershipProvider + data layer
-    compileOnly 'io.github.mcnaberius:bukkit:1.3.0'   // shared plugin bootstrap
+    compileOnly 'io.github.mcnaberius:api:1.6.0'      // interfaces & models
+    compileOnly 'io.github.mcnaberius:common:1.6.0'   // MCMembershipProvider + data layer
+    compileOnly 'io.github.mcnaberius:bukkit:1.6.0'   // shared plugin bootstrap
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
 }
 ```
 
-> The jar file names are `mcmembership-api-1.3.0.jar`,
-> `mcmembership-common-1.3.0.jar`, and `mcmembership-bukkit-1.3.0.jar` (set
+> The jar file names are `mcmembership-api-1.6.0.jar`,
+> `mcmembership-common-1.6.0.jar`, and `mcmembership-bukkit-1.6.0.jar` (set
 > via `archivesName`), but the resolvable **Maven artifactIds** are `api`,
 > `common`, and `bukkit` as shown above.
 

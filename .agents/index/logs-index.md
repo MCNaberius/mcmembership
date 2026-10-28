@@ -12,6 +12,7 @@ description: Release history of MCMembership under wiki/logs/, newest version fi
 
 | Version | Summary | Files |
 |---|---|---|
+| [`1.6.0`](../../wiki/logs/1/6/0/CHANGELOG.md) | Declares `mcnaberius.mcmembership.command.use` for `/membership` and splits the largest classes by responsibility. | `CHANGELOG.md` |
 | [`1.5.0`](../../wiki/logs/1/5/0/CHANGELOG.md) | Adds `database.type: central`, keeping memberships on the central server through the shared `central_server` block. | `CHANGELOG.md` |
 | [`1.4.0`](../../wiki/logs/1/4/0/CHANGELOG.md) | Reads each of the nine `agents` modalities on its own and resolves `global` from MCAgents 6.3.0. | `CHANGELOG.md` |
 | [`1.3.0`](../../wiki/logs/1/3/0/CHANGELOG.md) | Adds the `agents` block — `agents.model` / `agents.token`, `global` by default, resolved from MCAgents' own settings. | `CHANGELOG.md` |

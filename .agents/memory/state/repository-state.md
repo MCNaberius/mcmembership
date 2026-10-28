@@ -5,13 +5,13 @@ description: MCMembership's known state after the agent instruction system was s
 
 # Repository State
 
-*Last updated: the 1.5.0 release, on project version 1.5.0.*
+*Last updated: the 1.6.0 release, on project version 1.6.0.*
 
 ## What this repository is
 
 MCMembership — a Gradle multi-module Java 25 plugin for SpigotMC, PaperMC, and Folia, group
 `io.github.mcnaberius`, remote `MCNaberius/mcmembership`, default branch `master`, MIT
-licensed to MCNaberius (2026). Version `1.5.0`.
+licensed to MCNaberius (2026). Version `1.6.0`.
 
 ## The stack, as verified
 
@@ -45,6 +45,10 @@ licensed to MCNaberius (2026). Version `1.5.0`.
   server (MCEngine/server-expressjs) through the shared `central_server` block, in
   `io.github.mcnaberius.mcmembership.common.central` — `wiki/logs/1/5/0/CHANGELOG.md` and
   `../tasks/central-backend.md`.
+* **Released 1.6.0** (`release/1.6.0`): `/membership` guarded by
+  `mcnaberius.mcmembership.command.use` (default `true`), and the bootstrap, MCIdentity bridge,
+  central backend and SQL backends split by responsibility — `wiki/logs/1/6/0/CHANGELOG.md`
+  and `../tasks/plugin-refactor.md`.
 
 ## What the instruction system now contains
 
