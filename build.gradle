@@ -1,60 +1,12 @@
-allprojects {
-    group = project.property('project-group')
-    version = "${project.property('project-version')}"
-
-    repositories {
-        mavenCentral()
-    }
+// The shared build logic — group and version from gradle.properties, Maven
+// Central, the Java 25 toolchain, UTF-8, GitHub Packages publishing and Shadow —
+// comes from the MCEngine convention plugin. Only what differs from its defaults
+// is set here. See https://github.com/MCEngine/gradle-plugin
+plugins {
+    id 'io.github.mcengine.build-logic' version '0.1.0'
 }
 
-subprojects {
-    // Skip the intermediate 'platforms' container that has no build.gradle of its own.
-    if (!file('build.gradle').exists()) {
-        return
-    }
-
-    apply plugin: 'java'
-
-    java {
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(25)
-        }
-    }
-
-    // Only the shared library modules (api, common, bukkit) are published to
-    // GitHub Packages. The platform modules are shaded plugin artifacts that
-    // bundle these libraries, so they are distributed as plugin jars instead.
-    if (project.name != 'api' && project.name != 'common' && project.name != 'bukkit') {
-        return
-    }
-
-    apply plugin: 'maven-publish'
-
-    publishing {
-        repositories {
-            maven {
-                name = "GitHubPackages"
-                url = "https://maven.pkg.github.com/${project.property('git-org-name')}/${project.property('git-repository')}"
-                credentials {
-                    username = System.getenv('GITHUB_ACTOR')
-                    password = System.getenv('GITHUB_TOKEN')
-                }
-            }
-        }
-
-        // Shared POM metadata for every published module. Each module only adds
-        // its own name/description to the mavenJava publication it declares.
-        publications.withType(MavenPublication) {
-            pom {
-                url = "https://mcnaberius.github.io/website"
-                developers {
-                    developer {
-                        id = "jetsadawijit"
-                        name = "jetsadawijit"
-                        url = "https://github.com/jetsadawijit"
-                    }
-                }
-            }
-        }
-    }
+mcengineBuild {
+    pomUrl = 'https://mcnaberius.github.io/website'
+    developerUrl = 'https://github.com/jetsadawijit'
 }
