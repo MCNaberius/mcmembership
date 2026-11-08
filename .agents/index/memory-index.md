@@ -31,6 +31,7 @@ description: Index of MCMembership's memory — current repository state and the
 | [`../memory/tasks/mcidentity-optional.md`](../memory/tasks/mcidentity-optional.md) | Record of making MCIdentity optional — identity binding when it is installed, player binding when it is not — with the platform API bump that shipped alongside it. |
 | [`../memory/tasks/plugin-refactor.md`](../memory/tasks/plugin-refactor.md) | Record of the command permission audit, the single-responsibility refactor, and the 1.6.0 release. |
 | [`../memory/tasks/plugin-unification.md`](../memory/tasks/plugin-unification.md) | Record of the shared release workflows, Minecraft 26.3 support, the MCAgents tools sub-project, the release-branch Publish gate and the 1.2.0 release — closed. |
+| [`../memory/tasks/gradle-plugin-adoption.md`](../memory/tasks/gradle-plugin-adoption.md) | Record of moving the root build onto the shared `io.github.mcengine.build-logic` convention plugin; closes with release 1.7.0. |
 
 This index is read at the start of **every** session; load only the rows whose scope matches
 the request. Any file added to or removed from `.agents/memory/` is reflected here in the
