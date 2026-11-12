@@ -5,9 +5,9 @@ description: Task record for giving every MCMembership AI tool a permission node
 
 # Tool permissions
 
-**Status:** in progress
+**Status:** done
 
-*Opened on project version 1.7.0.*
+*Opened on project version 1.7.0; closed on 1.8.0.*
 
 ## Goal
 
@@ -42,9 +42,9 @@ again when a tool runs; this plugin names the node of each of its tools.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Record the plan | `plan/tool-permissions` | |
-| 2 | Name a permission node for every tool | `feat/tool-permissions` | |
-| 3 | Release 1.8.0 | `release/1.8.0` | |
+| 1 | Record the plan | `plan/tool-permissions` | #46 |
+| 2 | Name a permission node for every tool | `feat/tool-permissions` | #47 |
+| 3 | Release 1.8.0 | `release/1.8.0` | #48 |
 
 ## Progress
 
@@ -60,3 +60,7 @@ Record opened. Nothing built yet.
 * All four `plugin.yml` declare the nodes in the table above.
 * `wiki/information/ai-tools.md` documents the nodes.
 * The test fixture `AITool` gains `getPermission()`, which `ToolPermissionTest` reads through `MCAgentsToolAdapter.adapt`.
+
+### Task 3 — release/1.8.0
+
+`project-version` 1.8.0, `wiki/logs/1/8/0/CHANGELOG.md`, record closed.
