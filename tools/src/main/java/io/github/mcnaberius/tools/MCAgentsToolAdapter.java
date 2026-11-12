@@ -113,6 +113,7 @@ public final class MCAgentsToolAdapter {
                 case "getName" -> tool.getName();
                 case "getDescription" -> tool.getDescription();
                 case "getParametersJsonSchema" -> tool.getParametersJsonSchema();
+                case "getPermission" -> tool.getPermission();
                 case "getCategories" -> List.copyOf(tool.getCategories());
                 case "execute" -> execute(arity > 0 ? args[0] : null, arity > 1 ? args[1] : null);
                 default -> {
