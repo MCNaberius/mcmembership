@@ -59,3 +59,17 @@ Expired memberships are never reported, even if the cache has not pruned them ye
 The tools live in the pure-Java `tools` module and are shaded into the universal jar. They are
 bound to MCAgents by reflection, so building MCMembership needs no MCAgents artifact. The
 module layout is described in [Architecture](architecture.md).
+
+## Permissions
+
+Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
+use, and they check the node again when the tool runs. The server caller is never
+restricted. Older MCAgents versions ignore the nodes.
+
+| Tool | Node | Default |
+|---|---|---|
+| `get_my_memberships` | `mcnaberius.mcmembership.tool.get_my_memberships` | `true` |
+| `check_my_membership` | `mcnaberius.mcmembership.tool.check_my_membership` | `true` |
+
+`mcnaberius.mcmembership.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.

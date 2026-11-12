@@ -20,5 +20,9 @@ public interface AITool {
 
     List<String> getCategories();
 
+    default String getPermission() {
+        return "mcpaimon.mcagents.tool." + getName();
+    }
+
     CompletableFuture<String> execute(Map<String, Object> arguments, AIAccount account);
 }
