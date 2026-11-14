@@ -69,11 +69,10 @@ class MCMembershipEnginePluginStructureTest {
     }
 
     @Test
-    @DisplayName("Every plugin.yml on the classpath declares MCIdentity and MCAgents as optional")
-    void testMcIdentityIsOptional() throws IOException {
-        // MCIdentity being optional is a claim the descriptor makes, not the
-        // code: a hard 'depend' would stop the server loading this plugin at all
-        // on a machine without MCIdentity, before any of the binding logic runs.
+    @DisplayName("Every plugin.yml on the classpath declares MCAgents as optional and nothing as required")
+    void testDependenciesAreOptional() throws IOException {
+        // A hard 'depend' would stop the server loading this plugin at all on a
+        // machine without that plugin, before any of the binding logic runs.
         // Every descriptor on the classpath is checked, because the universal
         // jar bundles the platform modules' copies alongside its own.
         List<URL> descriptors = Collections.list(getClass().getClassLoader().getResources("plugin.yml"));
@@ -85,10 +84,10 @@ class MCMembershipEnginePluginStructureTest {
                 lines = new String(in.readAllBytes(), StandardCharsets.UTF_8)
                         .lines().map(String::strip).toList();
             }
-            assertTrue(lines.contains("softdepend: [MCIdentity, MCAgents]"),
-                    descriptor + " must declare MCIdentity and MCAgents as soft dependencies");
+            assertTrue(lines.contains("softdepend: [MCAgents]"),
+                    descriptor + " must declare MCAgents as a soft dependency");
             assertFalse(lines.stream().anyMatch(line -> line.startsWith("depend:")),
-                    descriptor + " must not declare a hard dependency: MCIdentity and MCAgents are optional");
+                    descriptor + " must not declare a hard dependency: MCAgents is optional");
         }
     }
 

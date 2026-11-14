@@ -25,9 +25,7 @@ import java.util.logging.Logger;
  * membership account. Requires {@link MembershipPermissions#USE}, which
  * defaults to {@code true} so every player has it until an operator revokes it.
  * <p>
- * Which account that is depends on the server: the player's active identity
- * where MCIdentity is installed, the player account itself where it is not. The
- * command asks the {@link MembershipAccountSource} rather than deciding, then
+ * That account is the player's own. The command asks the {@link MembershipAccountSource} rather than deciding, then
  * loads that account's active memberships asynchronously before opening the GUI
  * on the player's thread. Every membership type renders as a custom head,
  * textured through the {@code types} config section (with the {@code default}

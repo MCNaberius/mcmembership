@@ -3,7 +3,7 @@ package io.github.mcnaberius.bukkit.gui;
 import java.time.Instant;
 
 /**
- * One row of the membership GUI: an active membership of the viewing identity,
+ * One row of the membership GUI: an active membership of the viewing player,
  * resolved asynchronously before the GUI is opened.
  *
  * @param type      the membership type (e.g. {@code vip}, {@code mvp}, or a

@@ -5,12 +5,10 @@ api-version: '1.20'
 folia-supported: true
 author: MCNaberius
 description: A universal plugin for SpigotMC, PaperMC, and Folia
-# MCIdentity is optional. Declared soft so that it still loads before this
-# plugin when it is installed, without being required to be installed:
-# memberships bind to the active identity when it is there, and to the
-# player account when it is not. MCAgents is optional the same way: when it
-# is installed the read-only membership AI tools register with it.
-softdepend: [MCIdentity, MCAgents]
+# Memberships belong to the player account. MCAgents is optional: declared
+# soft so that it still loads before this plugin when it is installed, and
+# the read-only membership AI tools register with it.
+softdepend: [MCAgents]
 
 commands:
   membership:

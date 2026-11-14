@@ -16,8 +16,7 @@ import java.util.logging.Logger;
  * <p>
  * The lookup goes through the same {@link MembershipAccountSource} and
  * {@link MCMembershipProvider} as {@code /membership}, so a tool answers about
- * exactly the account the GUI shows: the active identity where MCIdentity is
- * installed, the player account where it is not. Both are asynchronous, and
+ * exactly the account the GUI shows: the player account. Both are asynchronous, and
  * nothing here touches a player entity — the online check only reads the
  * server's player list — so it is safe from any thread, Folia included.
  * </p>

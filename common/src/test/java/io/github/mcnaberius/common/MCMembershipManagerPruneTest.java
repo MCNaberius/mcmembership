@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class MCMembershipManagerPruneTest {
 
-    private static final String IDENTITY = "identity";
+    private static final String PLAYER = "player";
 
     @Test
     @DisplayName("pruneExpired evicts expired accounts but keeps permanent ones cached")
@@ -29,22 +29,22 @@ class MCMembershipManagerPruneTest {
         // Account A expires shortly; account B never expires.
         String expiringUuid = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
         String permanentUuid = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
-        database.put(expiringUuid, new Membership(IDENTITY, expiringUuid, "vip",
+        database.put(expiringUuid, new Membership(PLAYER, expiringUuid, "vip",
                 Instant.now().plusMillis(200), Instant.now()));
-        database.put(permanentUuid, new Membership(IDENTITY, permanentUuid, "vip",
+        database.put(permanentUuid, new Membership(PLAYER, permanentUuid, "vip",
                 null, Instant.now()));
 
         MCMembershipManager manager = new MCMembershipManager(database);
 
         // Warm both accounts into the cache (one DB read each).
-        manager.fetchAccountMemberships(IDENTITY, expiringUuid).join();
-        manager.fetchAccountMemberships(IDENTITY, permanentUuid).join();
+        manager.fetchAccountMemberships(PLAYER, expiringUuid).join();
+        manager.fetchAccountMemberships(PLAYER, permanentUuid).join();
         assertEquals(1, database.callCount(expiringUuid));
         assertEquals(1, database.callCount(permanentUuid));
 
         // Second lookups are served from cache — no additional DB reads.
-        manager.fetchAccountMemberships(IDENTITY, expiringUuid).join();
-        manager.fetchAccountMemberships(IDENTITY, permanentUuid).join();
+        manager.fetchAccountMemberships(PLAYER, expiringUuid).join();
+        manager.fetchAccountMemberships(PLAYER, permanentUuid).join();
         assertEquals(1, database.callCount(expiringUuid));
         assertEquals(1, database.callCount(permanentUuid));
 
@@ -53,8 +53,8 @@ class MCMembershipManagerPruneTest {
         manager.pruneExpired();
 
         // Expired account is re-read from the database; permanent one stays cached.
-        manager.fetchAccountMemberships(IDENTITY, expiringUuid).join();
-        manager.fetchAccountMemberships(IDENTITY, permanentUuid).join();
+        manager.fetchAccountMemberships(PLAYER, expiringUuid).join();
+        manager.fetchAccountMemberships(PLAYER, permanentUuid).join();
         assertEquals(2, database.callCount(expiringUuid));
         assertEquals(1, database.callCount(permanentUuid));
     }

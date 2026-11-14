@@ -14,21 +14,12 @@ package io.github.mcnaberius.api.model;
 public final class AccountTypes {
 
     /**
-     * Accounts owned by an MCIdentity identity. The account UUID is the
-     * <strong>identity UUID</strong> (never the base player UUID), so each
-     * identity a player owns keeps its own separate memberships.
-     */
-    public static final String IDENTITY = "identity";
-
-    /**
-     * Accounts owned by the raw player account. The account UUID is the
+     * Accounts owned by the player. The account UUID is the
      * <strong>player UUID</strong>.
      * <p>
-     * This is the binding used when MCIdentity is not installed: with no
-     * identity to key to, a player's memberships belong to the player. A server
-     * that later installs MCIdentity keeps these records — they simply stop
-     * being the account the plugin reads, because the binding is chosen once at
-     * enable time and never mixed.
+     * MCMembership keys every player's memberships here. MCIdentity keeps one
+     * character per player UUID, wearing one profession at a time, so the
+     * profession worn never changes the account.
      * </p>
      */
     public static final String PLAYER = "player";
