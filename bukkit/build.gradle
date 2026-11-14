@@ -24,12 +24,8 @@ dependencies {
     // which lets this single module back every platform.
     compileOnly 'org.spigotmc:spigot-api:26.3-R0.1-SNAPSHOT'
 
-    // MCIdentity is NOT a compile dependency, and not a required one either. It
-    // is an optional runtime dependency (`softdepend: [MCIdentity]`) reached
-    // through reflection in io.github.mcnaberius.bukkit.identity.MCIdentityBridge,
-    // so this build needs no MCIdentity artifact and no GitHub Packages
-    // credentials to compile, the same jar runs against any compatible MCIdentity
-    // release, and a server without it binds memberships to player accounts.
+    // MCIdentity is not a dependency at all: memberships belong to the player
+    // account, so nothing here reads the core plugin.
 
     testImplementation project(':api')
     testImplementation project(':common')

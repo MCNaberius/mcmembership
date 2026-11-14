@@ -13,24 +13,18 @@ import org.bukkit.event.player.PlayerQuitEvent;
 /**
  * Keeps the membership cache warm for the player binding.
  * <p>
- * When MCIdentity is not installed there are no identities to key memberships
- * to, so a player's memberships belong to the player under the account type
- * {@value #ACCOUNT_TYPE}. Join and quit are the transitions that correspond to
- * equip and unequip in the identity binding, so this listener mirrors
- * {@link MCMembershipIdentityListener} exactly: warm on the way in, evict on the
- * way out.
- * </p>
- * <p>
- * Only one of the two listeners is ever registered — the binding is chosen once
- * at enable time — so the cache never holds the same player under two account
- * types.
+ * A player's memberships belong to the player under the account type
+ * {@value #ACCOUNT_TYPE}, keyed by the player UUID. Join and quit are the only
+ * transitions that change which accounts are online, so this listener warms the
+ * cache on the way in and evicts it on the way out. A profession change keeps
+ * the same player, so it needs no handling here.
  * </p>
  */
 public class MCMembershipPlayerListener implements Listener {
 
     /**
      * Account type used to key memberships to a player account.
-     * Alias of {@link AccountTypes#PLAYER}, mirroring the identity listener.
+     * Alias of {@link AccountTypes#PLAYER}.
      */
     public static final String ACCOUNT_TYPE = AccountTypes.PLAYER;
 

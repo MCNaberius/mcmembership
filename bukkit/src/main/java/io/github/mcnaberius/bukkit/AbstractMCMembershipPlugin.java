@@ -27,16 +27,15 @@ import java.util.logging.Logger;
 /**
  * Shared bootstrap for every platform entry point.
  * <p>
- * The enable/disable lifecycle, config loading, database wiring, MCIdentity
- * integration, and cache maintenance are identical across SpigotMC, PaperMC, and
+ * The enable/disable lifecycle, config loading, database wiring, the account
+ * binding, and cache maintenance are identical across SpigotMC, PaperMC, and
  * Folia. Each platform module supplies only its scheduler via
  * {@link #createScheduler()} and extends this class with a concrete entry point.
  * </p>
  * <p>
- * MCIdentity is optional. {@link #bindAccountSource()} decides once, at enable
- * time, whether memberships are keyed to identities or to player accounts, and
- * everything downstream reads that decision off the resulting
- * {@link MembershipAccountSource} rather than testing for the plugin again.
+ * {@link #bindAccountSource()} binds memberships to player accounts once, at
+ * enable time, and everything downstream reads the account type off the
+ * resulting {@link MembershipAccountSource} rather than hard-coding it.
  * </p>
  */
 public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
@@ -113,9 +112,8 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         this.manager = new MCMembershipManager(database);
         this.provider = new MCMembershipProvider(this.manager, database);
 
-        // Decide what a membership belongs to on this server, and register the
-        // cache lifecycle for that binding. Both paths keep MCIdentity off the
-        // compile classpath; only the reflective bridge ever names it.
+        // Bind memberships to the player account and register the join and quit
+        // cache lifecycle for that binding.
         this.accounts = bindAccountSource();
 
         // The /membership GUI, showing the viewer's own account's memberships.
@@ -142,10 +140,8 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
     }
 
     /**
-     * Chooses the account memberships are keyed to on this server — the active
-     * identity where MCIdentity binds, the player account where it does not —
-     * and registers the cache lifecycle that binding needs. Decided once; see
-     * {@link MembershipAccountBinder}.
+     * Binds memberships to the player account and registers the cache lifecycle
+     * that binding needs. Decided once; see {@link MembershipAccountBinder}.
      *
      * @return the account source every membership lookup goes through
      */
@@ -226,9 +222,8 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
      * Gets the account binding chosen for this server.
      * <p>
      * A third-party plugin storing its own memberships should key them the way
-     * this server does — {@code identity} where MCIdentity is installed,
-     * {@code player} where it is not — rather than hard-coding either. Reading
-     * the type off this source is how a consumer gets that right on both.
+     * this server does ({@code player}) rather than hard-coding it. Reading the
+     * type off this source is how a consumer stays right if that ever changes.
      * </p>
      *
      * @return the active account source, or {@code null} before the plugin has

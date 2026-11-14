@@ -81,11 +81,9 @@ abstract class AbstractMembershipTool implements PluginTool {
             return CompletableFuture.completedFuture(LOOKUP_FAILED);
         }
         return lookup.thenApply(snapshot -> switch (snapshot.status()) {
-                    case NOT_READY -> "Error: The " + snapshot.accountType()
-                            + " system is not ready yet. Try again in a moment.";
-                    case NO_ACCOUNT -> "You have no active " + snapshot.accountType()
-                            + ", so you have no memberships right now. Memberships belong to your "
-                            + snapshot.accountType() + ", so activate one first.";
+                    case NOT_READY -> "Error: Memberships are not ready yet. Try again in a moment.";
+                    case NO_ACCOUNT -> "You have no " + snapshot.accountType()
+                            + " account yet, so you have no memberships right now.";
                     case OK -> answer(args, snapshot.accountType(), active(snapshot.memberships()));
                 })
                 .exceptionally(failure -> LOOKUP_FAILED);

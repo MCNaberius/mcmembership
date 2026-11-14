@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
  * <p>
  * The bukkit layer implements this over the plugin's provider and account
  * source, so the tools never see a server type and never decide which account
- * (identity or player) a player's memberships belong to.
+ * a player's memberships belong to.
  * </p>
  */
 public interface MembershipToolPort {

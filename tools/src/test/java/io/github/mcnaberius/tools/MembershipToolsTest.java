@@ -56,11 +56,11 @@ class MembershipToolsTest {
     }
 
     private static Membership membership(String type, Instant ended) {
-        return new Membership("identity", "id", type, ended, NOW);
+        return new Membership("player", "id", type, ended, NOW);
     }
 
     private static FakePort portWith(Membership... memberships) {
-        return new FakePort(MembershipToolPort.Snapshot.ok("identity", List.of(memberships)));
+        return new FakePort(MembershipToolPort.Snapshot.ok("player", List.of(memberships)));
     }
 
     private static ToolCaller player() {
@@ -95,7 +95,7 @@ class MembershipToolsTest {
 
         String answer = tool.execute(Map.of(), player()).join();
 
-        assertTrue(answer.startsWith("Active memberships on your identity account (2):"), answer);
+        assertTrue(answer.startsWith("Active memberships on your player account (2):"), answer);
         assertTrue(answer.contains("- champion: permanent (never expires)"), answer);
         assertTrue(answer.contains("- vip: expires 2026-10-31T15:00:00Z (in 6d 3h)"), answer);
         assertFalse(answer.contains("old"), answer);
@@ -122,12 +122,12 @@ class MembershipToolsTest {
     @DisplayName("Lookup states and failures become readable answers, never exceptions")
     void testDegradesToAnswers() {
         PluginTool notReady = new GetMyMembershipsTool(
-                new FakePort(MembershipToolPort.Snapshot.notReady("identity")), CLOCK);
-        assertTrue(notReady.execute(Map.of(), player()).join().startsWith("Error: The identity system"));
+                new FakePort(MembershipToolPort.Snapshot.notReady("player")), CLOCK);
+        assertTrue(notReady.execute(Map.of(), player()).join().startsWith("Error: Memberships are not ready"));
 
         PluginTool noAccount = new GetMyMembershipsTool(
-                new FakePort(MembershipToolPort.Snapshot.noAccount("identity")), CLOCK);
-        assertTrue(noAccount.execute(Map.of(), player()).join().startsWith("You have no active identity"));
+                new FakePort(MembershipToolPort.Snapshot.noAccount("player")), CLOCK);
+        assertTrue(noAccount.execute(Map.of(), player()).join().startsWith("You have no player account"));
 
         PluginTool failing = new GetMyMembershipsTool(new FakePort(null) {
             @Override

@@ -11,8 +11,7 @@ import java.util.Map;
  * memberships, each with when it expires.
  * <p>
  * Read-only, and for normal players: it takes no arguments and always answers
- * about the caller's own account (their active identity where MCIdentity is
- * installed, their player account where it is not).
+ * about the caller's own player account.
  * </p>
  */
 public final class GetMyMembershipsTool extends AbstractMembershipTool {

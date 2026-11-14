@@ -19,8 +19,8 @@ import java.util.Locale;
 
 /**
  * The paged {@code /membership} GUI: one custom head per active membership of
- * the viewing identity, with previous/next navigation when the memberships do
- * not fit a single page. One identity can hold several membership types at
+ * the viewing player, with previous/next navigation when the memberships do
+ * not fit a single page. One player can hold several membership types at
  * once (e.g. {@code vip} and {@code mvp}), so every type is its own row.
  *
  * <p>The inventory height grows with the memberships shown on the current page:
@@ -107,7 +107,7 @@ public final class MembershipGui {
 
     /**
      * Computes how many pages are needed for the given number of memberships
-     * (always at least one, so an identity without memberships still opens an
+     * (always at least one, so a player without memberships still opens an
      * empty GUI).
      *
      * @param entryCount the total number of membership rows
