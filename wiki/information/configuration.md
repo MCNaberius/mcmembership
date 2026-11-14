@@ -9,7 +9,7 @@ Build and publish variables are separate and live in
 
 | Command | Description |
 | --- | --- |
-| `/membership` | Opens a paged GUI showing every active membership of **your membership account** — your active identity where MCIdentity is installed, your player account where it is not. Requires `mcnaberius.mcmembership.command.use`, which every player has by default. One account can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
+| `/membership` | Opens a paged GUI showing every active membership of **your membership account** — your player account. Requires `mcnaberius.mcmembership.command.use`, which every player has by default. One account can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
 
 ## Permissions
 
@@ -118,10 +118,9 @@ resolves only the text model), and any other value is an OpenRouter model id. An
   cache.
 * The JDBC and MongoDB drivers are declared as server `libraries` in the plugin descriptor
   and downloaded by the server, so no driver has to be installed by hand.
-* **The account binding is not configured — it is detected.** MCIdentity is declared
-  `softdepend: [MCIdentity, MCAgents]`, so installing or removing that plugin is what switches
-  memberships between the `identity` and `player` account types. The choice is logged once
-  at enable time, and there is no `config.yml` key that overrides it.
+* **The account binding is not configured.** Memberships always belong to the `player`
+  account type. The binding is logged once at enable time, and there is no `config.yml` key
+  that overrides it.
 
 ## `agents.model` / `agents.token`
 

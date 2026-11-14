@@ -7,8 +7,7 @@ variables below cover the build and the optional external databases.
 
 ## Build and publish variables
 
-Building needs no credentials. MCIdentity is bound reflectively at runtime rather than compiled
-against, so `./gradlew build` resolves only public repositories.
+Building needs no credentials. `./gradlew build` resolves only public repositories.
 
 GitHub Packages authentication is required solely to **publish** the `api`, `common`, and
 `bukkit` libraries. The token needs the `write:packages` scope.

@@ -7,10 +7,7 @@ optional database services are documented in [`env.md`](env.md).
 
 * **Java 25** or newer.
 * A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line.
-* The **MCIdentity** plugin, optionally. It is declared as `softdepend: [MCIdentity, MCAgents]`, so it
-  initializes first when it is installed and is simply not required when it is not.
-  Installing it binds memberships to identities; without it they bind to player accounts.
-* The **MCAgents** plugin, optionally, on the same `softdepend` line. Installing it registers
+* The **MCAgents** plugin, optionally. It is declared as `softdepend: [MCAgents]`. Installing it registers
   the read-only membership AI tools — see [`../information/ai-tools.md`](../information/ai-tools.md).
 
 The bundled Gradle wrapper provisions its own JDK 25 toolchain, so no system Gradle is
@@ -22,9 +19,7 @@ needed and the local JDK does not have to match.
 ./gradlew build
 ```
 
-No credentials are required. The server platform APIs and MCIdentity are all reached by
-runtime reflection rather than compiled against, so the build resolves only public
-repositories.
+No credentials are required. The build resolves only public repositories.
 
 Useful variants:
 
@@ -47,12 +42,9 @@ To have the build also drop the jar into a test server's `plugins/` folder, set
 ## Install
 
 1. Copy `MCMembership-<version>.jar` into the server's `plugins/` folder.
-2. Install MCIdentity into the same folder **if** memberships should belong to identities
-   rather than to player accounts. This step is optional and can be done later; the plugin
-   picks its binding at each start and logs which one it chose.
-3. Start the server once. The plugin creates `plugins/MCMembership/config.yml` with the
+2. Start the server once. The plugin creates `plugins/MCMembership/config.yml` with the
    defaults, using SQLite and requiring no external database.
-4. Adjust `config.yml` if another backend or custom head textures are wanted
+3. Adjust `config.yml` if another backend or custom head textures are wanted
    ([`../information/configuration.md`](../information/configuration.md)), then restart.
 
 ## Publish the libraries

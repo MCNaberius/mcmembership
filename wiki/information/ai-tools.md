@@ -22,8 +22,7 @@ other non-player caller is refused with:
 Error: Membership tools are only available to an in-game player.
 ```
 
-"Your account" means the same account `/membership` shows: your active identity when
-MCIdentity is installed, your player account when it is not.
+"Your account" means the same account `/membership` shows: your player account.
 
 ## The tools
 
@@ -38,7 +37,7 @@ MCAgents supports registering categories.
 Example answer from `get_my_memberships`:
 
 ```
-Active memberships on your identity account (2):
+Active memberships on your player account (2):
 - champion: permanent (never expires)
 - vip: expires 2026-10-31T15:00:00Z (in 6d 3h)
 ```
@@ -47,8 +46,8 @@ Active memberships on your identity account (2):
 
 | Situation | Answer |
 |---|---|
-| The account system is still starting up | `Error: The identity system is not ready yet. Try again in a moment.` |
-| MCIdentity is installed and no identity is equipped | `You have no active identity, so you have no memberships right now. ...` |
+| The account system is still starting up | `Error: Memberships are not ready yet. Try again in a moment.` |
+| The account binding resolves no account for you | `You have no player account yet, so you have no memberships right now.` |
 | The membership lookup failed | `Error: Could not load your memberships. Try again later.` |
 | `check_my_membership` called without `type` | `Error: Missing 'type'. ...` |
 

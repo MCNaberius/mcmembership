@@ -25,12 +25,11 @@ licensed to MCNaberius (2026). Version `1.6.0`.
 * Server APIs are on the **26.2** line: `spigot-api 26.2-R0.1-SNAPSHOT`,
   `paper-api 26.2.build.+`, `folia-api 26.2.build.7-beta` — Folia publishes no 26.2 stable,
   so its newest is a beta.
-* MCIdentity and the server flavour are bound by runtime reflection, never compiled
-  against.
-* **MCIdentity is optional** (`softdepend`). `AbstractMCMembershipPlugin.bindAccountSource()`
-  picks the binding once at enable time: account type `identity` keyed by the identity UUID
-  where MCIdentity resolves, `player` keyed by the player UUID where it does not, each with
-  its own cache listener. `MembershipAccountSource` in `api` carries the pair, and
+* The server flavour is bound by runtime reflection, never compiled against. MCIdentity is
+  not read at all since 2.0.0.
+* **Memberships belong to the player.** `AbstractMCMembershipPlugin.bindAccountSource()`
+  binds account type `player` keyed by the player UUID once at enable time, with the join
+  and quit cache listener. `MembershipAccountSource` in `api` carries the pair, and
   `getAccountSource()` exposes it to consumers.
 
 * **Released 1.2.0** (`release/1.2.0`): the MCAgents `tools` module, the Minecraft 26.3
@@ -67,17 +66,21 @@ licensed to MCNaberius (2026). Version `1.6.0`.
 
 * No CI: there is no `.github/` directory, so nothing runs tests on push. The pre-commit
   checks in `.agents/rules/build-and-test.md` are manual.
-* No live-server verification of either binding. The tests cover the contracts, the
-  descriptors and the wiring; equipping an identity and joining without MCIdentity have not
-  been exercised on a running server.
+* No live-server verification of the player binding. The tests cover the contracts, the
+  descriptors and the wiring; join and quit have not been exercised on a running server.
 * No `wiki/logs/` history before `1.1.0` — the tree starts at the current version.
 * The version catalog at `gradle/libs.versions.toml` is barely used; module dependencies
   are declared inline in each `build.gradle`.
 
 ## Next obvious step
 
-Decide whether the six-branch `mcidentity-optional` stack merges into `master` — pull
-requests have not been opened, that gate is unspent — and run both bindings on a test server,
-the one part of the change no test can cover. `.agents/rules/reflection-integration.md`
-carries a known-stale statement about MCIdentity being a hard `depend`; it is reported as a
-discovery finding and awaits selection, since instruction files are gated.
+Run the player binding on a test server, the one part no test can cover.
+`.agents/rules/reflection-integration.md` still describes the removed MCIdentity bridge; it is
+reported as a discovery finding and awaits selection, since instruction files are gated.
+
+## 2026-11-14
+
+Profession wearing (`../tasks/profession-wearing.md`): MCIdentity 5.0.0 keeps one character
+per player UUID, so every membership is keyed to `player` and the identity binding,
+`api.identity`, `bukkit.identity`, `MCMembershipIdentityListener` and `AccountTypes.IDENTITY`
+are gone. Released as 2.0.0.
