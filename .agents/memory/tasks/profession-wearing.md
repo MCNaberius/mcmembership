@@ -46,3 +46,24 @@ MCMembership keys every membership to the player account and stops reading MCIde
 
 * Added this record and its memory index row.
 * Next: task 2 removes the MCIdentity binding.
+
+### Task 2, refactor/profession-wearing
+
+* `MembershipAccountBinder` always registers `MCMembershipPlayerListener` (warm on join,
+  evict on quit) and returns `MembershipAccountSource.players()`.
+* Deleted `MCMembershipIdentityListener`, `api/identity/` (`IdentitySource`,
+  `IdentityBindingListener`), `bukkit/identity/` (`MCIdentityBridge`, `MCIdentityEvents`,
+  `LookupFailureLog`) and its test; removed `MembershipAccountSource.identities` and
+  `AccountTypes.IDENTITY`.
+* The AI tools answer "Memberships are not ready yet" and "You have no player account yet"
+  instead of the identity wording.
+* Every platform `plugin.yml` declares `softdepend: [MCAgents]`, and the descriptor tests
+  check that line.
+* Local run: bukkit 17, api 3, common 5, tools 9 tests pass.
+* Docs: README, `wiki/information/{overview,architecture,api,requirements,configuration,ai-tools}.md`,
+  `wiki/environments/{env,setup}.md`, `.agents/wiki/{domain/membership-model,context/repository-map,sop/adding-a-platform}.md`,
+  repository state.
+* `.agents/rules/reflection-integration.md`, `module-boundaries.md`, `repository.md` and
+  `build-and-test.md` still describe the MCIdentity binding; they are instruction files and
+  are reported for review instead of edited.
+* Next: task 3 cuts 2.0.0.

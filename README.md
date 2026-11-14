@@ -3,16 +3,14 @@
 MCMembership is a multi-module Minecraft plugin that manages account-based memberships
 across the entire Bukkit family of servers — **SpigotMC**, **PaperMC**, and **Folia** —
 from a single shared codebase. It ships as one universal jar that detects the server at
-enable time. [MCIdentity](https://github.com/MCOriax/mcidentity) is optional: install it and
-every membership binds to a player's active **identity**; leave it out and memberships bind
-to the **player account** instead.
+enable time. Every membership binds to the **player account**, keyed by the player UUID.
 
 ## Features
 
 - One shared implementation for SpigotMC, PaperMC, and Folia, distributed as a single jar.
-- **MCIdentity is optional.** With it, memberships key to the active identity (account type
-  `identity`) and load and evict with it; without it, they key to the player (account type
-  `player`) and load and evict on join and quit. The binding is chosen once at enable time.
+- **Player accounts.** Memberships key to the player (account type `player`) and load on
+  join and evict on quit. MCIdentity is not needed: it keeps one character per player
+  wearing one profession at a time, so the profession worn never moves memberships.
 - Open account types, so another plugin can give its own entities memberships.
 - Granting, revoking, and querying memberships, with optional expiry and archival.
 - `/membership` — a paged GUI of your account's memberships, one head per type, guarded by
@@ -31,8 +29,7 @@ to the **player account** instead.
 Java 25 is provisioned by the Gradle toolchain and no credentials are needed to build. The
 universal jar lands in `platforms/engine/build/libs/` and in the root `build/` directory;
 drop it into a server's `plugins/` folder and start the server once to generate
-`plugins/MCMembership/config.yml`. Add MCIdentity to that folder too if you want memberships
-bound to identities rather than to player accounts.
+`plugins/MCMembership/config.yml`.
 
 ## Documentation
 

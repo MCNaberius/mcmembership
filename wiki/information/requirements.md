@@ -10,12 +10,10 @@ application.
 - A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line. Deploy the single
   universal `MCMembership` jar; it detects the server at enable time, so there is no
   per-platform jar to choose.
-- The **MCIdentity** plugin (`MCOriax/mcidentity`) is **optional**. It is declared as
-  `softdepend: [MCIdentity, MCAgents]` in every platform `plugin.yml`, so it initializes first when it
-  is installed, and the plugin loads normally when it is not. Installing it is what binds
-  memberships to identities rather than to player accounts.
-- The **MCAgents** plugin (`MCPaimon/mcagents`) is **optional** too, on the same `softdepend`
-  line. When it is installed the read-only membership AI tools register with it; when it is
+- The **MCIdentity** plugin is **not needed**. Memberships belong to the player account
+  whether or not it is installed.
+- The **MCAgents** plugin (`MCPaimon/mcagents`) is **optional**, declared as
+  `softdepend: [MCAgents]` in every platform `plugin.yml`. When it is installed the read-only membership AI tools register with it; when it is
   not, nothing else changes.
 - A database backend. **SQLite** is the default and needs no external service. **MySQL**,
   **PostgreSQL**, or **MongoDB** are required only when selected as the backend.
@@ -24,8 +22,8 @@ application.
 
 - The bundled **Gradle wrapper**. No system Gradle is required.
 - A **Java 25** toolchain. The Gradle build provisions its own JDK 25 toolchain.
-- **No credentials to build.** MCIdentity is bound reflectively at runtime, so no MCIdentity
-  artifact is resolved at compile time. **GitHub Packages credentials** are needed only to
+- **No credentials to build.** Only public repositories are resolved at compile time.
+  **GitHub Packages credentials** are needed only to
   publish the `api`, `common`, and `bukkit` libraries. See
   [`env.md`](../environments/env.md) for the variables involved.
 
@@ -33,12 +31,9 @@ application.
 
 - **Membership lifecycle.** Grant, revoke, and query active memberships, each with an optional
   expiration date. A membership without an expiration never expires.
-- **Account binding.** Every membership is keyed to an account, and which account depends on
-  what is installed. With MCIdentity, the account is the active identity UUID under account
-  type `identity` (`AccountTypes.IDENTITY`), loading on equip and evicting on unequip. Without
-  it, the account is the player UUID under account type `player` (`AccountTypes.PLAYER`),
-  loading on join and evicting on quit. The binding is chosen once at enable time and logged,
-  so a server never holds accounts under both types.
+- **Account binding.** Every player's memberships are keyed to the player UUID under account
+  type `player` (`AccountTypes.PLAYER`), loading on join and evicting on quit. The binding is
+  logged once at enable time.
 - **Open account types.** The account type is free form, so other plugins can bind memberships
   to their own entities, for example a clan plugin keyed by the clan UUID or a guild plugin
   keyed by the guild UUID. Each entity keeps its own memberships.

@@ -12,7 +12,7 @@ artifact — that detects the running server at enable time and installs the mat
 | `api` | `:api` | Yes (`io.github.mcnaberius:api`) | Core interfaces and immutable data models, including the `AccountTypes` constants and the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
 | `common` | `:common` | Yes (`io.github.mcnaberius:common`) | Business logic: the `MCMembershipManager` cache and state, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
 | `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Implements a local mirror of the MCAgents `AITool` contract and reaches MCAgents only through a reflective proxy. Shaded by the engine. See [AI tools](ai-tools.md). |
-| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:bukkit`) | Shared Bukkit layer: the abstract plugin bootstrap, the two cache listeners (identity and player), the `/membership` command and GUI, and the scheduler abstraction. Compiled against the plain Spigot API. |
+| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:bukkit`) | Shared Bukkit layer: the abstract plugin bootstrap, the player cache listener, the `/membership` command and GUI, and the scheduler abstraction. Compiled against the plain Spigot API. |
 | `platforms/spigotmc` | `:platforms:spigotmc` | No | SpigotMC entry point; installs the classic Bukkit scheduler. Built as a thin jar (`MCMembershipSpigotMC`) bundled by the engine. |
 | `platforms/papermc` | `:platforms:papermc` | No | PaperMC entry point; installs the classic Bukkit scheduler. Built as a thin jar (`MCMembershipPaperMC`) bundled by the engine. |
 | `platforms/foliamc` | `:platforms:foliamc` | No | Folia entry point; installs the region aware scheduler. Built as a thin jar bundled by the engine. |
@@ -52,46 +52,25 @@ artifact is on its classpath.
 
 ## The account binding
 
-A membership is keyed by an account type plus an account UUID. Which pair a given player maps
-onto depends on what is installed on the server, and that is the one thing
-`MembershipAccountSource` in the `api` module exists to answer:
+A membership is keyed by an account type plus an account UUID. `MembershipAccountSource` in the
+`api` module answers which pair a player maps onto, and MCMembership ships one binding:
 
-| MCIdentity | Account type | Account UUID | Cache warmed / evicted on |
-| --- | --- | --- | --- |
-| Installed | `identity` (`AccountTypes.IDENTITY`) | The active identity UUID | Identity equip / unequip |
-| Absent | `player` (`AccountTypes.PLAYER`) | The player UUID | Player join / quit |
+| Account type | Account UUID | Cache warmed / evicted on |
+| --- | --- | --- |
+| `player` (`AccountTypes.PLAYER`) | The player UUID | Player join / quit |
 
-`AbstractMCMembershipPlugin.bindAccountSource()` (through `MembershipAccountBinder`) decides between them **once, at enable time**,
-registers the matching cache listener — `MCMembershipIdentityListener` over the reflective
-bridge, or `MCMembershipPlayerListener` over Bukkit's join and quit events — and logs which
-binding it settled on. Everything downstream, the `/membership` command included, reads the
-account type off the source it was handed rather than testing for MCIdentity again. Nothing
-enumerates account types, so a third-party consumer supplying its own source travels the same
-path as the two bindings shipped here.
+`AbstractMCMembershipPlugin.bindAccountSource()` (through `MembershipAccountBinder`) binds it
+**once, at enable time**, registers `MCMembershipPlayerListener` over Bukkit's join and quit
+events, and logs the binding. Everything downstream, the `/membership` command included, reads
+the account type off the source it was handed. Nothing enumerates account types, so a
+third-party consumer supplying its own source travels the same path as the binding shipped here.
 
-Because the choice is made once, a server never holds accounts under both types. Installing or
-removing MCIdentity switches the binding on the next start; the records written under the other
-type stay in the database untouched, but they are no longer the account the plugin reads.
-
-## MCIdentity integration
-
-MCIdentity is **optional and not a compile dependency**. It is declared
-`softdepend: [MCIdentity, MCAgents]`, which still guarantees it loads first when it is installed but
-allows the plugin to enable on a server without it. `MCIdentityBridge` in the `bukkit` module
-resolves the core plugin's provider and its equip/unequip events reflectively through the core
-plugin's own classloader; the events are resolved and forwarded by `MCIdentityEvents` beside it. The rest of the code sees only the platform-free `IdentitySource` and
-`IdentityBindingListener` contracts from the `api` module. This keeps MCIdentity out of the
-build entirely — no artifact, no GitHub Packages credentials to compile — and lets one jar run
-against any compatible MCIdentity release.
-
-Every failure path degrades rather than throwing. An absent MCIdentity is not an error at all
-and is reported as the player binding being chosen; an MCIdentity that is installed but exposes
-a surface this release cannot bind to logs once at enable time and falls back to the same player
-binding, instead of preventing the plugin from enabling.
+MCIdentity is not read. It keeps one character per player UUID, wearing one profession at a
+time, so a profession change never moves memberships and leaves nothing in the cache to clear.
 
 ## MCAgents integration
 
-MCAgents is optional in the same way: `softdepend: [MCIdentity, MCAgents]` loads it first when
+MCAgents is optional: `softdepend: [MCAgents]` loads it first when
 it is installed. On enable, `MCAgentsToolRegistrar` in `bukkit/agents/` finds the `MCAgents`
 plugin, calls its `getProvider()` reflectively, loads
 `io.github.mcpaimon.mcagents.tools.AITool` from that plugin's classloader, and calls

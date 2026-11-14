@@ -39,7 +39,7 @@ are mutually exclusive on one classpath.
 
 `platforms/{name}/src/main/java/io/github/mcnaberius/{name}/MCMembershipPlugin.java`
 extends `AbstractMCMembershipPlugin` and overrides `createScheduler()` — nothing else. All
-lifecycle, config, database, identity, and command wiring is inherited. Add a
+lifecycle, config, database, account binding, and command wiring is inherited. Add a
 `package-info.java`, and a `scheduler/` package only if the platform needs its own
 `PlatformScheduler`.
 

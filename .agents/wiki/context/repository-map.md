@@ -12,19 +12,19 @@ rules it links.
 ## What this is
 
 A Gradle multi-module Java 25 plugin for the Bukkit server family (SpigotMC, PaperMC,
-Folia). Memberships are keyed to an account type plus an account UUID. **MCIdentity is
-optional**: with it the binding is the active identity (`"identity"`), without it the player
-account (`"player"`), decided once at enable time. Group `io.github.mcnaberius`, version
+Folia). Memberships are keyed to an account type plus an account UUID; every player's
+memberships bind to the player account (`"player"`), set once at enable time. MCIdentity is not
+read. Group `io.github.mcnaberius`, version
 `1.6.0`, default branch `master`, remote `MCNaberius/mcmembership`.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `api/` | Interfaces and models — `Membership`, `AccountTypes`, `IMembershipDatabase`, `IdentitySource`, `IdentityBindingListener`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
+| `api/` | Interfaces and models — `Membership`, `AccountTypes`, `IMembershipDatabase`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
 | `common/` | `MCMembershipManager` (cache + state), `MCMembershipProvider`, the four database backends under `database/{sqlite,mysql,postgresql,mongodb}/` (the three SQL ones extend `database/jdbc/AbstractJdbcMembershipDatabase`, which owns the shared queries and the archive transaction), and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (routes; `CentralHttpClient` is the transport, `CentralMembershipJson` the wire shape). Published. |
 | `tools/` | Pure-Java MCAgents AI tools — `PluginTool` (local mirror of `AITool`), `ToolCaller`, `MembershipToolPort`, `MCAgentsToolAdapter` (reflective `AITool` proxy), `GetMyMembershipsTool`, `CheckMyMembershipTool`. Depends on `api` only; shaded by the engine; not published. |
-| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable lifecycle and wiring, `bindAccountSource()`), `MembershipAccountBinder` (the identity-or-player choice behind it), `database/MembershipDatabaseFactory` (`database.type` → backend), `MCMembershipIdentityListener` and `MCMembershipPlayerListener` (one per binding), `commands/MembershipCommand` and `commands/MembershipPermissions` (the permission nodes), `gui/`, `identity/MCIdentityBridge` (provider lookup) with `identity/MCIdentityEvents` (equip/unequip) and `identity/LookupFailureLog`, `agents/MCAgentsToolRegistrar`, `agents/BukkitMembershipToolPort` and `agents/MCAgentsGlobal` (the MCAgents binding), `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`, `config/AgentsSettings` (the `agents` block). Published. |
+| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable lifecycle and wiring, `bindAccountSource()`), `MembershipAccountBinder` (the player binding behind it), `database/MembershipDatabaseFactory` (`database.type` → backend), `MCMembershipPlayerListener` (join warms, quit evicts), `commands/MembershipCommand` and `commands/MembershipPermissions` (the permission nodes), `gui/`, `agents/MCAgentsToolRegistrar`, `agents/BukkitMembershipToolPort` and `agents/MCAgentsGlobal` (the MCAgents binding), `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`, `config/AgentsSettings` (the `agents` block). Published. |
 | `platforms/spigotmc`, `platforms/papermc` | Entry point installing `BukkitPlatformScheduler`. Thin, bundled. |
 | `platforms/foliamc` | Entry point installing `FoliaPlatformScheduler` (`scheduler/FoliaPlatformScheduler`). Thin, bundled. |
 | `platforms/engine` | `MCMembershipEnginePlugin` — flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
@@ -62,7 +62,7 @@ No credentials are needed to build. Details and the pre-commit checklist:
   `getAccountSource()` for the account type and UUID this server keys by. The compile surface
   is the `api` module.
 * **Descriptor:** `platforms/engine/src/main/resources/plugin.yml`, expanded at build time
-  with `name`, `version`, `group`; declares `softdepend: [MCIdentity, MCAgents]`, `folia-supported:
+  with `name`, `version`, `group`; declares `softdepend: [MCAgents]`, `folia-supported:
   true`, the `membership` command, its `mcnaberius.mcmembership.*` permission nodes, and the JDBC/Mongo drivers as server `libraries`.
 
 ## Generated paths — never edit, never commit
@@ -76,11 +76,9 @@ No credentials are needed to build. Details and the pre-commit checklist:
 * **The platform APIs are mutually exclusive.** `spigot-api`, `paper-api`, and `folia-api`
   share one Gradle capability. `bukkit` compiles against `spigot-api`; the engine and
   `foliamc` against `folia-api`. Adding a second to a module breaks resolution.
-* **MCIdentity is never compiled against, and never required.** Only the `identity/` package —
-  `MCIdentityBridge` and `MCIdentityEvents` — names it, reflectively, and the descriptors declare it `softdepend` — a hard `depend` would stop a
-  server without it loading the plugin at all. Adding the artifact reintroduces a credential
-  requirement at build time —
-  [`../../rules/reflection-integration.md`](../../rules/reflection-integration.md).
+* **MCIdentity is not read.** Memberships belong to the player account, and no code names
+  the core plugin. Adding its artifact would reintroduce a credential requirement at build
+  time.
 * **MCAgents is never compiled against, and never required.** `MCAgentsToolRegistrar` binds
   `MCAgents#getProvider()`, `io.github.mcpaimon.mcagents.tools.AITool`, and the provider's
   `registerTool(AITool)` / `registerCategory(String, String)` by name; `MCAgentsToolAdapter`
@@ -88,9 +86,9 @@ No credentials are needed to build. Details and the pre-commit checklist:
   `MCAgentsGlobal` resolves `global` in the `agents` block by calling the plugin's
   `getAgentsModel()` / `getAgentsToken()` (MCAgents 6.2.0), or the provider's
   `getDefaultModel()` / `getServerApiKey()` on older releases, on every call; a miss is blank.
-* **The account binding is decided once.** `bindAccountSource()` picks identity or player at
-  enable time and registers exactly one cache listener. Nothing downstream re-tests for
-  MCIdentity or switches over account types; it reads `accountType()` off the source.
+* **The account binding is set once.** `bindAccountSource()` binds the player account at
+  enable time and registers the join and quit cache listener. Nothing downstream switches
+  over account types; it reads `accountType()` off the source.
 * **Shared modules are `compileOnly` outside the engine.** The engine shades each exactly
   once; switching a scope duplicates classes in the jar.
 * **`compileOnly` does not reach the test classpath.** Modules re-declare what tests need as
