@@ -34,6 +34,7 @@ description: Index of MCMembership's memory — current repository state and the
 | [`../memory/tasks/gradle-plugin-adoption.md`](../memory/tasks/gradle-plugin-adoption.md) | Record of moving the root build onto the shared `io.github.mcengine.build-logic` convention plugin; closes with release 1.7.0. |
 | [`../memory/tasks/tool-permissions.md`](../memory/tasks/tool-permissions.md) | Record of giving every AI tool a permission node for MCAgents to filter by; closes with release 1.8.0. |
 | [`../memory/tasks/profession-wearing.md`](../memory/tasks/profession-wearing.md) | Record of keying every membership to the player account after MCIdentity moved to profession wearing; closes with release 2.0.0. |
+| [`../memory/tasks/shared-accounts.md`](../memory/tasks/shared-accounts.md) | Record of registering every membership account in the shared `accounts` table and soft depending on MCMultiverse and MCRealm; closes with release 2.1.0. |
 
 This index is read at the start of **every** session; load only the rows whose scope matches
 the request. Any file added to or removed from `.agents/memory/` is reflected here in the
