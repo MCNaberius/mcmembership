@@ -5,7 +5,7 @@ description: Record of keying every membership to the player account, now that M
 
 # Task, Profession Wearing
 
-**Status:** in progress
+**Status:** done, merged through release 2.0.0
 
 ## Goal
 
@@ -36,9 +36,9 @@ MCMembership keys every membership to the player account and stops reading MCIde
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `plan/profession-wearing` | |
-| 2 | Key memberships to the player | `refactor/profession-wearing` | |
-| 3 | Release | `release/2.0.0` | |
+| 1 | Task record | `plan/profession-wearing` | #49 |
+| 2 | Key memberships to the player | `refactor/profession-wearing` | #50 |
+| 3 | Release | `release/2.0.0` | #51 |
 
 ## Progress
 
@@ -67,3 +67,9 @@ MCMembership keys every membership to the player account and stops reading MCIde
   `build-and-test.md` still describe the MCIdentity binding; they are instruction files and
   are reported for review instead of edited.
 * Next: task 3 cuts 2.0.0.
+
+### Task 3, release/2.0.0
+
+* Set `project-version=2.0.0` and added `wiki/logs/2/0/0/CHANGELOG.md`, listed in the
+  logs index along with the missing 1.8.0 row.
+* The chain merges in order #49 to #51; merging #51 runs Publish, then Release.
