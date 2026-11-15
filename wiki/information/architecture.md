@@ -70,7 +70,7 @@ time, so a profession change never moves memberships and leaves nothing in the c
 
 ## MCAgents integration
 
-MCAgents is optional: `softdepend: [MCAgents]` loads it first when
+MCAgents is optional: `softdepend: [MCAgents, MCMultiverse, MCRealm]` loads it first when
 it is installed. On enable, `MCAgentsToolRegistrar` in `bukkit/agents/` finds the `MCAgents`
 plugin, calls its `getProvider()` reflectively, loads
 `io.github.mcpaimon.mcagents.tools.AITool` from that plugin's classloader, and calls

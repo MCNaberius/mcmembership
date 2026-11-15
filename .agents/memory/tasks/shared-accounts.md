@@ -66,3 +66,11 @@ table.
 * Local checks: the build passes; the PostgreSQL backend also ran against a local
   PostgreSQL 16. MySQL had no local server.
 * Next: task 3 adds the soft depends.
+
+### Task 3, chore/softdepend-universe
+
+* Every `plugin.yml` soft depends on `[MCAgents, MCMultiverse, MCRealm]`, and the four
+  descriptor tests assert that line.
+* `wiki/information/{architecture,requirements}.md`, `wiki/environments/setup.md` and
+  `.agents/wiki/context/repository-map.md` show the new list.
+* Next: task 4 cuts 2.1.0.

@@ -62,7 +62,7 @@ No credentials are needed to build. Details and the pre-commit checklist:
   `getAccountSource()` for the account type and UUID this server keys by. The compile surface
   is the `api` module.
 * **Descriptor:** `platforms/engine/src/main/resources/plugin.yml`, expanded at build time
-  with `name`, `version`, `group`; declares `softdepend: [MCAgents]`, `folia-supported:
+  with `name`, `version`, `group`; declares `softdepend: [MCAgents, MCMultiverse, MCRealm]`, `folia-supported:
   true`, the `membership` command, its `mcnaberius.mcmembership.*` permission nodes, and the JDBC/Mongo drivers as server `libraries`.
 
 ## Generated paths — never edit, never commit

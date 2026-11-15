@@ -13,8 +13,11 @@ application.
 - The **MCIdentity** plugin is **not needed**. Memberships belong to the player account
   whether or not it is installed.
 - The **MCAgents** plugin (`MCPaimon/mcagents`) is **optional**, declared as
-  `softdepend: [MCAgents]` in every platform `plugin.yml`. When it is installed the read-only membership AI tools register with it; when it is
+  `softdepend: [MCAgents, MCMultiverse, MCRealm]` in every platform `plugin.yml`. When it is installed the read-only membership AI tools register with it; when it is
   not, nothing else changes.
+- The **MCMultiverse** and **MCRealm** plugins are **optional** soft dependencies with no code
+  binding. Each creates the shared `accounts` table, so when either is installed it loads
+  first and MCMembership finds the table there; when neither is, MCMembership creates it.
 - A database backend. **SQLite** is the default and needs no external service. **MySQL**,
   **PostgreSQL**, or **MongoDB** are required only when selected as the backend.
 
