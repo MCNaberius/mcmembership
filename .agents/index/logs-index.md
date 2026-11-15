@@ -12,6 +12,7 @@ description: Release history of MCMembership under wiki/logs/, newest version fi
 
 | Version | Summary | Files |
 |---|---|---|
+| [`2.1.0`](../../wiki/logs/2/1/0/CHANGELOG.md) | Registers every membership account in the shared `accounts` table and soft depends on MCMultiverse and MCRealm. | `CHANGELOG.md` |
 | [`2.0.0`](../../wiki/logs/2/0/0/CHANGELOG.md) | Keys every membership to the player account and stops reading MCIdentity, which moved to profession wearing. | `CHANGELOG.md` |
 | [`1.8.0`](../../wiki/logs/1/8/0/CHANGELOG.md) | Names a permission node for every AI tool, so MCAgents offers a player only the tools they may use. | `CHANGELOG.md` |
 | [`1.7.0`](../../wiki/logs/1/7/0/CHANGELOG.md) | The build applies the shared `io.github.mcengine.build-logic` Gradle convention plugin. | `CHANGELOG.md` |

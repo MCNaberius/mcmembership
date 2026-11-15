@@ -5,7 +5,7 @@ description: Record of registering every membership account in the shared accoun
 
 # Task, Shared Accounts
 
-**Status:** in progress
+**Status:** done, merged through release 2.1.0
 
 ## Goal
 
@@ -41,10 +41,10 @@ table.
 
 | # | Title | Branch | PR |
 |---|---|---|---|
-| 1 | Task record | `plan/shared-accounts` | |
-| 2 | Shared accounts table | `feat/shared-accounts` | |
-| 3 | Soft depend on MCMultiverse and MCRealm | `chore/softdepend-universe` | |
-| 4 | Release | `release/2.1.0` | |
+| 1 | Task record | `plan/shared-accounts` | #52 |
+| 2 | Shared accounts table | `feat/shared-accounts` | #53 |
+| 3 | Soft depend on MCMultiverse and MCRealm | `chore/softdepend-universe` | #54 |
+| 4 | Release | `release/2.1.0` | #55 |
 
 ## Progress
 
@@ -74,3 +74,9 @@ table.
 * `wiki/information/{architecture,requirements}.md`, `wiki/environments/setup.md` and
   `.agents/wiki/context/repository-map.md` show the new list.
 * Next: task 4 cuts 2.1.0.
+
+### Task 4, release/2.1.0
+
+* Set `project-version=2.1.0` and added `wiki/logs/2/1/0/CHANGELOG.md`, listed in the logs
+  index.
+* The chain merges in order #52 to #55; merging #55 runs Publish, then Release.
