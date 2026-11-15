@@ -29,8 +29,11 @@ alone, because the type namespace is open
 
 For a SQL store, extend `database/jdbc/AbstractJdbcMembershipDatabase` instead of
 implementing the contract from scratch: pass it a HikariCP `DataSource` from the
-constructor, then supply `initialize()` (the dialect's schema — the same active and archive
-tables as the siblings) and `upsertSql()`. Reads, listing, and the archive transaction are
+constructor, then supply `dialect()` (a `SharedAccounts.Dialect`, which carries the shared
+`accounts` statement and the account column types), `initialize()` (run
+`SharedAccounts.create`, then `membershipsTableSql` and `archivedTableSql`, which reference
+`accounts` by foreign key) and `upsertSql()`. The base inserts the account into `accounts`
+before every write. Reads, listing, and the archive transaction are
 shared. Override the time-column hooks (`writeEndedTime`, `readInstant`,
 `readStoredEndedTime`, `writeStoredEndedTime`) only when the store has no SQL timestamp
 type, as `MCMembershipSQLite` does.

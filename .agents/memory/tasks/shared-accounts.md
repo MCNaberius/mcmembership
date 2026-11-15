@@ -52,3 +52,17 @@ table.
 
 * Added this record and its memory index row.
 * Next: task 2 creates the shared table.
+
+### Task 2, feat/shared-accounts
+
+* `schema/accounts/{sqlite,mysql,postgresql}.sql` hold the shared statement byte for byte;
+  `SharedAccountsTest` pins their SHA-256.
+* `SharedAccounts` creates the table and inserts an account if missing;
+  `AbstractJdbcMembershipDatabase` defines `memberships` and `archived_memberships` with the
+  shared account types and a foreign key, and registers the account before every upsert.
+* MongoDB registers accounts in an `accounts` collection with a unique index.
+* `wiki/information/architecture.md`, `.agents/wiki/domain/membership-model.md` and
+  `.agents/wiki/sop/adding-a-database-backend.md` describe the shared table.
+* Local checks: the build passes; the PostgreSQL backend also ran against a local
+  PostgreSQL 16. MySQL had no local server.
+* Next: task 3 adds the soft depends.

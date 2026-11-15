@@ -97,10 +97,38 @@ low. Persistence goes through the `IMembershipDatabase` abstraction, with interc
 SQLite, MySQL, PostgreSQL, MongoDB and central-server backends selected by `database.type` in
 `config.yml`. The three SQL backends share one base,
 `AbstractJdbcMembershipDatabase` in `io.github.mcnaberius.common.database.jdbc`, which runs the
-reads and the archive transaction; each dialect keeps its own schema and upsert. The central backend (`io.github.mcnaberius.mcmembership.common.central`) keeps
+reads, the archive transaction and the table definitions; each dialect keeps its own upsert. The central backend (`io.github.mcnaberius.mcmembership.common.central`) keeps
 every membership on [`MCEngine/server-expressjs`](https://github.com/MCEngine/server-expressjs)
 under `/api/mcmembership`, so every server on the network shares them without database
 credentials; it reads the top-level `central_server` block every plugin on the network shares.
+
+### Tables
+
+| Table | Key | Account columns |
+|---|---|---|
+| `accounts` | `(account_type, account_uuid)` | shared with MCMultiverse, MCRealm and every other account-keyed plugin |
+| `memberships` | `(account_type, account_uuid, type)` | foreign key to `accounts` |
+| `archived_memberships` | none | foreign key to `accounts` |
+
+The account columns use the shared table's types on every dialect:
+
+| Dialect | `account_type` | `account_uuid` |
+|---|---|---|
+| SQLite | `TEXT` | `TEXT` |
+| MySQL | `VARCHAR(50)` | `VARCHAR(36)` |
+| PostgreSQL | `VARCHAR(50)` | `UUID` |
+
+The `accounts` statement of each dialect is
+`common/src/main/resources/schema/accounts/{dialect}.sql`, byte-identical to the copy in
+every plugin that shares the table, and `SharedAccountsTest` pins its SHA-256. Whichever
+plugin starts first creates it; `plugin.yml` soft depends on MCMultiverse and MCRealm so
+that, when installed, they start first. `SharedAccounts.ensure` inserts the account if it
+is missing, in the same connection, before every membership write. SQLite connections turn
+`PRAGMA foreign_keys` on, and the PostgreSQL URL sets `stringtype=unspecified` so an account
+UUID string fills a `UUID` column; on PostgreSQL an account UUID must therefore be a real
+UUID. MongoDB registers accounts the same way in an `accounts` collection with the same four
+fields and a unique index over the pair. The central backend leaves accounts to the server.
+MCMembership never creates `account_property`, which belongs to MCMultiverse and MCRealm.
 
 ## Membership GUI
 
