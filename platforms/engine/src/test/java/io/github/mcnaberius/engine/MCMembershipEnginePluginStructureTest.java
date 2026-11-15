@@ -84,7 +84,7 @@ class MCMembershipEnginePluginStructureTest {
                 lines = new String(in.readAllBytes(), StandardCharsets.UTF_8)
                         .lines().map(String::strip).toList();
             }
-            assertTrue(lines.contains("softdepend: [MCAgents]"),
+            assertTrue(lines.contains("softdepend: [MCAgents, MCMultiverse, MCRealm]"),
                     descriptor + " must declare MCAgents as a soft dependency");
             assertFalse(lines.stream().anyMatch(line -> line.startsWith("depend:")),
                     descriptor + " must not declare a hard dependency: MCAgents is optional");

@@ -8,7 +8,7 @@ description: A universal plugin for SpigotMC, PaperMC, and Folia
 # Memberships belong to the player account. MCAgents is optional: declared
 # soft so that it still loads before this plugin when it is installed, and
 # the read-only membership AI tools register with it.
-softdepend: [MCAgents]
+softdepend: [MCAgents, MCMultiverse, MCRealm]
 
 commands:
   membership:
