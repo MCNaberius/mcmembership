@@ -7,7 +7,7 @@ optional database services are documented in [`env.md`](env.md).
 
 * **Java 25** or newer.
 * A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line.
-* The **MCAgents** plugin, optionally. It is declared as `softdepend: [MCAgents]`. Installing it registers
+* The **MCAgents** plugin, optionally. It is declared as `softdepend: [MCAgents, MCMultiverse, MCRealm]`. Installing it registers
   the read-only membership AI tools — see [`../information/ai-tools.md`](../information/ai-tools.md).
 
 The bundled Gradle wrapper provisions its own JDK 25 toolchain, so no system Gradle is
