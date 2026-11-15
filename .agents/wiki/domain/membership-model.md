@@ -20,6 +20,11 @@ Two rules follow, and neither is optional:
   an unknown one. Code that assumes `"player"` is the only type breaks every third-party
   consumer that stores its own types.
 
+Every account is registered in the shared `accounts` table before its first membership is
+written, and both membership tables reference it by foreign key. The shared columns are
+`VARCHAR(50)` for the type and, on PostgreSQL, `UUID` for the identifier, so the database
+refuses a longer type or, on PostgreSQL, a non-UUID identifier.
+
 ## Which account
 
 **Every player's memberships belong to the player.** `MembershipAccountSource` in `api`
