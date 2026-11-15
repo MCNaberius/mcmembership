@@ -3,6 +3,7 @@ package io.github.mcnaberius.common.database.sqlite;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcnaberius.common.database.jdbc.AbstractJdbcMembershipDatabase;
+import io.github.mcnaberius.common.database.jdbc.SharedAccounts;
 
 import java.io.File;
 import java.sql.Connection;
@@ -38,6 +39,8 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
         config.setJdbcUrl("jdbc:sqlite:" + databaseFile.getAbsolutePath());
         config.setDriverClassName("org.sqlite.JDBC");
         config.setMaximumPoolSize(1);
+        // SQLite checks foreign keys only on connections that ask for it.
+        config.setConnectionInitSql("PRAGMA foreign_keys = ON");
         return new HikariDataSource(config);
     }
 
@@ -45,27 +48,19 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
     public CompletableFuture<Void> initialize() {
         return CompletableFuture.runAsync(() -> {
             try (Connection conn = dataSource.getConnection(); Statement stmt = conn.createStatement()) {
-                stmt.execute("PRAGMA foreign_keys = ON;");
-                stmt.execute("CREATE TABLE IF NOT EXISTS memberships (" +
-                        "account_type VARCHAR(100) NOT NULL DEFAULT 'player', " +
-                        "account_uuid VARCHAR(36) NOT NULL, " +
-                        "type VARCHAR(150) NOT NULL, " +
-                        "ended_time DATETIME DEFAULT NULL, " +
-                        "updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, " +
-                        "PRIMARY KEY (account_type, account_uuid, type))");
-
-                stmt.execute("CREATE TABLE IF NOT EXISTS archived_memberships (" +
-                        "account_type VARCHAR(100) NOT NULL DEFAULT 'player', " +
-                        "account_uuid VARCHAR(36) NOT NULL, " +
-                        "type VARCHAR(150) NOT NULL, " +
-                        "ended_time DATETIME DEFAULT NULL, " +
-                        "archived_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
-
+                SharedAccounts.create(stmt, dialect());
+                stmt.execute(membershipsTableSql("DATETIME", ""));
+                stmt.execute(archivedTableSql("DATETIME"));
                 stmt.execute("CREATE INDEX IF NOT EXISTS idx_memberships_account ON memberships (account_uuid);");
             } catch (SQLException e) {
                 throw new RuntimeException("Failed to initialize SQLite schema", e);
             }
         });
+    }
+
+    @Override
+    protected SharedAccounts.Dialect dialect() {
+        return SharedAccounts.Dialect.SQLITE;
     }
 
     @Override

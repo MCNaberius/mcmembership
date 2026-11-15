@@ -21,8 +21,11 @@ import java.util.concurrent.CompletableFuture;
  * <p>
  * The three dialects read, list, and archive memberships with identical SQL
  * against identical {@code memberships} and {@code archived_memberships}
- * tables, so that work lives here once. A dialect supplies its own schema
- * ({@link #initialize()}), its own upsert ({@link #upsertSql()}), and — only
+ * tables, so that work lives here once, and so do the table definitions, with
+ * the account columns in the types of the shared {@code accounts} table they
+ * reference. Before a membership is written, its account is inserted into
+ * {@code accounts} if missing. A dialect supplies its {@link #dialect()}, its
+ * own schema ({@link #initialize()}), its own upsert ({@link #upsertSql()}), and — only
  * when it does not store {@code ended_time} as a SQL timestamp — its own
  * time-column conversion.
  * </p>
@@ -54,6 +57,46 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
      */
     protected AbstractJdbcMembershipDatabase(HikariDataSource dataSource) {
         this.dataSource = dataSource;
+    }
+
+    /**
+     * The dialect, which decides the shared {@code accounts} statement and the
+     * account column types.
+     *
+     * @return the dialect
+     */
+    protected abstract SharedAccounts.Dialect dialect();
+
+    /**
+     * The {@code memberships} table, with the account columns in the shared
+     * types and a foreign key to {@code accounts}.
+     *
+     * @param timeType        the dialect's time column type
+     * @param updatedAtSuffix appended to the {@code updated_at} definition, or empty
+     * @return the {@code CREATE TABLE IF NOT EXISTS} statement
+     */
+    protected final String membershipsTableSql(String timeType, String updatedAtSuffix) {
+        return "CREATE TABLE IF NOT EXISTS memberships (" + dialect().accountColumns() + ", "
+                + "type VARCHAR(150) NOT NULL, "
+                + "ended_time " + timeType + " DEFAULT NULL, "
+                + "updated_at " + timeType + " NOT NULL DEFAULT CURRENT_TIMESTAMP" + updatedAtSuffix + ", "
+                + "PRIMARY KEY (account_type, account_uuid, type), "
+                + SharedAccounts.FOREIGN_KEY + ")";
+    }
+
+    /**
+     * The {@code archived_memberships} table, with the account columns in the
+     * shared types and a foreign key to {@code accounts}.
+     *
+     * @param timeType the dialect's time column type
+     * @return the {@code CREATE TABLE IF NOT EXISTS} statement
+     */
+    protected final String archivedTableSql(String timeType) {
+        return "CREATE TABLE IF NOT EXISTS archived_memberships (" + dialect().accountColumns() + ", "
+                + "type VARCHAR(150) NOT NULL, "
+                + "ended_time " + timeType + " DEFAULT NULL, "
+                + "archived_at " + timeType + " DEFAULT CURRENT_TIMESTAMP, "
+                + SharedAccounts.FOREIGN_KEY + ")";
     }
 
     /**
@@ -124,10 +167,13 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
     @Override
     public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, String type, Instant endedTime) {
         return CompletableFuture.supplyAsync(() -> {
-            try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(upsertSql())) {
-                bindKey(ps, accountType, accountUuid, type);
-                writeEndedTime(ps, 4, endedTime);
-                ps.executeUpdate();
+            try (Connection conn = dataSource.getConnection()) {
+                SharedAccounts.ensure(conn, dialect(), accountType, accountUuid);
+                try (PreparedStatement ps = conn.prepareStatement(upsertSql())) {
+                    bindKey(ps, accountType, accountUuid, type);
+                    writeEndedTime(ps, 4, endedTime);
+                    ps.executeUpdate();
+                }
             } catch (SQLException e) {
                 throw new RuntimeException(e);
             }

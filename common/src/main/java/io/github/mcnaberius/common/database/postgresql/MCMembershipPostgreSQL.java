@@ -3,6 +3,7 @@ package io.github.mcnaberius.common.database.postgresql;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcnaberius.common.database.jdbc.AbstractJdbcMembershipDatabase;
+import io.github.mcnaberius.common.database.jdbc.SharedAccounts;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -22,7 +23,10 @@ public class MCMembershipPostgreSQL extends AbstractJdbcMembershipDatabase {
     private static HikariDataSource dataSource(String host, int port, String database, String username,
                                                String password, boolean useSsl) {
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl(String.format("jdbc:postgresql://%s:%d/%s?ssl=%b", host, port, database, useSsl));
+        // stringtype=unspecified lets the server type bound strings, so account_uuid
+        // binds into the UUID columns of the shared accounts table like any other string.
+        config.setJdbcUrl(String.format("jdbc:postgresql://%s:%d/%s?ssl=%b&stringtype=unspecified",
+                host, port, database, useSsl));
         config.setUsername(username);
         config.setPassword(password);
         config.setDriverClassName("org.postgresql.Driver");
@@ -34,26 +38,19 @@ public class MCMembershipPostgreSQL extends AbstractJdbcMembershipDatabase {
     public CompletableFuture<Void> initialize() {
         return CompletableFuture.runAsync(() -> {
             try (Connection conn = dataSource.getConnection(); Statement stmt = conn.createStatement()) {
-                stmt.execute("CREATE TABLE IF NOT EXISTS memberships (" +
-                        "account_type VARCHAR(100) NOT NULL DEFAULT 'player', " +
-                        "account_uuid VARCHAR(36) NOT NULL, " +
-                        "type VARCHAR(150) NOT NULL, " +
-                        "ended_time TIMESTAMP DEFAULT NULL, " +
-                        "updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, " +
-                        "PRIMARY KEY (account_type, account_uuid, type))");
-
-                stmt.execute("CREATE TABLE IF NOT EXISTS archived_memberships (" +
-                        "account_type VARCHAR(100) NOT NULL DEFAULT 'player', " +
-                        "account_uuid VARCHAR(36) NOT NULL, " +
-                        "type VARCHAR(150) NOT NULL, " +
-                        "ended_time TIMESTAMP DEFAULT NULL, " +
-                        "archived_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
-
+                SharedAccounts.create(stmt, dialect());
+                stmt.execute(membershipsTableSql("TIMESTAMP", ""));
+                stmt.execute(archivedTableSql("TIMESTAMP"));
                 stmt.execute("CREATE INDEX IF NOT EXISTS idx_memberships_account ON memberships (account_uuid)");
             } catch (SQLException e) {
                 throw new RuntimeException("Failed to initialize PostgreSQL schema", e);
             }
         });
+    }
+
+    @Override
+    protected SharedAccounts.Dialect dialect() {
+        return SharedAccounts.Dialect.POSTGRESQL;
     }
 
     @Override
