@@ -3,6 +3,7 @@ package io.github.mcnaberius.common.database.mysql;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.github.mcnaberius.common.database.jdbc.AbstractJdbcMembershipDatabase;
+import io.github.mcnaberius.common.database.jdbc.SharedAccounts;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -34,21 +35,9 @@ public class MCMembershipMySQL extends AbstractJdbcMembershipDatabase {
     public CompletableFuture<Void> initialize() {
         return CompletableFuture.runAsync(() -> {
             try (Connection conn = dataSource.getConnection(); Statement stmt = conn.createStatement()) {
-                stmt.execute("CREATE TABLE IF NOT EXISTS memberships (" +
-                        "account_type VARCHAR(100) NOT NULL DEFAULT 'player', " +
-                        "account_uuid VARCHAR(36) NOT NULL, " +
-                        "type VARCHAR(150) NOT NULL, " +
-                        "ended_time DATETIME DEFAULT NULL, " +
-                        "updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, " +
-                        "PRIMARY KEY (account_type, account_uuid, type))");
-
-                stmt.execute("CREATE TABLE IF NOT EXISTS archived_memberships (" +
-                        "account_type VARCHAR(100) NOT NULL DEFAULT 'player', " +
-                        "account_uuid VARCHAR(36) NOT NULL, " +
-                        "type VARCHAR(150) NOT NULL, " +
-                        "ended_time DATETIME DEFAULT NULL, " +
-                        "archived_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
-
+                SharedAccounts.create(stmt, dialect());
+                stmt.execute(membershipsTableSql("DATETIME", " ON UPDATE CURRENT_TIMESTAMP"));
+                stmt.execute(archivedTableSql("DATETIME"));
                 stmt.execute("CREATE INDEX idx_memberships_account ON memberships (account_uuid)");
             } catch (SQLException e) {
                 if (!e.getSQLState().equals("42S11")) { // Ignore index already exists
@@ -56,6 +45,11 @@ public class MCMembershipMySQL extends AbstractJdbcMembershipDatabase {
                 }
             }
         });
+    }
+
+    @Override
+    protected SharedAccounts.Dialect dialect() {
+        return SharedAccounts.Dialect.MYSQL;
     }
 
     @Override
