@@ -3,7 +3,7 @@ name: The Membership Model
 description: How a membership is identified, granted, expired and cached, the open account-type namespace and the rules that follow from it.
 ---
 
-# Domain — The Membership Model
+# The Membership Model
 
 ## A membership is keyed by a pair
 
@@ -47,7 +47,7 @@ it.
 
 A membership `type` is a free-form string too. `vip` and `mvp` are subscriptions;
 `zombie_slayer` and `champion` are titles earned from an achievement, a quest, or a
-ranking. The system does not distinguish them, and must not start to — a title is a
+ranking. The system does not distinguish them, and must not start to A title is a
 membership whose head texture happens to differ. One account holds several types at once.
 
 ## Expiry

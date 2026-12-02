@@ -72,5 +72,4 @@ from. The engine's copy is the one that ships.
 In the same commit: [`../context/repository-map.md`](../context/repository-map.md),
 [`../../../wiki/information/architecture.md`](../../../wiki/information/architecture.md),
 [`../../../wiki/information/configuration.md`](../../../wiki/information/configuration.md),
-and the database list in `README.md` —
-`{shared}/rules/change-propagation.md`.
+and the database list in `README.md`.

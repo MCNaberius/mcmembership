@@ -38,4 +38,4 @@ description: Index of MCMembership's memory, current repository state and the ta
 
 This index is read at the start of **every** session; load only the rows whose scope matches
 the request. Any file added to or removed from `.agents/memory/` is reflected here in the
-same commit. Memory is local and is never written to the shared set.
+same commit.

@@ -1,57 +1,49 @@
 ---
 name: Publishing
-description: Which modules publish to GitHub Packages, which artifact is distributed, and the credentials each needs.
+description: Which MCMembership modules publish to GitHub Packages, which jar is distributed, and what the engine shading must preserve.
 ---
 
 # Publishing
 
-Two distinct outputs, and they must not be confused: **three libraries** published to
-GitHub Packages for other plugins to compile against, and **one plugin jar** distributed to
-server operators.
+Two distinct outputs: **three libraries** published to GitHub Packages for other plugins to
+compile against, and **one plugin jar** distributed to server operators.
 
 ## The published libraries
 
-`api`, `common`, and `bukkit` — and only these three. The root `build.gradle` applies
-`maven-publish` to them by name and returns early for every other module; each declares its
-own `mavenJava` publication with a name and description, while the shared POM metadata
-(project URL, developer) stays centralized in the root.
+`api`, `common` and `bukkit`, and only these three. Each declares its own `mavenJava`
+publication with a name and description; repository, POM metadata and credentials come
+from the `io.github.mcengine.build-logic` convention plugin applied in the root
+`build.gradle`.
 
 * Repository: `https://maven.pkg.github.com/${git-org-name}/${git-repository}`, both read
-  from `gradle.properties`.
+  from `gradle.properties` (`MCNaberius/mcmembership`).
 * Coordinates: group `io.github.mcnaberius`, version `project-version`.
 * Command: `./gradlew publish`.
-* Credentials: `GITHUB_ACTOR` and `GITHUB_TOKEN` with the `write:packages` scope, from the
-  environment. They are never committed and never hard-coded —
-  [`../../wiki/environments/env.md`](../../wiki/environments/env.md).
+* Credentials: `GITHUB_ACTOR` and `GITHUB_TOKEN` with `write:packages`, from the
+  environment, documented in [`../../wiki/environments/env.md`](../../wiki/environments/env.md).
 
-**Never add a platform module to the publish list.** They are shaded plugin artifacts, not
-libraries; publishing one would ship a second copy of every shared class to consumers.
+Never publish a platform module or `tools`. They are shaded into the plugin jar, not
+libraries; publishing one would ship a second copy of shared classes to consumers.
 
 ## The distributed artifact
 
-The universal `MCMembership` jar from `platforms/engine` is the **only** artifact server
-operators install. The three platform jars are thin, exist to be bundled, and are not
-distributed on their own.
+The universal `MCMembership` jar from `platforms/engine` is the only artifact operators
+install. The three platform jars are thin and exist to be bundled.
 
 What the engine's `shadowJar` guarantees, and what a change to it must preserve:
 
-* Each shared module is shaded **exactly once** — which is why `bukkit` and the platform
-  modules take the shared modules `compileOnly`
-  ([`module-boundaries.md`](module-boundaries.md)).
-* Exactly one `plugin.yml` and one `config.yml` survive: the engine's own copies. Every
-  duplicate arriving from a bundled platform jar is excluded, so the jar has a single
-  authoritative descriptor and default config.
-* `mergeServiceFiles()` stays on — the JDBC and Mongo drivers depend on service metadata
-  surviving the shade.
-* Gradle Module Metadata generation stays disabled, so Maven clients resolve the shadow jar
-  rather than a metadata variant that points at unbundled dependencies.
+* Each shared module is shaded exactly once, which is why the other modules take shared
+  modules `compileOnly` ([`module-boundaries.md`](module-boundaries.md)).
+* Exactly one `plugin.yml` and one `config.yml` survive: the engine's own copies. A
+  resource that must ship goes into `platforms/engine/src/main/resources/`.
+* `mergeServiceFiles()` stays on, because the JDBC and Mongo drivers depend on service
+  metadata surviving the shade.
+* Gradle Module Metadata stays disabled, so Maven clients resolve the shadow jar.
 
-Adding a resource that must ship in the jar means adding it to the engine's own resources
-and confirming it is not filtered out by the duplicate exclusion.
+The JDBC and Mongo drivers are not shaded; `plugin.yml` lists them under `libraries:` so
+the server downloads them.
 
-## Versions
+## Releases
 
-`project-version` in `gradle.properties` feeds the libraries, the jar, and the expanded
-`plugin.yml`. Never bump it on your own initiative — `{shared}/rules/versioning.md`. A
-release is recorded under `wiki/logs/{Major}/{Minor}/{Patch}/` per
-`{shared}/creators/changelog-creator.md`.
+A release is recorded under `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` and listed in
+[`../index/logs-index.md`](../index/logs-index.md).

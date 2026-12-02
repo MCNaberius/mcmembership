@@ -23,6 +23,4 @@ description: Release history of MCMembership under wiki/logs/, newest version fi
 | [`1.2.0`](../../wiki/logs/1/2/0/CHANGELOG.md) | Adds two read-only MCAgents AI tools for a player's own memberships, moves to the Minecraft 26.3 server APIs, and publishes only after a `release/{version}` pull request merges. | `CHANGELOG.md` |
 | [`1.1.0`](../../wiki/logs/1/1/0/CHANGELOG.md) | Adopts the shared agent instruction set and restructures the documentation tree; no source or build change. | `CHANGELOG.md` |
 
-A new version directory is a version claim and is created only with explicit user approval.
-A released log is never rewritten — corrections go in the next version's log. Every version
-added updates this table in the same commit, newest first.
+Every released version is listed here, newest first.

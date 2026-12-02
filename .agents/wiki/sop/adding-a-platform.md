@@ -77,6 +77,5 @@ also goes into `platforms/engine/src/main/resources/`.
 In the same commit: update
 [`../context/repository-map.md`](../context/repository-map.md),
 [`../../../wiki/information/architecture.md`](../../../wiki/information/architecture.md),
-and `README.md` if the supported-platform list changes —
-`{shared}/rules/change-propagation.md`. The version is not bumped as part of this;
-`{shared}/rules/versioning.md`.
+and `README.md` if the supported-platform list changes. The version is not bumped as part
+of this.

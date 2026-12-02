@@ -12,7 +12,7 @@ description: Index of MCMembership's agent knowledge, orientation, procedures, a
 
 | File | Purpose |
 |---|---|
-| [`../wiki/context/repository-map.md`](../wiki/context/repository-map.md) | Orientation — layout, commands, entry points, generated paths, and the gotchas that bite first. |
+| [`../wiki/context/repository-map.md`](../wiki/context/repository-map.md) | Orientation: layout, entry points, config blocks, and where each detailed rule lives. |
 
 ## SOP
 
@@ -25,7 +25,7 @@ description: Index of MCMembership's agent knowledge, orientation, procedures, a
 
 | File | Purpose |
 |---|---|
-| [`../wiki/domain/membership-model.md`](../wiki/domain/membership-model.md) | How a membership is keyed, expired, archived, and cached — and what the open account-type namespace forbids. |
+| [`../wiki/domain/membership-model.md`](../wiki/domain/membership-model.md) | How a membership is keyed, expired, archived, and cached, and what the open account-type namespace forbids. |
 
 Any file added to or removed from `.agents/wiki/` is reflected in this index in the same
 commit. Human documentation is indexed separately in

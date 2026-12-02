@@ -1,11 +1,11 @@
 ---
 name: Build and Test
-description: How MCMembership is built and verified, the wrapper, the toolchain, the tests that must pass, and what to check before a commit.
+description: How MCMembership is built and verified, with the wrapper commands, the credentials the build needs, the existing tests, and the pre-commit checks.
 ---
 
 # Build and Test
 
-## The commands
+## Commands
 
 | Purpose | Command |
 |---|---|
@@ -13,51 +13,43 @@ description: How MCMembership is built and verified, the wrapper, the toolchain,
 | Tests only | `./gradlew test` |
 | One module | `./gradlew :common:test`, `./gradlew :platforms:engine:build` |
 | The distributed jar | `./gradlew :platforms:engine:shadowJar` |
+| Publish the three libraries | `./gradlew publish` (see [`publishing.md`](publishing.md)) |
 | Clean rebuild | `./gradlew clean build` |
 
-Always the **bundled wrapper**, never a system `gradle`. The build provisions its own JDK
+Always use the bundled wrapper, never a system `gradle`. The build provisions its own JDK
 25 toolchain through the foojay resolver, so no local JDK needs to match.
 
-## No credentials to build
+## Credentials
 
-`./gradlew build` resolves only public repositories. MCIdentity is bound reflectively at
-runtime, so no MCIdentity artifact is fetched —
-[`reflection-integration.md`](reflection-integration.md). `GITHUB_ACTOR` and `GITHUB_TOKEN`
-are needed only to publish, per [`publishing.md`](publishing.md). If a build starts asking
-for credentials, something was added to a compile classpath that should not be there.
+`settings.gradle` resolves the `io.github.mcengine.build-logic` convention plugin from
+GitHub Packages (`MCEngine/gradle-plugin`), so even `./gradlew build` reads `GITHUB_ACTOR`
+and `GITHUB_TOKEN` (a token with `read:packages`) from the environment. No MCIdentity or
+MCAgents artifact is fetched; both stay off the classpath per
+[`reflection-integration.md`](reflection-integration.md).
 
 ## What the build produces
 
-`build.dependsOn shadowJar` and `build.finalizedBy exportJar` in `platforms/engine`, so a
+`platforms/engine` sets `build.dependsOn shadowJar` and `build.finalizedBy exportJar`, so a
 plain `./gradlew build` also shades the universal jar and copies it to the repository root
-`build/` directory — and to `ENGINE_PLUGIN_JAR_PATH` when that variable is set. All of it
-is git-ignored output; never commit a jar.
+`build/` directory, and to `ENGINE_PLUGIN_JAR_PATH` when that variable is set.
 
 ## The tests that exist
 
-* `common` — `MCMembershipManagerPruneTest`: cache eviction of expired memberships;
-  `MCMembershipCentralTest`: the central backend against a local HTTP stub.
-* `bukkit` — `MembershipTypeTexturesTest` and `MCIdentityBridgeTest`: config texture
-  resolution, and the reflective MCIdentity binding.
-* Every platform module and the engine — a structure test asserting the entry point's
-  wiring.
+* `api`: `MembershipAccountSourceTest`.
+* `common`: `MCMembershipManagerPruneTest` (cache eviction of expired memberships),
+  `MCMembershipCentralTest` (the central backend against a local HTTP stub),
+  `SharedAccountsTest` and `MCMembershipSQLiteSharedAccountsTest` (the shared `accounts`
+  table).
+* `tools`: `MembershipToolsTest`, `ToolPermissionTest`.
+* `bukkit`: `MembershipTypeTexturesTest`, `AgentsSettingsTest`, `MCAgentsGlobalTest`,
+  `MCAgentsToolRegistrarTest`, `MembershipCacheListenerTest`.
+* Every platform module and the engine: a structure test asserting the entry point wiring
+  and the `softdepend` line.
 
-JUnit 5 throughout, `useJUnitPlatform()` per module, tests under `src/test/java` mirroring
-the main package.
+## Before a commit
 
-## Before you commit
-
-1. `./gradlew build` passes — compilation **and** tests.
-2. A change to a reflective binding, a marker class, or a scheduler ships with the test
-   that would have caught the break.
-3. A build-script change is **configuration-cache safe**: values captured at configuration
-   time, no `project` reference inside a task action. The cache is on by default in
+1. `./gradlew build` passes, compilation and tests.
+2. A change to a reflective binding, a marker class or a scheduler ships with the test that
+   would have caught the break.
+3. A build-script change stays configuration-cache safe; the cache is on in
    `gradle.properties`, so an unsafe change fails the build for everyone.
-4. Review the diff. Index and memory updates ride in the same commit as the change they
-   describe — `{shared}/git/commit-conventions.md`.
-
-## When the build cannot run
-
-Say so plainly and name what you could not verify. Do not report a change as verified on
-the strength of reading it — an unrun build is an unverified change, and
-`{shared}/rules/work-summary.md` requires the distinction to be stated.
