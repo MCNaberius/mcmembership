@@ -1,106 +1,72 @@
 ---
 name: Repository Map
-description: Orientation for MCMembership, what lives where, the commands that work, the entry points, and the gotchas that bite first.
+description: Orientation for MCMembership, covering what lives where, the entry points, the config blocks, and where each detailed rule lives.
 ---
 
 # Repository Map
 
-Read this before touching anything. It is the "where is what" page; the reasoning behind
-each convention lives in [`../../rules/repository.md`](../../rules/repository.md) and the
-rules it links.
+The "where is what" page. The rules behind each convention live in the files linked from
+[`../../index/agents-index.md`](../../index/agents-index.md).
 
 ## What this is
 
 A Gradle multi-module Java 25 plugin for the Bukkit server family (SpigotMC, PaperMC,
 Folia). Memberships are keyed to an account type plus an account UUID; every player's
-memberships bind to the player account (`"player"`), set once at enable time. MCIdentity is not
-read. Group `io.github.mcnaberius`, version
-`1.6.0`, default branch `master`, remote `MCNaberius/mcmembership`.
+memberships bind to the player account (`"player"`). Group `io.github.mcnaberius`,
+default branch `master`, remote `MCNaberius/mcmembership`. The version lives only in
+`project-version` in `gradle.properties`.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `api/` | Interfaces and models — `Membership`, `AccountTypes`, `IMembershipDatabase`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
-| `common/` | `MCMembershipManager` (cache + state), `MCMembershipProvider`, the four database backends under `database/{sqlite,mysql,postgresql,mongodb}/` (the three SQL ones extend `database/jdbc/AbstractJdbcMembershipDatabase`, which owns the shared queries and the archive transaction), and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (routes; `CentralHttpClient` is the transport, `CentralMembershipJson` the wire shape). Published. |
-| `tools/` | Pure-Java MCAgents AI tools — `PluginTool` (local mirror of `AITool`), `ToolCaller`, `MembershipToolPort`, `MCAgentsToolAdapter` (reflective `AITool` proxy), `GetMyMembershipsTool`, `CheckMyMembershipTool`. Depends on `api` only; shaded by the engine; not published. |
-| `bukkit/` | `AbstractMCMembershipPlugin` (enable/disable lifecycle and wiring, `bindAccountSource()`), `MembershipAccountBinder` (the player binding behind it), `database/MembershipDatabaseFactory` (`database.type` → backend), `MCMembershipPlayerListener` (join warms, quit evicts), `commands/MembershipCommand` and `commands/MembershipPermissions` (the permission nodes), `gui/`, `agents/MCAgentsToolRegistrar`, `agents/BukkitMembershipToolPort` and `agents/MCAgentsGlobal` (the MCAgents binding), `scheduler/`, `util/SkullTextures`, `config/MembershipTypeTextures`, `config/AgentsSettings` (the `agents` block). Published. |
+| `api/` | `Membership`, `AccountTypes`, `IMembershipDatabase`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
+| `common/` | `MCMembershipManager` (cache and state), `MCMembershipProvider`, the backends under `database/{sqlite,mysql,postgresql,mongodb}/`, the SQL base `database/jdbc/AbstractJdbcMembershipDatabase` with `SharedAccounts` (the shared `accounts` table), and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (`CentralHttpClient` transport, `CentralMembershipJson` wire shape). Published. |
+| `tools/` | Pure-Java MCAgents AI tools: `PluginTool`, `AbstractMembershipTool`, `GetMyMembershipsTool`, `CheckMyMembershipTool`, `ToolCaller`, `MembershipToolPort`, `MCAgentsToolAdapter`. Shaded by the engine, not published. |
+| `bukkit/` | `AbstractMCMembershipPlugin` (lifecycle and wiring, `bindAccountSource()`), `MembershipAccountBinder`, `MCMembershipPlayerListener` (join warms, quit evicts), `database/MembershipDatabaseFactory` (`database.type` to backend), `commands/` (`MembershipCommand`, `MembershipPermissions`), `gui/`, `agents/` (`MCAgentsToolRegistrar`, `BukkitMembershipToolPort`, `MCAgentsGlobal`), `scheduler/`, `util/SkullTextures`, `config/` (`MembershipTypeTextures`, `AgentsSettings`). Published. |
 | `platforms/spigotmc`, `platforms/papermc` | Entry point installing `BukkitPlatformScheduler`. Thin, bundled. |
-| `platforms/foliamc` | Entry point installing `FoliaPlatformScheduler` (`scheduler/FoliaPlatformScheduler`). Thin, bundled. |
-| `platforms/engine` | `MCMembershipEnginePlugin` — flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
-| `wiki/` | Human documentation. Routed from `.agents/index/project-wiki-index.md`. |
-| `.agents/` | This instruction set — rules, indexes, agent wiki, memory. |
-| `.claude/` | Claude Code configuration. `CLAUDE.md` is an **import of `../AGENTS.md`**, never a copy — Claude Code reads `CLAUDE.md` and not `AGENTS.md`, so the import keeps both on one file. |
-| `.devcontainer/` | Java 25 + Gradle dev container. |
+| `platforms/foliamc` | Entry point installing `scheduler/FoliaPlatformScheduler`. Thin, bundled. |
+| `platforms/engine` | `MCMembershipEnginePlugin`: flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
+| `wiki/` | Human documentation, routed from [`../../index/project-wiki-index.md`](../../index/project-wiki-index.md). |
+| `.agents/` | This agent set: rules, indexes, agent wiki, memory. |
+| `.claude/CLAUDE.md` | Imports `../AGENTS.md` so Claude Code reads the same entry file. |
+| `.devcontainer/` | Java 25 and Gradle dev container. |
 
-`gradle/libs.versions.toml` is the version catalog; `gradle.properties` carries the project
-identity (`project-group`, `git-org-name`, `git-repository`) and `project-version`.
-
-## Commands
-
-| Purpose | Command |
-|---|---|
-| Build and test everything | `./gradlew build` |
-| Tests only | `./gradlew test` |
-| One module | `./gradlew :common:test` |
-| The distributed jar | `./gradlew :platforms:engine:shadowJar` |
-| Publish the three libraries | `./gradlew publish` (needs `GITHUB_ACTOR` + `GITHUB_TOKEN`) |
-
-No credentials are needed to build. Details and the pre-commit checklist:
-[`../../rules/build-and-test.md`](../../rules/build-and-test.md).
+`gradle.properties` carries the project identity (`project-group`, `git-org-name`,
+`git-repository`) and `project-version`.
 
 ## Entry points
 
-* **Runtime:** `MCMembershipEnginePlugin` in the universal jar. It detects the flavour, then
-  runs the shared bootstrap in `AbstractMCMembershipPlugin` — config load, database
-  construction from `database.type` (`MembershipDatabaseFactory`), `MCMembershipManager` and `MCMembershipProvider`
-  creation, account binding (`bindAccountSource()`, delegating to `MembershipAccountBinder`), `/membership` registration, cache prune
-  scheduling.
-* **Per-platform:** `MCMembershipPlugin` in each `platforms/*` module — a `createScheduler()`
-  override and nothing else.
+* **Runtime:** `MCMembershipEnginePlugin` in the universal jar. It detects the flavour,
+  then runs the shared bootstrap in `AbstractMCMembershipPlugin`: config load, database
+  construction, manager and provider creation, account binding, `/membership`
+  registration, MCAgents tool registration and cache prune scheduling.
+* **Per platform:** `MCMembershipPlugin` in each `platforms/*` module, a
+  `createScheduler()` override and nothing else.
 * **For other plugins:** `MCMembershipProvider`, reached through the plugin instance, plus
-  `getAccountSource()` for the account type and UUID this server keys by. The compile surface
-  is the `api` module.
+  `getAccountSource()` for the account type and UUID this server keys by. The compile
+  surface is the `api` module.
 * **Descriptor:** `platforms/engine/src/main/resources/plugin.yml`, expanded at build time
-  with `name`, `version`, `group`; declares `softdepend: [MCAgents, MCMultiverse, MCRealm]`, `folia-supported:
-  true`, the `membership` command, its `mcnaberius.mcmembership.*` permission nodes, and the JDBC/Mongo drivers as server `libraries`.
+  with `name`, `version`, `group`. It declares `softdepend: [MCAgents, MCMultiverse,
+  MCRealm]`, `folia-supported: true`, the `membership` command, the
+  `mcnaberius.mcmembership.*` permission nodes, and the JDBC and Mongo drivers under
+  `libraries`.
 
-## Generated paths — never edit, never commit
+## Config blocks
 
-`build/`, `**/build/`, `.gradle/`, and the universal jar exported to the repository root
-`build/` directory by the engine's `exportJar` task (also copied to
-`ENGINE_PLUGIN_JAR_PATH` when set). All git-ignored.
+`config.yml` (the engine's copy ships) has `types` (head texture per membership type),
+`database` (`type` plus one section per backend), `central_server`, `cache`
+(`prune_interval_minutes`) and `agents` (one key per modality plus `token`, `global` by
+default). The full reference for humans is
+[`../../../wiki/information/configuration.md`](../../../wiki/information/configuration.md).
 
-## Gotchas
+## Where the detail lives
 
-* **The platform APIs are mutually exclusive.** `spigot-api`, `paper-api`, and `folia-api`
-  share one Gradle capability. `bukkit` compiles against `spigot-api`; the engine and
-  `foliamc` against `folia-api`. Adding a second to a module breaks resolution.
-* **MCIdentity is not read.** Memberships belong to the player account, and no code names
-  the core plugin. Adding its artifact would reintroduce a credential requirement at build
-  time.
-* **MCAgents is never compiled against, and never required.** `MCAgentsToolRegistrar` binds
-  `MCAgents#getProvider()`, `io.github.mcpaimon.mcagents.tools.AITool`, and the provider's
-  `registerTool(AITool)` / `registerCategory(String, String)` by name; `MCAgentsToolAdapter`
-  reads `accountType()` / `accountUuid()` off `AIAccount`. A miss logs one warning.
-  `MCAgentsGlobal` resolves `global` in the `agents` block by calling the plugin's
-  `getAgentsModel()` / `getAgentsToken()` (MCAgents 6.2.0), or the provider's
-  `getDefaultModel()` / `getServerApiKey()` on older releases, on every call; a miss is blank.
-* **The account binding is set once.** `bindAccountSource()` binds the player account at
-  enable time and registers the join and quit cache listener. Nothing downstream switches
-  over account types; it reads `accountType()` off the source.
-* **Shared modules are `compileOnly` outside the engine.** The engine shades each exactly
-  once; switching a scope duplicates classes in the jar.
-* **`compileOnly` does not reach the test classpath.** Modules re-declare what tests need as
-  `testImplementation` — follow that, do not widen the main scope.
-* **The configuration cache is on.** Capture values at configuration time; a task action
-  that touches `project` fails the build.
-* **`plugin.yml` and `config.yml` are de-duplicated during shading.** Only the engine's own
-  copies survive; a resource added elsewhere will not ship.
-* **Detection order matters.** Folia → Paper → Spigot, most specific first, because each is
-  a superset of the next.
-
-## Shared instruction set
-
-Resolved through the `lxagents-agents-base` MCP connector, never vendored. Route from
-[`../../index/root-index.md`](../../index/root-index.md).
+| Subject | File |
+|---|---|
+| Code conventions and what must not be introduced | [`../../rules/repository.md`](../../rules/repository.md) |
+| Modules, dependency direction, compile scopes | [`../../rules/module-boundaries.md`](../../rules/module-boundaries.md) |
+| MCAgents binding and platform detection | [`../../rules/reflection-integration.md`](../../rules/reflection-integration.md) |
+| Commands, credentials, tests | [`../../rules/build-and-test.md`](../../rules/build-and-test.md) |
+| Published libraries and the jar | [`../../rules/publishing.md`](../../rules/publishing.md) |
+| Account keys, expiry, cache | [`../domain/membership-model.md`](../domain/membership-model.md) |
