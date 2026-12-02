@@ -1,6 +1,6 @@
 ---
-name: memory-task-central-backend
-description: Record of the database.type central backend — memberships kept on the central server (MCEngine/server-expressjs) through the shared central_server block, in io.github.mcnaberius.mcmembership.common.central.
+name: Central Backend Task
+description: Record of the database.type central backend, memberships kept on the central server (MCEngine/server-expressjs) through the shared central_server block, in io.github.mcnaberius.mcmembership.common.central.
 ---
 
 # Task — Central backend

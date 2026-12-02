@@ -1,6 +1,6 @@
 ---
-name: agent-wiki-sop-adding-a-platform
-description: Step-by-step procedure for adding a server platform — the module, the scheduler, the detection marker, and the engine wiring.
+name: Adding a Platform
+description: Step-by-step procedure for adding a server platform, the module, the scheduler, the detection marker, and the engine wiring.
 ---
 
 # SOP — Adding a Platform

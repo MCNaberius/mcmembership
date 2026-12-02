@@ -1,6 +1,6 @@
 ---
-name: memory-state-repository-state
-description: MCMembership's known state after the agent instruction system was set up — what exists, what does not, and the next obvious step.
+name: Repository State
+description: MCMembership's known state after the agent instruction system was set up, what exists, what does not, and the next obvious step.
 ---
 
 # Repository State

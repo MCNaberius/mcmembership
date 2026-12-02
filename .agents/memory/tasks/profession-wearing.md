@@ -1,5 +1,5 @@
 ---
-name: memory-task-profession-wearing
+name: Profession Wearing Task
 description: Record of keying every membership to the player account, now that MCIdentity is one character per player wearing a profession.
 ---
 

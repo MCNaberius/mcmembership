@@ -1,5 +1,5 @@
 ---
-name: publishing
+name: Publishing
 description: Which modules publish to GitHub Packages, which artifact is distributed, and the credentials each needs.
 ---
 

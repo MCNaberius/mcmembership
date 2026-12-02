@@ -1,6 +1,6 @@
 ---
-name: memory-task-plugin-refactor
-description: Record of the permission audit and single-responsibility refactor — a declared node for /membership, the bootstrap, MCIdentity bridge, central backend and JDBC backends split, and the 1.6.0 release.
+name: Plugin Refactor and Command Permissions Task
+description: Record of the permission audit and single-responsibility refactor, a declared node for /membership, the bootstrap, MCIdentity bridge, central backend and JDBC backends split, and the 1.6.0 release.
 ---
 
 # Task — Plugin refactor and command permissions

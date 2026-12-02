@@ -1,6 +1,6 @@
 ---
-name: agents-index
-description: Index of MCMembership's local instruction set — the rules that apply to this repository and nothing else.
+name: Agents Index
+description: Index of MCMembership's local instruction set, the rules that apply to this repository and nothing else.
 ---
 
 # Agents Index

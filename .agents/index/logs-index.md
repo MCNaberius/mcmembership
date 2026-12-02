@@ -1,5 +1,5 @@
 ---
-name: logs-index
+name: Logs Index
 description: Release history of MCMembership under wiki/logs/, newest version first.
 ---
 

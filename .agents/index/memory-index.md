@@ -1,6 +1,6 @@
 ---
-name: memory-index
-description: Index of MCMembership's memory — current repository state and the task records to continue rather than restart.
+name: Memory Index
+description: Index of MCMembership's memory, current repository state and the task records to continue rather than restart.
 ---
 
 # Memory Index

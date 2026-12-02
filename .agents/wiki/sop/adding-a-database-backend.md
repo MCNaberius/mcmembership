@@ -1,6 +1,6 @@
 ---
-name: agent-wiki-sop-adding-a-database-backend
-description: Step-by-step procedure for adding an IMembershipDatabase backend — the implementation, the config wiring, the driver, and the tests.
+name: Adding a Database Backend
+description: Step-by-step procedure for adding an IMembershipDatabase backend, the implementation, the config wiring, the driver, and the tests.
 ---
 
 # SOP — Adding a Database Backend

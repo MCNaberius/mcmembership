@@ -1,6 +1,6 @@
 ---
-name: build-and-test
-description: How MCMembership is built and verified — the wrapper, the toolchain, the tests that must pass, and what to check before a commit.
+name: Build and Test
+description: How MCMembership is built and verified, the wrapper, the toolchain, the tests that must pass, and what to check before a commit.
 ---
 
 # Build and Test

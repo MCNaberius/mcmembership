@@ -1,6 +1,6 @@
 ---
-name: agent-wiki-domain-membership-model
-description: How a membership is identified, granted, expired and cached — the open account-type namespace and the rules that follow from it.
+name: The Membership Model
+description: How a membership is identified, granted, expired and cached, the open account-type namespace and the rules that follow from it.
 ---
 
 # Domain — The Membership Model

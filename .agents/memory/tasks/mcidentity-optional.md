@@ -1,6 +1,6 @@
 ---
-name: memory-task-mcidentity-optional
-description: Record of making MCIdentity an optional dependency — identity binding when it is installed, player binding when it is not — and the platform API bump that shipped with it.
+name: MCIdentity Becomes Optional Task
+description: Record of making MCIdentity an optional dependency, identity binding when it is installed, player binding when it is not, and the platform API bump that shipped with it.
 ---
 
 # Task — MCIdentity Becomes Optional

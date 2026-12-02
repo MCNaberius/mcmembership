@@ -1,6 +1,6 @@
 ---
-name: project-wiki-index
-description: Index of MCMembership's human documentation under wiki/ — what each page covers and when to read it.
+name: Project Wiki Index
+description: Index of MCMembership's human documentation under wiki/, what each page covers and when to read it.
 ---
 
 # Project Wiki Index

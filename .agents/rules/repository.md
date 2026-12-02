@@ -1,6 +1,6 @@
 ---
-name: repository-rules
-description: The rules specific to MCMembership — what this repository is, how it is built, and which local rule owns which surface.
+name: Repository Rules
+description: The rules specific to MCMembership, what this repository is, how it is built, and which local rule owns which surface.
 ---
 
 # MCMembership Repository Rules
