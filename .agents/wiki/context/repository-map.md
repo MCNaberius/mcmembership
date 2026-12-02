@@ -1,6 +1,6 @@
 ---
-name: agent-wiki-context-repository-map
-description: Orientation for MCMembership — what lives where, the commands that work, the entry points, and the gotchas that bite first.
+name: Repository Map
+description: Orientation for MCMembership, what lives where, the commands that work, the entry points, and the gotchas that bite first.
 ---
 
 # Repository Map

@@ -1,6 +1,6 @@
 ---
-name: root-index
-description: Router for MCMembership's local instruction system — every local index, the shared router, and the override table.
+name: Root Index
+description: Router for MCMembership's local instruction system, every local index, the shared router, and the override table.
 ---
 
 # Root Index

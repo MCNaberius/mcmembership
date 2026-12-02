@@ -1,5 +1,5 @@
 ---
-name: memory-task-shared-accounts
+name: Shared Accounts Task
 description: Record of registering every membership account in the shared accounts table and soft depending on MCMultiverse and MCRealm.
 ---
 

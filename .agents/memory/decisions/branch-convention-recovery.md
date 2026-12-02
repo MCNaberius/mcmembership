@@ -1,6 +1,6 @@
 ---
-name: memory-decision-branch-convention-recovery
-description: Why the MCIdentity-optional work first landed on a tool-named branch, and the decision to rebuild it as a stack — the auto-activation diagnostic report.
+name: Recovering the Branch Convention Decision
+description: Why the MCIdentity-optional work first landed on a tool-named branch, and the decision to rebuild it as a stack, the auto-activation diagnostic report.
 ---
 
 # Decision — Recovering the Branch Convention

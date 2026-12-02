@@ -1,5 +1,5 @@
 ---
-name: module-boundaries
+name: Module Boundaries
 description: The seven modules, the one-way dependency direction between them, and which module is allowed to depend on what.
 ---
 

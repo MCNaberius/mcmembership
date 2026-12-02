@@ -1,5 +1,5 @@
 ---
-name: memory-tasks-claude-md-import
+name: Claude Code Instruction Import Task
 description: Task record for pointing Claude Code at the root AGENTS.md through a .claude/CLAUDE.md import rather than a second copy.
 ---
 

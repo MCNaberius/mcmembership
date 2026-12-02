@@ -1,6 +1,6 @@
 ---
-name: reflection-integration
-description: MCIdentity and the server flavours are bound by runtime reflection, never compiled against — the contract, the failure mode, and how to change it.
+name: Reflection Integration
+description: MCIdentity and the server flavours are bound by runtime reflection, never compiled against, the contract, the failure mode, and how to change it.
 ---
 
 # Reflection Integration

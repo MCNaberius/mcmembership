@@ -1,6 +1,6 @@
 ---
-name: agent-wiki-index
-description: Index of MCMembership's agent knowledge — orientation, procedures, and domain rules written for agents rather than contributors.
+name: Agent Wiki Index
+description: Index of MCMembership's agent knowledge, orientation, procedures, and domain rules written for agents rather than contributors.
 ---
 
 # Agent Wiki Index

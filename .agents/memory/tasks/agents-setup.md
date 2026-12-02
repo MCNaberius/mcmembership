@@ -1,5 +1,5 @@
 ---
-name: memory-tasks-agents-setup
+name: Agent Instruction System Setup Task
 description: Task record for setting up MCMembership's agent instruction, knowledge, and memory system.
 ---
 
