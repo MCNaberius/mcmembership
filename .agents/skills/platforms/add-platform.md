@@ -1,13 +1,13 @@
 ---
-name: Adding a Platform
-description: Step-by-step procedure for adding a server platform, the module, the scheduler, the detection marker, and the engine wiring.
+name: Add a Platform
+description: Add or change a server platform module with its entry point, scheduler, detection marker and engine wiring.
 ---
 
-# SOP — Adding a Platform
+# Add a Platform
 
 Use this when a new server flavour must be supported, or when an existing platform module
 changes. The boundaries this procedure respects are in
-[`../../rules/module-boundaries.md`](../../rules/module-boundaries.md).
+[`module-boundaries.md`](../../rules/module-boundaries.md).
 
 ## Before you start
 
@@ -75,7 +75,7 @@ also goes into `platforms/engine/src/main/resources/`.
 ## 6. Propagate
 
 In the same commit: update
-[`../context/repository-map.md`](../context/repository-map.md),
+[`repository-map.md`](../../wiki/context/repository-map.md),
 [`../../../wiki/information/architecture.md`](../../../wiki/information/architecture.md),
 and `README.md` if the supported-platform list changes. The version is not bumped as part
 of this.

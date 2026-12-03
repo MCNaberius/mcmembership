@@ -54,9 +54,9 @@ API to a module to reach one class; reach it reflectively instead, per
 
 ## Adding a module
 
-A new platform follows [`../wiki/sop/adding-a-platform.md`](../wiki/sop/adding-a-platform.md);
+A new platform follows [`add-platform.md`](../skills/platforms/add-platform.md);
 a new database backend follows
-[`../wiki/sop/adding-a-database-backend.md`](../wiki/sop/adding-a-database-backend.md). A
+[`add-database-backend.md`](../skills/storage/add-database-backend.md). A
 new module is registered in `settings.gradle` and stated in
 [`../wiki/context/repository-map.md`](../wiki/context/repository-map.md) and
 [`../../wiki/information/architecture.md`](../../wiki/information/architecture.md) in the

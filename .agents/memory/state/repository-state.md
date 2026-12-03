@@ -55,8 +55,9 @@ licensed to MCNaberius (2026). Version `1.6.0`.
   shared set is resolved over the connector and nothing shared is vendored here.
 * `.agents/rules/` — `repository`, `module-boundaries`, `reflection-integration`,
   `build-and-test`, `publishing`.
-* `.agents/wiki/` — `context/repository-map`, `sop/adding-a-platform`,
-  `sop/adding-a-database-backend`, `domain/membership-model`.
+* `.agents/wiki/` — `context/repository-map`, `domain/membership-model`.
+* `.agents/skills/` — `platforms/add-platform`, `storage/add-database-backend` (moved from
+  the former `wiki/sop/`), `tools/add-ai-tool`, `integrations/bind-reflective-type`.
 * `.agents/index/` — six indexes, root router with an **empty override table**.
 * `wiki/` — restructured into `information/` and `environments/`; `wiki/logs/1/1/0/`
   carries the first changelog.
