@@ -40,6 +40,5 @@ here.
 | Build, credentials, tests | [`.agents/rules/build-and-test.md`](.agents/rules/build-and-test.md) |
 | Published libraries and the jar | [`.agents/rules/publishing.md`](.agents/rules/publishing.md) |
 | Membership domain model | [`.agents/wiki/domain/membership-model.md`](.agents/wiki/domain/membership-model.md) |
-| Adding a platform | [`.agents/wiki/sop/adding-a-platform.md`](.agents/wiki/sop/adding-a-platform.md) |
-| Adding a database backend | [`.agents/wiki/sop/adding-a-database-backend.md`](.agents/wiki/sop/adding-a-database-backend.md) |
+| Repeatable tasks (backend, platform, AI tool) | [`.agents/index/skills-index.md`](.agents/index/skills-index.md) |
 | Prior task records | [`.agents/index/memory-index.md`](.agents/index/memory-index.md) |
