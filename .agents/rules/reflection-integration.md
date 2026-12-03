@@ -53,10 +53,4 @@ marker class or a method signature ships with the test that would have caught th
 
 ## When you must name a new type
 
-1. Confirm it cannot be reached through an existing `api` contract.
-2. Bind it by string, inside the class that owns that surface, never scattered through
-   call sites.
-3. Give it a degrade-to-empty fallback and a single log line.
-4. Cover it with a test, and state the binding in
-   [`../wiki/context/repository-map.md`](../wiki/context/repository-map.md) and
-   [`../../wiki/information/architecture.md`](../../wiki/information/architecture.md).
+Follow [`bind-reflective-type.md`](../skills/integrations/bind-reflective-type.md).
