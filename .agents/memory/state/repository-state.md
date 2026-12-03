@@ -58,7 +58,7 @@ licensed to MCNaberius (2026). Version `1.6.0`.
 * `.agents/wiki/` — `context/repository-map`, `domain/membership-model`.
 * `.agents/skills/` — `platforms/add-platform`, `storage/add-database-backend` (moved from
   the former `wiki/sop/`), `tools/add-ai-tool`, `integrations/bind-reflective-type`.
-* `.agents/index/` — six indexes, root router with an **empty override table**.
+* `.agents/index/` — seven indexes, root router with an **empty override table**.
 * `wiki/` — restructured into `information/` and `environments/`; `wiki/logs/1/1/0/`
   carries the first changelog.
 * No overrides are declared, and no local file's `name` collides with a shared one.

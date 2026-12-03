@@ -28,7 +28,7 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 | `platforms/foliamc` | Entry point installing `scheduler/FoliaPlatformScheduler`. Thin, bundled. |
 | `platforms/engine` | `MCMembershipEnginePlugin`: flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
 | `wiki/` | Human documentation, routed from [`../../index/project-wiki-index.md`](../../index/project-wiki-index.md). |
-| `.agents/` | This agent set: rules, indexes, agent wiki, memory. |
+| `.agents/` | This agent set: rules, indexes, agent wiki, skills (`.agents/skills/`), memory. |
 | `.claude/CLAUDE.md` | Imports `../AGENTS.md` so Claude Code reads the same entry file. |
 | `.devcontainer/` | Java 25 and Gradle dev container. |
 
