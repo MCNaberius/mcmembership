@@ -1,0 +1,25 @@
+---
+name: History Index
+description: Reverse-chronological index of all change records for this repository.
+tags:
+  - agents/history
+updated: 2026-12-05
+---
+
+# History Index
+
+## 2026
+
+- 2026-12-05: [[2026-12-05-update-agent-docs|Update Agent Docs]]
+- 2026-11-14: [[2026-11-14-shared-accounts|Shared Accounts]]
+- 2026-11-14: [[2026-11-14-profession-wearing|Profession Wearing]]
+- 2026-11-12: [[2026-11-12-tool-permissions|Tool Permissions]]
+- 2026-11-08: [[2026-11-08-gradle-plugin-adoption|Gradle Plugin Adoption]]
+- 2026-10-28: [[2026-10-28-plugin-refactor|Plugin Refactor and Command Permissions]]
+- 2026-10-27: [[2026-10-27-central-backend|Central Backend]]
+- 2026-10-25: [[2026-10-25-plugin-unification|Plugin Unification]]
+- 2026-10-25: [[2026-10-25-agents-config|Agents Config]]
+- 2026-09-02: [[2026-09-02-claude-md-import|Claude Code Instruction Import]]
+- 2026-09-02: [[2026-09-02-agents-setup|Agent Instruction System Setup]]
+- 2026-09-01: [[2026-09-01-repository-state-log|Repository State]]
+- 2026-09-01: [[2026-09-01-mcidentity-optional|MCIdentity Becomes Optional]]
