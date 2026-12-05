@@ -1,9 +1,26 @@
 ---
 name: Module Boundaries
 description: The eight Gradle modules, the one-way dependency direction between them, and the compile scopes that keep the universal jar correct.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[repository-map]]"
+  - "[[reflection-integration]]"
+  - "[[publishing]]"
+source-paths:
+  - settings.gradle
+  - api/
+  - common/
+  - tools/
+  - bukkit/
+  - platforms/
+updated: 2026-12-05
 ---
 
 # Module Boundaries
+
+Eight modules, one dependency direction. A change that crosses it is a change to the architecture.
 
 Eight Gradle modules, registered in `settings.gradle`, one direction of dependency. The
 layering is what lets one shared implementation back three server platforms, so a change
@@ -50,14 +67,14 @@ Gradle capability and cannot sit on one classpath. `bukkit` and `platforms/spigo
 compile against `spigot-api`, `platforms/papermc` against `paper-api`, and
 `platforms/engine` and `platforms/foliamc` against `folia-api`. Do not add a second server
 API to a module to reach one class; reach it reflectively instead, per
-[`reflection-integration.md`](reflection-integration.md).
+[[reflection-integration|Reflection Integration]].
 
 ## Adding a module
 
-A new platform follows [`add-platform.md`](../skills/platforms/add-platform.md);
+A new platform follows [[add-platform|Add a Platform]];
 a new database backend follows
-[`add-database-backend.md`](../skills/storage/add-database-backend.md). A
+[[add-database-backend|Add a Database Backend]]. A
 new module is registered in `settings.gradle` and stated in
-[`../wiki/context/repository-map.md`](../wiki/context/repository-map.md) and
-[`../../wiki/information/architecture.md`](../../wiki/information/architecture.md) in the
+[[repository-map|Repository Map]] and
+`wiki/information/architecture.md` in the
 same commit.

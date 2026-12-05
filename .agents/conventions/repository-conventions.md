@@ -1,12 +1,26 @@
 ---
-name: Repository Rules
-description: The code conventions MCMembership already follows and the things that must never be introduced into it.
+name: Repository Conventions
+description: The code conventions mcmembership follows and the things that must never be introduced into it.
+tags:
+  - agents/domain
+  - area/conventions
+related:
+  - "[[module-boundaries]]"
+  - "[[reflection-integration]]"
+  - "[[membership-model]]"
+source-paths:
+  - build.gradle
+  - gradle.properties
+  - gradle/libs.versions.toml
+updated: 2026-12-05
 ---
 
-# Repository Rules
+# Repository Conventions
+
+These rules hold for every change in this repository.
 
 These rules hold for every change in this repository. Orientation (layout, entry points)
-is in [`../wiki/context/repository-map.md`](../wiki/context/repository-map.md).
+is in [[repository-map|Repository Map]].
 
 ## Conventions the codebase follows
 
@@ -32,13 +46,13 @@ is in [`../wiki/context/repository-map.md`](../wiki/context/repository-map.md).
 ## What must not be introduced
 
 * No compile dependency on MCIdentity or MCAgents, and no second server API in a module.
-  See [`reflection-integration.md`](reflection-integration.md) and
-  [`module-boundaries.md`](module-boundaries.md).
+  See [[reflection-integration|Reflection Integration]] and
+  [[module-boundaries|Module Boundaries]].
 * No switch over account types and no key by account UUID alone. See
-  [`../wiki/domain/membership-model.md`](../wiki/domain/membership-model.md).
+  [[membership-model|The Membership Model]].
 * No credentials, tokens or server paths committed. `ENGINE_PLUGIN_JAR_PATH`,
   `GITHUB_ACTOR` and `GITHUB_TOKEN` are read from the environment and documented in
-  [`../../wiki/environments/env.md`](../../wiki/environments/env.md).
+  `wiki/environments/env.md`.
 * No version change without the owner's approval. `project-version` in
   `gradle.properties` is the only version carrier; it feeds the published libraries, the
   jar and the expanded `plugin.yml`.

@@ -1,12 +1,27 @@
 ---
 name: Repository Map
-description: Orientation for MCMembership, covering what lives where, the entry points, the config blocks, and where each detailed rule lives.
+description: Layout, entry points, config blocks and descriptor of the mcmembership repository.
+tags:
+  - agents/domain
+  - area/architecture
+related:
+  - "[[module-boundaries]]"
+  - "[[membership-model]]"
+  - "[[gradle-build]]"
+source-paths:
+  - settings.gradle
+  - gradle.properties
+  - api/
+  - common/
+  - tools/
+  - bukkit/
+  - platforms/
+updated: 2026-12-05
 ---
 
 # Repository Map
 
-The "where is what" page. The rules behind each convention live in the files linked from
-[`../../index/agents-index.md`](../../index/agents-index.md).
+Orientation for `mcmembership`: what lives where, the entry points and the config blocks.
 
 ## What this is
 
@@ -27,8 +42,8 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 | `platforms/spigotmc`, `platforms/papermc` | Entry point installing `BukkitPlatformScheduler`. Thin, bundled. |
 | `platforms/foliamc` | Entry point installing `scheduler/FoliaPlatformScheduler`. Thin, bundled. |
 | `platforms/engine` | `MCMembershipEnginePlugin`: flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
-| `wiki/` | Human documentation, routed from [`../../index/project-wiki-index.md`](../../index/project-wiki-index.md). |
-| `.agents/` | This agent set: rules, indexes, agent wiki, skills (`.agents/skills/`), memory. |
+| `wiki/` | Human documentation, `wiki/information/`, `wiki/environments/`, release changelogs in `wiki/logs/`. |
+| `.agents/` | The agent docs. |
 | `.claude/CLAUDE.md` | Imports `../AGENTS.md` so Claude Code reads the same entry file. |
 | `.devcontainer/` | Java 25 and Gradle dev container. |
 
@@ -58,15 +73,13 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 `database` (`type` plus one section per backend), `central_server`, `cache`
 (`prune_interval_minutes`) and `agents` (one key per modality plus `token`, `global` by
 default). The full reference for humans is
-[`../../../wiki/information/configuration.md`](../../../wiki/information/configuration.md).
+`wiki/information/configuration.md`.
 
-## Where the detail lives
+## Related
 
-| Subject | File |
-|---|---|
-| Code conventions and what must not be introduced | [`../../rules/repository.md`](../../rules/repository.md) |
-| Modules, dependency direction, compile scopes | [`../../rules/module-boundaries.md`](../../rules/module-boundaries.md) |
-| MCAgents binding and platform detection | [`../../rules/reflection-integration.md`](../../rules/reflection-integration.md) |
-| Commands, credentials, tests | [`../../rules/build-and-test.md`](../../rules/build-and-test.md) |
-| Published libraries and the jar | [`../../rules/publishing.md`](../../rules/publishing.md) |
-| Account keys, expiry, cache | [`../domain/membership-model.md`](../domain/membership-model.md) |
+- [[module-boundaries|Module Boundaries]]: modules, dependency direction, compile scopes
+- [[reflection-integration|Reflection Integration]]: MCAgents binding and platform detection
+- [[gradle-build|Gradle Build and Test]]: commands, credentials, tests
+- [[publishing|Publishing]]: published libraries and the jar
+- [[membership-model|The Membership Model]]: account keys, expiry, cache
+- [[repository-conventions|Repository Conventions]]: code conventions and what must not be introduced

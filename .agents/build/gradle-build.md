@@ -1,9 +1,23 @@
 ---
-name: Build and Test
-description: How MCMembership is built and verified, with the wrapper commands, the credentials the build needs, the existing tests, and the pre-commit checks.
+name: Gradle Build and Test
+description: Wrapper commands, build credentials, build outputs, existing tests and pre-commit checks for mcmembership.
+tags:
+  - agents/domain
+  - area/build
+related:
+  - "[[publishing]]"
+  - "[[reflection-integration]]"
+  - "[[release-workflows]]"
+source-paths:
+  - build.gradle
+  - settings.gradle
+  - platforms/engine/build.gradle
+updated: 2026-12-05
 ---
 
-# Build and Test
+# Gradle Build and Test
+
+The Gradle commands, credentials and tests that verify a change.
 
 ## Commands
 
@@ -13,7 +27,7 @@ description: How MCMembership is built and verified, with the wrapper commands, 
 | Tests only | `./gradlew test` |
 | One module | `./gradlew :common:test`, `./gradlew :platforms:engine:build` |
 | The distributed jar | `./gradlew :platforms:engine:shadowJar` |
-| Publish the three libraries | `./gradlew publish` (see [`publishing.md`](publishing.md)) |
+| Publish the three libraries | `./gradlew publish` (see [[publishing|Publishing]]) |
 | Clean rebuild | `./gradlew clean build` |
 
 Always use the bundled wrapper, never a system `gradle`. The build provisions its own JDK
@@ -25,7 +39,7 @@ Always use the bundled wrapper, never a system `gradle`. The build provisions it
 GitHub Packages (`MCEngine/gradle-plugin`), so even `./gradlew build` reads `GITHUB_ACTOR`
 and `GITHUB_TOKEN` (a token with `read:packages`) from the environment. No MCIdentity or
 MCAgents artifact is fetched; both stay off the classpath per
-[`reflection-integration.md`](reflection-integration.md).
+[[reflection-integration|Reflection Integration]].
 
 ## What the build produces
 

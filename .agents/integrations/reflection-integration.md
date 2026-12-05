@@ -1,14 +1,28 @@
 ---
 name: Reflection Integration
 description: How MCAgents and the server flavour are bound by runtime reflection, never compiled against, and why every reflective miss degrades to empty.
+tags:
+  - agents/domain
+  - area/integrations
+related:
+  - "[[bind-reflective-type]]"
+  - "[[add-ai-tool]]"
+  - "[[0001-bind-agents-and-platform-by-reflection]]"
+source-paths:
+  - bukkit/src/main/java/io/github/mcnaberius/bukkit/agents/
+  - tools/
+  - platforms/engine/
+updated: 2026-12-05
 ---
 
 # Reflection Integration
 
+MCAgents and the server flavour are resolved at runtime by reflection and never sit on the compile classpath.
+
 Two things this plugin uses are never on its compile classpath: the **MCAgents** plugin and
 the **server flavour** it runs on. Both are resolved at runtime by reflection. That is a
 deliberate choice, not an accident to clean up. MCIdentity is not read at all; see
-[`../wiki/domain/membership-model.md`](../wiki/domain/membership-model.md).
+[[membership-model|The Membership Model]].
 
 ## MCAgents
 
@@ -53,4 +67,4 @@ marker class or a method signature ships with the test that would have caught th
 
 ## When you must name a new type
 
-Follow [`bind-reflective-type.md`](../skills/integrations/bind-reflective-type.md).
+Follow [[bind-reflective-type|Bind a Reflective Type]].

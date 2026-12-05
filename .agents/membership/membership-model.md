@@ -1,9 +1,22 @@
 ---
 name: The Membership Model
-description: How a membership is identified, granted, expired and cached, the open account-type namespace and the rules that follow from it.
+description: Account keys, membership types, expiry, the cache and asynchrony rules of mcmembership.
+tags:
+  - agents/domain
+  - area/membership
+related:
+  - "[[repository-conventions]]"
+  - "[[module-boundaries]]"
+source-paths:
+  - api/
+  - common/
+  - bukkit/
+updated: 2026-12-05
 ---
 
 # The Membership Model
+
+Memberships are keyed by an account type and UUID pair, expire by `endedTime`, and are cached by `MCMembershipManager`.
 
 ## A membership is keyed by a pair
 
@@ -82,5 +95,5 @@ scheduler abstraction exists at all.
 
 `/membership` renders the sender's own player account's memberships, one custom head per type, sizing
 the window to the page. It reads state and never becomes a second source of it. Facts for
-humans: [`../../../wiki/information/configuration.md`](../../../wiki/information/configuration.md)
-and [`../../../wiki/information/api.md`](../../../wiki/information/api.md).
+humans: `wiki/information/configuration.md`
+and `wiki/information/api.md`.

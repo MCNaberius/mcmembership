@@ -1,9 +1,24 @@
 ---
 name: Publishing
-description: Which MCMembership modules publish to GitHub Packages, which jar is distributed, and what the engine shading must preserve.
+description: Which mcmembership modules publish to GitHub Packages, which jar is distributed, and what the engine shading must preserve.
+tags:
+  - agents/domain
+  - area/build
+related:
+  - "[[module-boundaries]]"
+  - "[[gradle-build]]"
+  - "[[release-workflows]]"
+source-paths:
+  - api/build.gradle
+  - common/build.gradle
+  - bukkit/build.gradle
+  - platforms/engine/build.gradle
+updated: 2026-12-05
 ---
 
 # Publishing
+
+Three libraries publish to GitHub Packages and one universal jar is distributed.
 
 Two distinct outputs: **three libraries** published to GitHub Packages for other plugins to
 compile against, and **one plugin jar** distributed to server operators.
@@ -20,7 +35,7 @@ from the `io.github.mcengine.build-logic` convention plugin applied in the root
 * Coordinates: group `io.github.mcnaberius`, version `project-version`.
 * Command: `./gradlew publish`.
 * Credentials: `GITHUB_ACTOR` and `GITHUB_TOKEN` with `write:packages`, from the
-  environment, documented in [`../../wiki/environments/env.md`](../../wiki/environments/env.md).
+  environment, documented in `wiki/environments/env.md`.
 
 Never publish a platform module or `tools`. They are shaded into the plugin jar, not
 libraries; publishing one would ship a second copy of shared classes to consumers.
@@ -33,7 +48,7 @@ install. The three platform jars are thin and exist to be bundled.
 What the engine's `shadowJar` guarantees, and what a change to it must preserve:
 
 * Each shared module is shaded exactly once, which is why the other modules take shared
-  modules `compileOnly` ([`module-boundaries.md`](module-boundaries.md)).
+  modules `compileOnly` ([[module-boundaries|Module Boundaries]]).
 * Exactly one `plugin.yml` and one `config.yml` survive: the engine's own copies. A
   resource that must ship goes into `platforms/engine/src/main/resources/`.
 * `mergeServiceFiles()` stays on, because the JDBC and Mongo drivers depend on service
@@ -45,5 +60,5 @@ the server downloads them.
 
 ## Releases
 
-A release is recorded under `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` and listed in
-[`../index/logs-index.md`](../index/logs-index.md).
+A release is recorded under `wiki/logs/{Major}/{Minor}/{Patch}/CHANGELOG.md` and described in
+[[release-workflows|Release Workflows]].
