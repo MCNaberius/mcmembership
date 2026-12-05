@@ -1,13 +1,24 @@
 ---
 name: Add a Platform
 description: Add or change a server platform module with its entry point, scheduler, detection marker and engine wiring.
+tags:
+  - agents/skill
+  - area/platforms
+related:
+  - "[[module-boundaries]]"
+  - "[[reflection-integration]]"
+updated: 2026-12-05
 ---
 
 # Add a Platform
 
 Use this when a new server flavour must be supported, or when an existing platform module
 changes. The boundaries this procedure respects are in
-[`module-boundaries.md`](../../rules/module-boundaries.md).
+[[module-boundaries|Module Boundaries]].
+
+## When to Use
+
+- A new server flavour must be supported, or a platform module changes.
 
 ## Before you start
 
@@ -75,7 +86,12 @@ also goes into `platforms/engine/src/main/resources/`.
 ## 6. Propagate
 
 In the same commit: update
-[`repository-map.md`](../../wiki/context/repository-map.md),
-[`../../../wiki/information/architecture.md`](../../../wiki/information/architecture.md),
+[[repository-map|Repository Map]],
+`wiki/information/architecture.md`,
 and `README.md` if the supported-platform list changes. The version is not bumped as part
 of this.
+
+## Related
+
+- [[module-boundaries|Module Boundaries]]
+- [[reflection-integration|Reflection Integration]]

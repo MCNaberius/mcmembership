@@ -1,12 +1,23 @@
 ---
 name: Add an AI Tool
 description: Add a read-only MCAgents AI tool to the tools module and register it with its permission node.
+tags:
+  - agents/skill
+  - area/tools
+related:
+  - "[[reflection-integration]]"
+  - "[[module-boundaries]]"
+updated: 2026-12-05
 ---
 
 # Add an AI Tool
 
 The tools are pure Java and reach MCAgents only through a reflective proxy; the binding
-is described in [`reflection-integration.md`](../../rules/reflection-integration.md).
+is described in [[reflection-integration|Reflection Integration]].
+
+## When to Use
+
+- Adding a read-only MCAgents tool to the `tools` module.
 
 ## Steps
 
@@ -29,6 +40,11 @@ is described in [`reflection-integration.md`](../../rules/reflection-integration
 5. **Test.** Cover the answers in `tools/src/test/java/.../MembershipToolsTest.java` and add
    the tool to the expected list in `MCAgentsToolRegistrarTest`.
 6. **Docs.** Add the tool to the tool, error and permission tables in
-   [`ai-tools.md`](../../../wiki/information/ai-tools.md), to the `tools` row of
-   [`architecture.md`](../../../wiki/information/architecture.md), and to the `tools/` row
-   of [`repository-map.md`](../../wiki/context/repository-map.md).
+   `wiki/information/ai-tools.md`, to the `tools` row of
+   `wiki/information/architecture.md`, and to the `tools/` row
+   of [[repository-map|Repository Map]].
+
+## Related
+
+- [[reflection-integration|Reflection Integration]]
+- [[module-boundaries|Module Boundaries]]
