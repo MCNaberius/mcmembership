@@ -1,9 +1,13 @@
 ---
-name: MCIdentity Becomes Optional Task
+name: 2026-09-01 MCIdentity Becomes Optional
 description: Record of making MCIdentity an optional dependency, identity binding when it is installed, player binding when it is not, and the platform API bump that shipped with it.
+tags:
+  - agents/history
+  - area/bukkit
+date: 2026-09-01
 ---
 
-# Task — MCIdentity Becomes Optional
+# 2026-09-01 MCIdentity Becomes Optional
 
 *Opened on project version 1.1.0. The version is unchanged by this work.*
 

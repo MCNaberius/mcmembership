@@ -1,9 +1,13 @@
 ---
-name: Agent Instruction System Setup Task
+name: 2026-09-02 Agent Instruction System Setup
 description: Task record for setting up MCMembership's agent instruction, knowledge, and memory system.
+tags:
+  - agents/history
+  - area/agents
+date: 2026-09-02
 ---
 
-# Task — Agent Instruction System Setup
+# 2026-09-02 Agent Instruction System Setup
 
 **Goal.** Give MCMembership a working agent instruction system, so every session activates
 the same standing orders instead of improvising.

@@ -1,9 +1,13 @@
 ---
-name: Tool Permissions
+name: 2026-11-12 Tool Permissions
 description: Task record for giving every MCMembership AI tool a permission node that MCAgents 6.9.0 filters a player's tool list by, released as 1.8.0.
+tags:
+  - agents/history
+  - area/tools
+date: 2026-11-12
 ---
 
-# Tool permissions
+# 2026-11-12 Tool Permissions
 
 **Status:** done
 

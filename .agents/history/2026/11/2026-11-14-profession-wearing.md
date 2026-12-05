@@ -1,9 +1,13 @@
 ---
-name: Profession Wearing Task
+name: 2026-11-14 Profession Wearing
 description: Record of keying every membership to the player account, now that MCIdentity is one character per player wearing a profession.
+tags:
+  - agents/history
+  - area/bukkit
+date: 2026-11-14
 ---
 
-# Task, Profession Wearing
+# 2026-11-14 Profession Wearing
 
 **Status:** done, merged through release 2.0.0
 

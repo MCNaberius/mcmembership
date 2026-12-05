@@ -1,9 +1,13 @@
 ---
-name: Shared Accounts Task
+name: 2026-11-14 Shared Accounts
 description: Record of registering every membership account in the shared accounts table and soft depending on MCMultiverse and MCRealm.
+tags:
+  - agents/history
+  - area/common
+date: 2026-11-14
 ---
 
-# Task, Shared Accounts
+# 2026-11-14 Shared Accounts
 
 **Status:** done, merged through release 2.1.0
 

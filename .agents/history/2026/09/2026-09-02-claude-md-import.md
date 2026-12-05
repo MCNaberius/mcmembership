@@ -1,9 +1,13 @@
 ---
-name: Claude Code Instruction Import Task
+name: 2026-09-02 Claude Code Instruction Import
 description: Task record for pointing Claude Code at the root AGENTS.md through a .claude/CLAUDE.md import rather than a second copy.
+tags:
+  - agents/history
+  - area/agents
+date: 2026-09-02
 ---
 
-# Task — Claude Code Instruction Import
+# 2026-09-02 Claude Code Instruction Import
 
 **Goal.** Let Claude Code activate this repository's instructions without creating a second
 set of them.

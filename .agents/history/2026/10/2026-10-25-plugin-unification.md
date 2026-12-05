@@ -1,9 +1,13 @@
 ---
-name: Plugin Unification Task
+name: 2026-10-25 Plugin Unification
 description: Record of the cross-plugin unification, shared Publish/Release workflows from MCEngine/actions, Minecraft 26.3 support, and a tools/ sub-project for MCAgents.
+tags:
+  - agents/history
+  - area/ci
+date: 2026-10-25
 ---
 
-# Task — Plugin Unification
+# 2026-10-25 Plugin Unification
 
 *Opened on project version 1.1.0. The version is unchanged by this work.*
 

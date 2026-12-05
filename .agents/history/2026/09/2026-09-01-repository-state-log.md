@@ -1,9 +1,13 @@
 ---
-name: Repository State
+name: 2026-09-01 Repository State
 description: MCMembership's known state after the agent instruction system was set up, what exists, what does not, and the next obvious step.
+tags:
+  - agents/history
+  - area/repository
+date: 2026-09-01
 ---
 
-# Repository State
+# 2026-09-01 Repository State
 
 *Last updated: the 1.6.0 release, on project version 1.6.0.*
 

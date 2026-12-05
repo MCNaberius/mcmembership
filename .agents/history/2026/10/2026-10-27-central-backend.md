@@ -1,9 +1,13 @@
 ---
-name: Central Backend Task
+name: 2026-10-27 Central Backend
 description: Record of the database.type central backend, memberships kept on the central server (MCEngine/server-expressjs) through the shared central_server block, in io.github.mcnaberius.mcmembership.common.central.
+tags:
+  - agents/history
+  - area/common
+date: 2026-10-27
 ---
 
-# Task — Central backend
+# 2026-10-27 Central Backend
 
 *Opened on project version 1.4.0; closed on 1.5.0.*
 

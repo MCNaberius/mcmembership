@@ -1,9 +1,13 @@
 ---
-name: Plugin Refactor and Command Permissions Task
+name: 2026-10-28 Plugin Refactor and Command Permissions
 description: Record of the permission audit and single-responsibility refactor, a declared node for /membership, the bootstrap, MCIdentity bridge, central backend and JDBC backends split, and the 1.6.0 release.
+tags:
+  - agents/history
+  - area/bukkit
+date: 2026-10-28
 ---
 
-# Task — Plugin refactor and command permissions
+# 2026-10-28 Plugin Refactor and Command Permissions
 
 *Opened on project version 1.5.0; closed on 1.6.0.*
 

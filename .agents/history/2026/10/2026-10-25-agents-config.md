@@ -1,9 +1,13 @@
 ---
-name: Agents Config Task
+name: 2026-10-25 Agents Config
 description: Record of the agents block (model and token, global by default) that resolves against MCAgents' own agents.model and agents.token.
+tags:
+  - agents/history
+  - area/bukkit
+date: 2026-10-25
 ---
 
-# Task — Agents config
+# 2026-10-25 Agents Config
 
 *Opened on project version 1.2.0; closed on 1.3.0.*
 
