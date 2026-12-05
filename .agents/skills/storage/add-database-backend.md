@@ -1,12 +1,23 @@
 ---
 name: Add a Database Backend
 description: Add an IMembershipDatabase storage backend with its driver, database.type branch, config block and test.
+tags:
+  - agents/skill
+  - area/storage
+related:
+  - "[[membership-model]]"
+  - "[[module-boundaries]]"
+updated: 2026-12-05
 ---
 
 # Add a Database Backend
 
 Four backends exist: SQLite (default), MySQL, PostgreSQL, and MongoDB. A fifth is added the
 same way, and the contract it implements is `IMembershipDatabase` in `api`.
+
+## When to Use
+
+- A new `database.type` value backed by `IMembershipDatabase` is needed.
 
 ## 1. Implement the contract
 
@@ -25,7 +36,7 @@ implementing every method of `IMembershipDatabase`:
 Every method returns a `CompletableFuture` and must never block the server thread. The
 account key is always the **pair** `(accountType, accountUuid)` — never the account UUID
 alone, because the type namespace is open
-([`membership-model.md`](../../wiki/domain/membership-model.md)).
+([[membership-model|The Membership Model]]).
 
 For a SQL store, extend `database/jdbc/AbstractJdbcMembershipDatabase` instead of
 implementing the contract from scratch: pass it a HikariCP `DataSource` from the
@@ -69,7 +80,12 @@ from. The engine's copy is the one that ships.
 
 ## 6. Propagate
 
-In the same commit: [`repository-map.md`](../../wiki/context/repository-map.md),
-[`../../../wiki/information/architecture.md`](../../../wiki/information/architecture.md),
-[`../../../wiki/information/configuration.md`](../../../wiki/information/configuration.md),
+In the same commit: [[repository-map|Repository Map]],
+`wiki/information/architecture.md`,
+`wiki/information/configuration.md`,
 and the database list in `README.md`.
+
+## Related
+
+- [[membership-model|The Membership Model]]
+- [[module-boundaries|Module Boundaries]]
