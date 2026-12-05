@@ -40,7 +40,7 @@ is in [[repository-map|Repository Map]].
 * **Version catalog** at `gradle/libs.versions.toml`. Module dependency versions are
   currently declared inline in each `build.gradle`; follow the file you are editing rather
   than converting one module in isolation.
-* **Tests are JUnit 5** under `src/test/java`, mirroring the main package. Every platform
+* **Tests are JUnit Jupiter (`6.1.0` in `api/build.gradle`)** under `src/test/java`, mirroring the main package. Every platform
   module and the engine carry a structure test asserting the entry point wiring.
 
 ## What must not be introduced

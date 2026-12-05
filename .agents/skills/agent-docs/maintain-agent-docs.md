@@ -30,7 +30,7 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcmembership.
 | `.agents/architecture/` | Repository map and module boundaries. |
 | `.agents/integrations/` | MCAgents and server flavour reflection bindings. |
 | `.agents/conventions/` | Code conventions and prohibitions. |
-| `.agents/build/` | Gradle build, tests and publishing. |
+| `.agents/gradle/` | Gradle build, tests and publishing. |
 | `.agents/ci/` | GitHub Actions workflows. |
 | `.agents/membership/` | The membership domain model. |
 | `.agents/skills/` | Procedures, one per file. |

@@ -44,4 +44,4 @@ Publish a new `MCMembership` version by merging a `release/{version}` pull reque
 ## Related
 
 - [[release-workflows|Release Workflows]]
-- [[build-and-test|Build and Test mcmembership]]
+- [[gradle-build|Gradle Build and Test]]
