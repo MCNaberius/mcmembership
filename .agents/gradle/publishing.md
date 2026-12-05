@@ -3,7 +3,7 @@ name: Publishing
 description: Which mcmembership modules publish to GitHub Packages, which jar is distributed, and what the engine shading must preserve.
 tags:
   - agents/domain
-  - area/build
+  - area/gradle
 related:
   - "[[module-boundaries]]"
   - "[[gradle-build]]"

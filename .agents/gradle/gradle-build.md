@@ -3,7 +3,7 @@ name: Gradle Build and Test
 description: Wrapper commands, build credentials, build outputs, existing tests and pre-commit checks for mcmembership.
 tags:
   - agents/domain
-  - area/build
+  - area/gradle
 related:
   - "[[publishing]]"
   - "[[reflection-integration]]"
