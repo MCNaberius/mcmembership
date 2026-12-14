@@ -1,13 +1,10 @@
 ---
-name: Bind a Reflective Type
+name: bind-reflective-type
 description: Reach a new MCAgents or server flavour type by runtime reflection without adding it to the build.
-tags:
-  - agents/skill
-  - area/integrations
-related:
-  - "[[reflection-integration]]"
-  - "[[add-ai-tool]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/integrations
+  related: "reflection-integration add-ai-tool"
+  updated: "2026-12-14"
 ---
 
 # Bind a Reflective Type
@@ -34,4 +31,4 @@ binding must keep, are in [[reflection-integration|Reflection Integration]].
 ## Related
 
 - [[reflection-integration|Reflection Integration]]
-- [[add-ai-tool|Add an AI Tool]]
+- [Add an AI Tool](../add-ai-tool/SKILL.md)

@@ -1,13 +1,10 @@
 ---
-name: Add a Database Backend
+name: add-database-backend
 description: Add an IMembershipDatabase storage backend with its driver, database.type branch, config block and test.
-tags:
-  - agents/skill
-  - area/storage
-related:
-  - "[[membership-model]]"
-  - "[[module-boundaries]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/storage
+  related: "membership-model module-boundaries"
+  updated: "2026-12-14"
 ---
 
 # Add a Database Backend
