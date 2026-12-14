@@ -5,8 +5,8 @@ tags:
   - agents/domain
   - area/integrations
 related:
-  - "[[bind-reflective-type]]"
-  - "[[add-ai-tool]]"
+  - "[Bind a Reflective Type](../skills/bind-reflective-type/SKILL.md)"
+  - "[Add an AI Tool](../skills/add-ai-tool/SKILL.md)"
   - "[[0001-bind-agents-and-platform-by-reflection]]"
 source-paths:
   - bukkit/src/main/java/io/github/mcnaberius/bukkit/agents/
@@ -67,4 +67,4 @@ marker class or a method signature ships with the test that would have caught th
 
 ## When you must name a new type
 
-Follow [[bind-reflective-type|Bind a Reflective Type]].
+Follow [Bind a Reflective Type](../skills/bind-reflective-type/SKILL.md).

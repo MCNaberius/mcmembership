@@ -6,7 +6,7 @@ tags:
   - area/agent-docs
 date: 2026-12-05
 related:
-  - "[[maintain-agent-docs]]"
+  - "[Maintain Agent Docs](../../../skills/maintain-agent-docs/SKILL.md)"
 ---
 
 # 2026-12-05 Update Agent Docs
@@ -36,5 +36,5 @@ The agent docs moved from the `index/`, `rules/`, `wiki/` and `memory/` folders 
 
 ## Agent Docs Updated
 
-- [[maintain-agent-docs]]: created.
+- [Maintain Agent Docs](../../../skills/maintain-agent-docs/SKILL.md): created.
 - [[project-status]]: created.

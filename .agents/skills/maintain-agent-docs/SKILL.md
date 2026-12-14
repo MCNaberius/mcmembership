@@ -1,14 +1,10 @@
 ---
-name: Maintain Agent Docs
+name: maintain-agent-docs
 description: How the agent docs of mcmembership are organized and how to keep them current after every task in this repository.
-tags:
-  - agents/skill
-  - area/agent-docs
-related:
-  - "[[project-status]]"
-  - "[[open-work]]"
-  - "[[history-index]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/agent-docs
+  related: "project-status open-work history-index"
+  updated: "2026-12-14"
 ---
 
 # Maintain Agent Docs
@@ -33,7 +29,7 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcmembership.
 | `.agents/gradle/` | Gradle build, tests and publishing. |
 | `.agents/ci/` | GitHub Actions workflows. |
 | `.agents/membership/` | The membership domain model. |
-| `.agents/skills/` | Procedures, one per file. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/` | `history-index.md` and `{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md`. |
 | `.agents/decisions/` | `decisions-index.md` and `{NNNN}-{slug}.md`. |

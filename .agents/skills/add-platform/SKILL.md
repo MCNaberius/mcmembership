@@ -1,13 +1,10 @@
 ---
-name: Add a Platform
+name: add-platform
 description: Add or change a server platform module with its entry point, scheduler, detection marker and engine wiring.
-tags:
-  - agents/skill
-  - area/platforms
-related:
-  - "[[module-boundaries]]"
-  - "[[reflection-integration]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/platforms
+  related: "module-boundaries reflection-integration"
+  updated: "2026-12-14"
 ---
 
 # Add a Platform

@@ -71,9 +71,9 @@ API to a module to reach one class; reach it reflectively instead, per
 
 ## Adding a module
 
-A new platform follows [[add-platform|Add a Platform]];
+A new platform follows [Add a Platform](../skills/add-platform/SKILL.md);
 a new database backend follows
-[[add-database-backend|Add a Database Backend]]. A
+[Add a Database Backend](../skills/add-database-backend/SKILL.md). A
 new module is registered in `settings.gradle` and stated in
 [[repository-map|Repository Map]] and
 `wiki/information/architecture.md` in the

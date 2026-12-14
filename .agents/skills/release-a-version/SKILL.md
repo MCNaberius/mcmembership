@@ -1,14 +1,10 @@
 ---
-name: Release a Version
+name: release-a-version
 description: Cut a mcmembership release through a release/{version} branch, the project-version bump and a changelog under wiki/logs.
-tags:
-  - agents/skill
-  - area/release
-related:
-  - "[[release-workflows]]"
-  - "[[gradle-build]]"
-  - "[[publishing]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/release
+  related: "release-workflows gradle-build publishing"
+  updated: "2026-12-14"
 ---
 
 # Release a Version

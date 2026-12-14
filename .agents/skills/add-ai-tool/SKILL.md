@@ -1,13 +1,10 @@
 ---
-name: Add an AI Tool
+name: add-ai-tool
 description: Add a read-only MCAgents AI tool to the tools module and register it with its permission node.
-tags:
-  - agents/skill
-  - area/tools
-related:
-  - "[[reflection-integration]]"
-  - "[[module-boundaries]]"
-updated: 2026-12-05
+metadata:
+  tags: agents/skill area/tools
+  related: "reflection-integration module-boundaries"
+  updated: "2026-12-14"
 ---
 
 # Add an AI Tool
