@@ -22,7 +22,7 @@ Resolve MCAgents and the platform marker classes at runtime with reflection. Eve
 
 ## Consequences
 
-No MCAgents artifact is on the build. A new bound type follows [[bind-reflective-type]] and ships with a test.
+No MCAgents artifact is on the build. A new bound type follows [Bind a Reflective Type](../skills/bind-reflective-type/SKILL.md) and ships with a test.
 
 ## Evidence
 

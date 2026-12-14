@@ -67,12 +67,12 @@ updated: 2026-12-05
 
 ## Skills
 
-- [Add a Database Backend](.agents/skills/storage/add-database-backend.md): new `database.type`
-- [Add a Platform](.agents/skills/platforms/add-platform.md): new or changed platform module
-- [Add an AI Tool](.agents/skills/tools/add-ai-tool.md): new MCAgents tool
-- [Bind a Reflective Type](.agents/skills/integrations/bind-reflective-type.md): reach a new type by reflection
-- [Release a Version](.agents/skills/release/release-a-version.md): cut a `release/{version}` branch
-- [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md): keep these docs current
+- [Add a Database Backend](.agents/skills/add-database-backend/SKILL.md): new `database.type`
+- [Add a Platform](.agents/skills/add-platform/SKILL.md): new or changed platform module
+- [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): new MCAgents tool
+- [Bind a Reflective Type](.agents/skills/bind-reflective-type/SKILL.md): reach a new type by reflection
+- [Release a Version](.agents/skills/release-a-version/SKILL.md): cut a `release/{version}` branch
+- [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
 
 ## State and History
 
@@ -85,4 +85,4 @@ updated: 2026-12-05
 ## Working Rules
 
 - Before starting a task, read Project Status and Open Work.
-- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/agent-docs/maintain-agent-docs.md).
+- After changing the repository, update the affected `.agents/` files and add a history entry, as described in [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md).
