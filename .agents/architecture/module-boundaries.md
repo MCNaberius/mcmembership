@@ -39,7 +39,7 @@ Dependencies point left only. `tools` depends on `api` alone.
 | Module | Contains | Must not contain |
 |---|---|---|
 | `api` | Interfaces and immutable models: `Membership`, `AccountTypes`, `IMembershipDatabase`, `account/MembershipAccountSource`. | Any Bukkit type, any database driver, any logic. It is the surface other plugins compile against. |
-| `common` | Business logic: `MCMembershipManager`, `MCMembershipProvider`, the four `IMembershipDatabase` backends and the central backend. | Any Bukkit type. It must stay runnable off a server. |
+| `common` | Business logic: `MCMembershipProvider`, the four `IMembershipDatabase` backends and the central backend. | Any Bukkit type. It must stay runnable off a server. |
 | `tools` | Pure-Java MCAgents AI tools and the reflective `AITool` adapter. | Any Bukkit type or MCAgents type at compile time. |
 | `bukkit` | The shared Bukkit layer: bootstrap, `/membership` command and GUI, scheduler abstraction, MCAgents registration, config readers. | Paper-only or Folia-only API. It compiles against plain `spigot-api`. |
 | `platforms/engine` | Platform detection, the Folia scheduler, `plugin.yml`, `config.yml` and the one distributed jar. | Logic duplicated from a module it bundles. |

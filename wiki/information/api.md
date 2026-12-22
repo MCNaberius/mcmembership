@@ -171,9 +171,9 @@ import java.util.UUID;
 
 UUID playerUuid = player.getUniqueId();
 
-provider.hasActiveMembership(AccountTypes.PLAYER, playerUuid.toString(), "vip")
-        .thenAccept(isVip -> {
-            if (isVip) {
+provider.getAccountMemberships(AccountTypes.PLAYER, playerUuid.toString())
+        .thenAccept(memberships -> {
+            if (memberships.stream().anyMatch(m -> m.type().equalsIgnoreCase("vip"))) {
                 // grant the VIP perk for this player
             }
         });
@@ -231,17 +231,6 @@ provider.revokeMembership(AccountTypes.PLAYER, playerUuid.toString(), "vip")
 
 <details>
 <summary><strong>Full <code>MCMembershipProvider</code> method reference</strong></summary>
-
-<details>
-<summary><code>hasActiveMembership(String accountType, String accountUuid, String type)</code></summary>
-
-- **Description**: Checks whether the account has an active membership of the given type.
-- **Parameters**:
-    - `accountType`: The account type (`"player"` for players; see section 4).
-    - `accountUuid`: The account UUID for that type, the player UUID for players.
-    - `type`: The membership type (e.g., `"vip"`).
-- **Return Type**: `CompletableFuture<Boolean>`
-</details>
 
 <details>
 <summary><code>getAccountMemberships(String accountType, String accountUuid)</code></summary>
@@ -317,8 +306,8 @@ public class RankListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         UUID accountUuid = event.getPlayer().getUniqueId();
-        provider.hasActiveMembership(AccountTypes.PLAYER, accountUuid.toString(), "vip")
-                .thenAccept(isVip -> { /* apply or clear the rank */ });
+        provider.getAccountMemberships(AccountTypes.PLAYER, accountUuid.toString())
+                .thenAccept(memberships -> { /* apply or clear the rank */ });
     }
 
     @EventHandler
@@ -425,7 +414,8 @@ public class ClanPerkService {
 
     /** Gate a perk (e.g. a bigger land claim) behind the clan's membership. */
     public void applyLandBonus(UUID clanUuid) {
-        provider.hasActiveMembership(ACCOUNT_TYPE_CLAN, clanUuid.toString(), "premium")
+        provider.getAccountMemberships(ACCOUNT_TYPE_CLAN, clanUuid.toString())
+                .thenApply(memberships -> memberships.stream().anyMatch(m -> m.type().equals("premium")))
                 .thenAccept(isPremium -> { /* raise or reset the claim limit */ });
     }
 }

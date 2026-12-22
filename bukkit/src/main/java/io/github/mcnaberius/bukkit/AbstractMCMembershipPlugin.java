@@ -13,7 +13,6 @@ import io.github.mcnaberius.bukkit.gui.MembershipGuiListener;
 import io.github.mcnaberius.bukkit.scheduler.PlatformScheduler;
 import io.github.mcnaberius.bukkit.scheduler.PlatformTask;
 import io.github.mcnaberius.bukkit.scheduler.Schedulers;
-import io.github.mcnaberius.common.MCMembershipManager;
 import io.github.mcnaberius.common.MCMembershipProvider;
 import io.github.mcnaberius.tools.CheckMyMembershipTool;
 import io.github.mcnaberius.tools.GetMyMembershipsTool;
@@ -39,11 +38,6 @@ import java.util.logging.Logger;
  * </p>
  */
 public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
-
-    /**
-     * Manager for handling core membership data, caching, and interactions.
-     */
-    private MCMembershipManager manager;
 
     /**
      * Provider serving as the primary API entry point for memberships.
@@ -108,9 +102,7 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
             return;
         }
 
-        // Initialize Manager and Provider
-        this.manager = new MCMembershipManager(database);
-        this.provider = new MCMembershipProvider(this.manager, database);
+        this.provider = new MCMembershipProvider(database);
 
         // Bind memberships to the player account and register the join and quit
         // cache lifecycle for that binding.
@@ -134,7 +126,7 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
         // scheduler appropriate for the running platform.
         long pruneMinutes = Math.max(1L, getConfig().getLong("cache.prune_interval_minutes", 5L));
         long pruneMillis = pruneMinutes * 60_000L;
-        this.pruneTask = Schedulers.runAsyncAtFixedRate(this.manager::pruneExpired, pruneMillis, pruneMillis);
+        this.pruneTask = Schedulers.runAsyncAtFixedRate(this.provider::pruneExpired, pruneMillis, pruneMillis);
 
         logger.info("MCMembership Plugin has been successfully enabled!");
     }
@@ -146,7 +138,7 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
      * @return the account source every membership lookup goes through
      */
     private MembershipAccountSource bindAccountSource() {
-        return MembershipAccountBinder.bind(this, this.provider, this.manager);
+        return MembershipAccountBinder.bind(this, this.provider);
     }
 
     /**
@@ -200,14 +192,6 @@ public abstract class AbstractMCMembershipPlugin extends JavaPlugin {
      */
     public String getAgentsToken() {
         return this.agentsSettings.resolveToken(new MCAgentsGlobal());
-    }
-
-    /**
-     * Gets the MCMembershipManager instance.
-     * @return The active MCMembershipManager.
-     */
-    public MCMembershipManager getManager() {
-        return this.manager;
     }
 
     /**

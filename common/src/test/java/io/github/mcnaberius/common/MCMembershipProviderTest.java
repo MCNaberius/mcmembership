@@ -15,10 +15,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Verifies {@link MCMembershipManager#pruneExpired()} evicts cached accounts
+ * Verifies {@link MCMembershipProvider#pruneExpired()} evicts cached accounts
  * whose memberships have expired while leaving still-valid accounts cached.
  */
-class MCMembershipManagerPruneTest {
+class MCMembershipProviderTest {
 
     private static final String PLAYER = "player";
 
@@ -34,27 +34,27 @@ class MCMembershipManagerPruneTest {
         database.put(permanentUuid, new Membership(PLAYER, permanentUuid, "vip",
                 null, Instant.now()));
 
-        MCMembershipManager manager = new MCMembershipManager(database);
+        MCMembershipProvider provider = new MCMembershipProvider(database);
 
         // Warm both accounts into the cache (one DB read each).
-        manager.fetchAccountMemberships(PLAYER, expiringUuid).join();
-        manager.fetchAccountMemberships(PLAYER, permanentUuid).join();
+        provider.getAccountMemberships(PLAYER, expiringUuid).join();
+        provider.getAccountMemberships(PLAYER, permanentUuid).join();
         assertEquals(1, database.callCount(expiringUuid));
         assertEquals(1, database.callCount(permanentUuid));
 
         // Second lookups are served from cache — no additional DB reads.
-        manager.fetchAccountMemberships(PLAYER, expiringUuid).join();
-        manager.fetchAccountMemberships(PLAYER, permanentUuid).join();
+        provider.getAccountMemberships(PLAYER, expiringUuid).join();
+        provider.getAccountMemberships(PLAYER, permanentUuid).join();
         assertEquals(1, database.callCount(expiringUuid));
         assertEquals(1, database.callCount(permanentUuid));
 
         // Let account A's membership lapse, then prune.
         Thread.sleep(300);
-        manager.pruneExpired();
+        provider.pruneExpired();
 
         // Expired account is re-read from the database; permanent one stays cached.
-        manager.fetchAccountMemberships(PLAYER, expiringUuid).join();
-        manager.fetchAccountMemberships(PLAYER, permanentUuid).join();
+        provider.getAccountMemberships(PLAYER, expiringUuid).join();
+        provider.getAccountMemberships(PLAYER, permanentUuid).join();
         assertEquals(2, database.callCount(expiringUuid));
         assertEquals(1, database.callCount(permanentUuid));
     }

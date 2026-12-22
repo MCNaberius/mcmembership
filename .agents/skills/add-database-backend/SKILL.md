@@ -69,7 +69,7 @@ Add the section to `platforms/engine/src/main/resources/config.yml`.
 
 * `./gradlew build` passes.
 * A test covers the new backend's mapping and expiry handling, in the style of
-  `MCMembershipManagerPruneTest`.
+  `MCMembershipProviderTest`.
 * The plugin still enables with `database.type: sqlite` untouched — the default must not
   change as a side effect.
 

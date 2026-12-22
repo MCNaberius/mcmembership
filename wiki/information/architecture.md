@@ -10,7 +10,7 @@ and installs the matching scheduler.
 | Module | Gradle path | Published | Responsibility |
 | --- | --- | --- | --- |
 | `api` | `:api` | Yes (`io.github.mcnaberius:api`) | Core interfaces and immutable data models, including the `AccountTypes` constants and the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
-| `common` | `:common` | Yes (`io.github.mcnaberius:common`) | Business logic: the `MCMembershipManager` cache and state, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
+| `common` | `:common` | Yes (`io.github.mcnaberius:common`) | Business logic: the `MCMembershipProvider` with its cache, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
 | `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Implements a local mirror of the MCAgents `AITool` contract and reaches MCAgents only through a reflective proxy. Shaded by the engine. See [AI tools](ai-tools.md). |
 | `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:bukkit`) | Shared Bukkit layer: the abstract plugin bootstrap, the player cache listener, the `/membership` command and GUI, and the scheduler abstraction. Compiled against the plain Spigot API. |
 | `platforms/engine` | `:platforms:engine` | No | The only distributed artifact. Detects the server at enable time, installs the matching scheduler, holds `plugin.yml` and `config.yml`, and shades the shared modules into one `MCMembership` jar. |
@@ -86,7 +86,7 @@ exposes the result as `getAgentsModel()` and `getAgentsToken()` — see
 
 ## Caching and persistence
 
-`MCMembershipManager` holds membership state in a `ConcurrentHashMap` based cache and prunes
+`MCMembershipProvider` holds membership state in a `ConcurrentHashMap` based cache and prunes
 expired entries on a periodic schedule (`cache.prune_interval_minutes`) to keep database load
 low. Persistence goes through the `IMembershipDatabase` abstraction, with interchangeable
 SQLite, MySQL, PostgreSQL, MongoDB and central-server backends selected by `database.type` in

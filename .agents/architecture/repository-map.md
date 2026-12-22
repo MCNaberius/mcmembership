@@ -36,7 +36,7 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 | Path | What it holds |
 |---|---|
 | `api/` | `Membership`, `AccountTypes`, `IMembershipDatabase`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
-| `common/` | `MCMembershipManager` (cache and state), `MCMembershipProvider`, the backends under `database/{sqlite,mysql,postgresql,mongodb}/`, the SQL base `database/jdbc/AbstractJdbcMembershipDatabase` with `SharedAccounts` (the shared `accounts` table), and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (`CentralHttpClient` transport, `CentralMembershipJson` wire shape). Published. |
+| `common/` | `MCMembershipProvider` (cache and public operations), the backends under `database/{sqlite,mysql,postgresql,mongodb}/`, the SQL base `database/jdbc/AbstractJdbcMembershipDatabase` with `SharedAccounts` (the shared `accounts` table), and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (`CentralHttpClient` transport, `CentralMembershipJson` wire shape). Published. |
 | `tools/` | Pure-Java MCAgents AI tools: `PluginTool`, `AbstractMembershipTool`, `GetMyMembershipsTool`, `CheckMyMembershipTool`, `ToolCaller`, `MembershipToolPort`, `MCAgentsToolAdapter`. Shaded by the engine, not published. |
 | `bukkit/` | `AbstractMCMembershipPlugin` (lifecycle and wiring, `bindAccountSource()`), `MembershipAccountBinder`, `MCMembershipPlayerListener` (join warms, quit evicts), `database/MembershipDatabaseFactory` (`database.type` to backend), `commands/` (`MembershipCommand`, `MembershipPermissions`), `gui/`, `agents/` (`MCAgentsToolRegistrar`, `BukkitMembershipToolPort`, `MCAgentsGlobal`), `scheduler/`, `util/SkullTextures`, `config/` (`MembershipTypeTextures`, `AgentsSettings`). Published. |
 | `platforms/engine` | `MCMembershipEnginePlugin`: flavour detection and scheduler installation, `FoliaPlatformScheduler`, `plugin.yml`, `config.yml`, and the one distributed jar. |
@@ -52,7 +52,7 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 
 * **Runtime:** `MCMembershipEnginePlugin` in the universal jar. It detects the flavour,
   then runs the shared bootstrap in `AbstractMCMembershipPlugin`: config load, database
-  construction, manager and provider creation, account binding, `/membership`
+  construction, provider creation, account binding, `/membership`
   registration, MCAgents tool registration and cache prune scheduling.
 * **For other plugins:** `MCMembershipProvider`, reached through the plugin instance, plus
   `getAccountSource()` for the account type and UUID this server keys by. The compile

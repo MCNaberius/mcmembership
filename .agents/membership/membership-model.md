@@ -11,12 +11,12 @@ source-paths:
   - api/
   - common/
   - bukkit/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # The Membership Model
 
-Memberships are keyed by an account type and UUID pair, expire by `endedTime`, and are cached by `MCMembershipManager`.
+Memberships are keyed by an account type and UUID pair, expire by `endedTime`, and are cached by `MCMembershipProvider`.
 
 ## A membership is keyed by a pair
 
@@ -68,19 +68,19 @@ membership whose head texture happens to differ. One account holds several types
 `endedTime` is an `Instant`, and **null means permanent**. An expired membership is not
 deleted: `archiveMembership` moves it to the archive store and removes it from the active
 one, so history survives. Anything that reports "active" filters by `endedTime`, and
-`MCMembershipManager.pruneExpired()` drops expired entries from the cache on the schedule
+`MCMembershipProvider.pruneExpired()` drops expired entries from the cache on the schedule
 set by `cache.prune_interval_minutes`.
 
 ## The cache
 
-`MCMembershipManager` holds a `ConcurrentHashMap` of active memberships per account, with:
+`MCMembershipProvider` holds a `ConcurrentHashMap` of active memberships per account, with:
 
-* `fetchAccountMemberships` — read through the cache, populating on a miss;
+* `getAccountMemberships` — read through the cache, populating on a miss;
 * `grantMembership` / `revokeMembership` — write through to the database and invalidate;
-* `invalidateCache(accountType, accountUuid)` — one account; `clearCache()` — all;
+* `invalidateCache(accountType, accountUuid)` — one account;
 * `pruneExpired()` — periodic eviction.
 
-Anything that mutates membership state goes through the manager. Writing to an
+Anything that mutates membership state goes through the provider. Writing to an
 `IMembershipDatabase` directly leaves the cache serving stale data to the GUI and to every
 API consumer.
 

@@ -51,7 +51,7 @@ A build needs none. `./gradlew publish` reads `GITHUB_ACTOR` and `GITHUB_TOKEN`
 ## The tests that exist
 
 * `api`: `MembershipAccountSourceTest`.
-* `common`: `MCMembershipManagerPruneTest` (cache eviction of expired memberships),
+* `common`: `MCMembershipProviderTest` (cache eviction of expired memberships),
   `MCMembershipCentralTest` (the central backend against a local HTTP stub),
   `SharedAccountsTest` and `MCMembershipSQLiteSharedAccountsTest` (the shared `accounts`
   table).
