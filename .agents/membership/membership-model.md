@@ -42,7 +42,7 @@ that is not lower-case snake_case of at most 50 characters.
 ## Which account
 
 **Every player's memberships belong to the player.** `MembershipAccountSource` in `api`
-carries both halves of the key, and `AbstractMCMembershipPlugin.bindAccountSource()` binds
+carries both halves of the key, and `MCMembershipPlugin` binds
 `MembershipAccountSource.players()` **once, at enable time**:
 
 | Account type | Account UUID | Warmed / evicted on | Listener |

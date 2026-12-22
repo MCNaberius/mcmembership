@@ -6,7 +6,6 @@ tags:
   - area/conventions
 related:
   - "[[module-boundaries]]"
-  - "[[reflection-integration]]"
   - "[[membership-model]]"
 source-paths:
   - build.gradle
@@ -22,7 +21,7 @@ is in [[repository-map|Repository Map]].
 ## Conventions the codebase follows
 
 * **Package root `io.github.mcnaberius`**, then the module name: `api`, `common`, `tools`,
-  `bukkit`, `engine`. The central backend is the one
+  `bukkit`. The central backend is the one
   exception and lives under `io.github.mcnaberius.mcmembership.common.central`. A new
   package carries a `package-info.java`, as every existing one does.
 * **Java 25**, provisioned by the Gradle toolchain. Do not lower the toolchain to make a
@@ -39,9 +38,8 @@ is in [[repository-map|Repository Map]].
 
 ## What must not be introduced
 
-* No compile dependency on MCIdentity or MCAgents, and no second server API in a module.
-  See [[reflection-integration|Reflection Integration]] and
-  [[module-boundaries|Module Boundaries]].
+* No compile dependency on MCIdentity or MCAgents, no second server API in a module, and no
+  copy of code MCLibs has. See [[module-boundaries|Module Boundaries]].
 * No switch over account types and no key by account UUID alone. See
   [[membership-model|The Membership Model]].
 * No credentials, tokens or server paths committed. `GITHUB_ACTOR` and

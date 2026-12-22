@@ -16,7 +16,7 @@ updated: 2026-12-05
 ## Tech Stack
 
 - Java 25 toolchain, Gradle wrapper (Groovy DSL), the `io.github.mcengine.build-logic` convention plugin, Shadow for the engine jar.
-- Server API 26.3: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
+- Server API 26.3, `spigot-api`; the MCLibs libraries from GitHub Packages.
 - Storage: SQLite, MySQL, PostgreSQL, MongoDB, plus a central server backend.
 - JUnit tests in every module.
 
@@ -26,22 +26,22 @@ updated: 2026-12-05
 |------|---------|
 | `api/` | Published contracts and models. |
 | `common/` | Membership manager, provider, database backends, central backend. |
-| `tools/` | MCAgents AI tools, bound reflectively. |
-| `bukkit/` | Shared Bukkit layer: bootstrap, command, GUI, scheduler, config. |
-| `platforms/engine/` | Platform detection, `plugin.yml`, `config.yml` and the one distributed jar. |
+| `tools/` | MCAgents AI tools. |
+| `bukkit/` | The plugin on every server: entry point, command, GUI, config. |
+| `platforms/engine/` | `plugin.yml`, `config.yml` and the one distributed jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
 
 ## Key Boundaries
 
 - Dependencies point one way, from the engine down to `api`: [Module Boundaries](.agents/architecture/module-boundaries.md).
-- MCAgents and the server flavour are bound by reflection and never compiled against: [Reflection Integration](.agents/integrations/reflection-integration.md).
+- Shared code comes from MCLibs and is never copied or shaded; MCAgents is never compiled against: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Accounts are keyed by the pair of account type and UUID; the type namespace is open: [The Membership Model](.agents/membership/membership-model.md).
 - Only `api`, `common` and `bukkit` are published: [Publishing](.agents/gradle/publishing.md).
 
 ## External Integrations
 
-- MCAgents (optional) is reached by reflection: [Reflection Integration](.agents/integrations/reflection-integration.md).
+- MCLibs (`MCEngine/plugin-libs`, required) provides the shared code, and MCAgents (optional) the AI, through the MCLibs `AgentService`: [Decision 0007](.agents/decisions/0007-shared-code-from-mclibs.md).
 - MCMultiverse and MCRealm share the `accounts` table and are soft dependencies: [The Membership Model](.agents/membership/membership-model.md).
 - MCEngine shared workflows and the `io.github.mcengine.build-logic` Gradle plugin: [Gradle Build and Test](.agents/gradle/gradle-build.md), [Release Workflows](.agents/ci/release-workflows.md).
 
@@ -53,10 +53,9 @@ updated: 2026-12-05
 - [Module Boundaries](.agents/architecture/module-boundaries.md): modules, direction, compile scopes
 - [Repository Conventions](.agents/conventions/repository-conventions.md): conventions and prohibitions
 
-### Domain and Integrations
+### Domain
 
 - [The Membership Model](.agents/membership/membership-model.md): account keys, expiry, cache
-- [Reflection Integration](.agents/integrations/reflection-integration.md): MCAgents and platform detection
 
 ### Build and CI
 
@@ -67,9 +66,7 @@ updated: 2026-12-05
 ## Skills
 
 - [Add a Database Backend](.agents/skills/add-database-backend/SKILL.md): new `database.type`
-- [Add a Platform](.agents/skills/add-platform/SKILL.md): new server flavour
 - [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): new MCAgents tool
-- [Bind a Reflective Type](.agents/skills/bind-reflective-type/SKILL.md): reach a new type by reflection
 - [Release a Version](.agents/skills/release-a-version/SKILL.md): cut a `release/{version}` branch
 - [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
 

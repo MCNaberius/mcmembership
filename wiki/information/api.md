@@ -73,7 +73,10 @@ dependencies {
     // MCMembership — provided by the server at runtime, so compileOnly only.
     compileOnly 'io.github.mcnaberius:mcmembership-api:1.7.0'      // interfaces & models
     compileOnly 'io.github.mcnaberius:mcmembership-common:1.7.0'   // MCMembershipProvider + data layer
-    compileOnly 'io.github.mcnaberius:mcmembership-bukkit:1.7.0'   // shared plugin bootstrap
+    compileOnly 'io.github.mcnaberius:mcmembership-bukkit:1.7.0'   // the plugin class
+
+    // MCLibs — the AccountTypes constants. Its packages are in MCEngine/plugin-libs.
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.1.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
@@ -106,18 +109,17 @@ depend: [MCMembership]        # use softdepend if MCMembership is optional
 All membership data flows through
 `io.github.mcnaberius.common.MCMembershipProvider`. Unlike a static singleton,
 the provider is owned by the running plugin and reached through the Bukkit plugin
-manager. Cast the plugin to the shared
-`io.github.mcnaberius.bukkit.AbstractMCMembershipPlugin` base so your code works
-identically on SpigotMC, PaperMC, and Folia:
+manager. The plugin class, `io.github.mcnaberius.bukkit.MCMembershipPlugin`, is the
+same on SpigotMC, PaperMC, and Folia:
 
 ```java
-import io.github.mcnaberius.bukkit.AbstractMCMembershipPlugin;
+import io.github.mcnaberius.bukkit.MCMembershipPlugin;
 import io.github.mcnaberius.common.MCMembershipProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
 Plugin raw = Bukkit.getPluginManager().getPlugin("MCMembership");
-if (!(raw instanceof AbstractMCMembershipPlugin membership)) {
+if (!(raw instanceof MCMembershipPlugin membership)) {
     // MCMembership is not loaded — do not touch the API.
     return;
 }

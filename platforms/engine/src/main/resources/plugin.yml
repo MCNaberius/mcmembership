@@ -1,10 +1,12 @@
 name: ${name}
 version: ${version}
-main: io.github.mcnaberius.engine.MCMembershipEnginePlugin
+main: io.github.mcnaberius.bukkit.MCMembershipPlugin
 api-version: '1.20'
 folia-supported: true
 author: MCNaberius
 description: A universal plugin for SpigotMC, PaperMC, and Folia
+# MCLibs holds the code MCEngine family plugins share.
+depend: [MCLibs]
 # Memberships belong to the player account. MCAgents is optional: declared
 # soft so that it still loads before this plugin when it is installed, and
 # the read-only membership AI tools register with it.

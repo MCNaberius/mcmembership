@@ -46,7 +46,7 @@ class MembershipCacheListenerTest {
         // A consumer keying its own memberships must be able to ask which
         // binding this server uses rather than hard-coding it.
         assertEquals(MembershipAccountSource.class,
-                AbstractMCMembershipPlugin.class.getMethod("getAccountSource").getReturnType());
+                MCMembershipPlugin.class.getMethod("getAccountSource").getReturnType());
     }
 
     /**

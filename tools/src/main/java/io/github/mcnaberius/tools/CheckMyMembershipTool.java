@@ -1,5 +1,6 @@
 package io.github.mcnaberius.tools;
 
+import io.github.mcengine.mclibs.common.agent.ToolArguments;
 import io.github.mcnaberius.api.model.Membership;
 
 import java.time.Clock;
@@ -60,14 +61,14 @@ public final class CheckMyMembershipTool extends AbstractMembershipTool {
 
     @Override
     Optional<String> validate(Map<String, Object> arguments) {
-        return type(arguments).isEmpty()
+        return ToolArguments.text(arguments, TYPE_ARGUMENT).isEmpty()
                 ? Optional.of("Error: Missing 'type'. Name the membership type to check, for example vip.")
                 : Optional.empty();
     }
 
     @Override
     String answer(Map<String, Object> arguments, String accountType, List<Membership> active) {
-        String type = type(arguments).orElseThrow();
+        String type = ToolArguments.text(arguments, TYPE_ARGUMENT);
         Optional<Membership> match = active.stream()
                 .filter(m -> m.type().equalsIgnoreCase(type))
                 .findFirst();
@@ -80,14 +81,5 @@ public final class CheckMyMembershipTool extends AbstractMembershipTool {
                 : "Its active memberships are: "
                         + active.stream().map(Membership::type).collect(Collectors.joining(", ")) + ".";
         return "No. Your " + accountType + " account has no active '" + type + "' membership. " + others;
-    }
-
-    private static Optional<String> type(Map<String, Object> arguments) {
-        Object raw = arguments.get(TYPE_ARGUMENT);
-        if (raw == null) {
-            return Optional.empty();
-        }
-        String type = String.valueOf(raw).strip();
-        return type.isEmpty() ? Optional.empty() : Optional.of(type);
     }
 }

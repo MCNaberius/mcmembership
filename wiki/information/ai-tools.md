@@ -6,8 +6,7 @@ plain language — "am I still VIP?", "when does my membership run out?".
 
 MCAgents is **optional**. It is declared `softdepend`, so it loads first when it is there,
 and MCMembership runs exactly the same without it. Without MCAgents the server log shows one
-info line and the tools are simply absent; if MCAgents is installed but cannot be bound, one
-warning is logged and the plugin carries on without the tools.
+info line and the tools are simply absent. The tools need MCAgents 7.0.0 or newer.
 
 ## Who can use them
 
@@ -31,8 +30,7 @@ Error: Membership tools are only available to an in-game player.
 | `get_my_memberships` | none | Every active membership on your account, one per line, each with its expiry time (UTC) and the time left, or `permanent (never expires)`. |
 | `check_my_membership` | `type` (string, required), for example `vip` | Whether your account currently holds that membership type (matched case-insensitively) and, if so, when it expires. If it does not, the answer lists the types you do hold. |
 
-Both tools are listed under the MCAgents category `membership`, which MCMembership adds when
-MCAgents supports registering categories.
+Both tools are listed under the MCAgents category `membership`.
 
 Example answer from `get_my_memberships`:
 
@@ -55,16 +53,17 @@ Expired memberships are never reported, even if the cache has not pruned them ye
 
 ## How it is built
 
-The tools live in the pure-Java `tools` module and are shaded into the universal jar. They are
-bound to MCAgents by reflection, so building MCMembership needs no MCAgents artifact. The
-module layout is described in [Architecture](architecture.md).
+The tools live in the pure-Java `tools` module and are shaded into the universal jar. They
+implement the tool contract of the MCLibs plugin, which MCAgents runs, so building
+MCMembership needs no MCAgents artifact. The module layout is described in
+[Architecture](architecture.md).
 
 ## Permissions
 
-Every tool has a permission node. MCAgents 6.9.0 and later only offer a player the
+Every tool has a permission node. MCAgents only offers a player the
 tools they are OP for or hold the node of, so nobody spends tokens on a tool they cannot
-use, and they check the node again when the tool runs. The server caller is never
-restricted. Older MCAgents versions ignore the nodes.
+use, and it checks the node again when the tool runs. The server caller is never
+restricted.
 
 | Tool | Node | Default |
 |---|---|---|

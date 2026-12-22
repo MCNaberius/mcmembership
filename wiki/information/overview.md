@@ -7,8 +7,8 @@ player UUID. [MCIdentity](https://github.com/MCOriax/mcidentity) keeps one chara
 player wearing one profession at a time, so the profession worn never moves memberships and
 MCMembership does not read it.
 
-One universal jar is distributed. It detects the server at enable time and installs the
-matching scheduler, so there is no per-platform download to choose between.
+One universal jar is distributed, so there is no per-platform download to choose between. It
+needs the [MCLibs](https://github.com/MCEngine/plugin-libs) plugin.
 
 * **Platform:** [github.com](https://github.com)
 * **Organization:** [MCNaberius](https://github.com/MCNaberius)
@@ -18,7 +18,7 @@ matching scheduler, so there is no per-platform download to choose between.
 ## Features
 
 - **Multi-platform from one implementation.** SpigotMC, PaperMC, and Folia share the same
-  logic; only the scheduler differs, and the engine picks it at enable time.
+  logic; only the scheduler differs, and MCLibs picks it.
 - **Player accounts.** Memberships are keyed to the player UUID (account type `player`),
   loaded on join and evicted on quit.
 - **Open account types.** The account type is free-form, so another plugin can bind
@@ -35,13 +35,15 @@ matching scheduler, so there is no per-platform download to choose between.
   plugin is needed.
 - **Efficient caching.** A `ConcurrentHashMap` based cache with periodic eviction of
   expired entries keeps database load low.
-- **Four storage backends.** SQLite (default, local file), MySQL, PostgreSQL, and MongoDB.
+- **Five storage backends.** SQLite (default, local file), MySQL, PostgreSQL, MongoDB, and the
+  central server.
 
 ## Technical details
 
 - **Language:** Java 25
 - **Build system:** Gradle (Groovy DSL), multi-module
 - **Target platforms:** SpigotMC, PaperMC, and Folia on the `26.3.x` API line
+- **Required plugin:** MCLibs 0.1.0 or newer
 - **Optional dependency:** MCAgents, declared `softdepend`, for the read-only AI tools
 
 How the modules fit together is described in [`architecture.md`](architecture.md); what the

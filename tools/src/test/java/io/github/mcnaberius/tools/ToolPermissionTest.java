@@ -1,38 +1,38 @@
 package io.github.mcnaberius.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.Proxy;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Proves every tool names a permission node and that MCAgents can read it
- * through the adapter's proxy.
+ * Locks the permission node of every tool to what {@code plugin.yml} declares.
  */
 class ToolPermissionTest {
 
-    private static PluginTool sampleTool() {
-        return (PluginTool) Proxy.newProxyInstance(PluginTool.class.getClassLoader(), new Class<?>[] {PluginTool.class},
-                (InvocationHandler) (proxy, method, args) -> {
-                    if (method.isDefault()) {
-                        return InvocationHandler.invokeDefault(proxy, method, args);
-                    }
-                    return "getName".equals(method.getName()) ? "sample_tool" : null;
-                });
-    }
-
     @Test
-    void aToolWithoutItsOwnNodeGetsThePluginPrefix() {
-        assertEquals(PluginTool.PERMISSION_PREFIX + "sample_tool", sampleTool().getPermission());
-    }
+    void registeredToolsKeepTheirNodes() {
+        MembershipToolPort port = new MembershipToolPort() {
+            @Override
+            public boolean isOnlinePlayer(UUID playerUuid) {
+                return false;
+            }
 
-    @Test
-    void theAdapterAnswersGetPermission() throws Exception {
-        io.github.mcpaimon.mcagents.tools.AITool aiTool = (io.github.mcpaimon.mcagents.tools.AITool)
-                MCAgentsToolAdapter.adapt(getClass().getClassLoader(), sampleTool());
+            @Override
+            public CompletableFuture<Snapshot> memberships(UUID playerUuid) {
+                throw new UnsupportedOperationException();
+            }
+        };
 
-        assertEquals(PluginTool.PERMISSION_PREFIX + "sample_tool", aiTool.getPermission());
+        assertEquals(Map.of(
+                        "get_my_memberships", "mcnaberius.mcmembership.tool.get_my_memberships",
+                        "check_my_membership", "mcnaberius.mcmembership.tool.check_my_membership"),
+                MembershipTools.all(port).stream()
+                        .collect(Collectors.toMap(AgentTool::getName, AgentTool::getPermission)));
     }
 }

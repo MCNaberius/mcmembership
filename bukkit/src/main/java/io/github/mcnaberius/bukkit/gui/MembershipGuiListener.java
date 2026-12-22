@@ -12,6 +12,15 @@ import org.bukkit.event.inventory.InventoryDragEvent;
  */
 public class MembershipGuiListener implements Listener {
 
+    private final MembershipGui gui;
+
+    /**
+     * @param gui opens the adjacent page
+     */
+    public MembershipGuiListener(MembershipGui gui) {
+        this.gui = gui;
+    }
+
     /**
      * Cancels interactions with the membership GUI and paginates on arrow clicks.
      * @param event the click event
@@ -30,10 +39,10 @@ public class MembershipGuiListener implements Listener {
             return;
         }
         if (event.getSlot() == holder.getPreviousSlot() && holder.getPage() > 0) {
-            MembershipGui.open(player, holder.getEntries(), holder.getPage() - 1);
+            gui.open(player, holder.getEntries(), holder.getPage() - 1);
         } else if (event.getSlot() == holder.getNextSlot()
                 && holder.getPage() < MembershipGui.pageCount(holder.getEntries().size()) - 1) {
-            MembershipGui.open(player, holder.getEntries(), holder.getPage() + 1);
+            gui.open(player, holder.getEntries(), holder.getPage() + 1);
         }
     }
 

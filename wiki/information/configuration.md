@@ -101,9 +101,8 @@ agents:
 
 The nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embeddings`,
 `rerank`, `transcription`, `audio`) ship as `global`. Each is read on its own:
-`global` resolves the same key from MCAgents (6.3.0 or later; an older MCAgents
-resolves only the text model), and any other value is an OpenRouter model id. An
-`agents.model` left over from an older `config.yml` is read as the text model.
+`global` resolves the same key from MCAgents (7.0.0 or newer), and any other value is an
+OpenRouter model id.
 
 ## Notes on the values
 
@@ -122,23 +121,19 @@ resolves only the text model), and any other value is an OpenRouter model id. An
   account type. The binding is logged once at enable time, and there is no `config.yml` key
   that overrides it.
 
-## `agents.model` / `agents.token`
+## The `agents` block
 
-The model and OpenRouter API key MCMembership's AI agent work runs on.
+The OpenRouter API key (`token`) and the model per modality MCMembership's AI agent work runs on.
 
 | Value | Meaning |
 | --- | --- |
-| `global` (the default) | Use what MCAgents is configured with: its own `agents.model` and `agents.token` in `plugins/MCAgents/config.yml`, so the whole server shares one model and key. |
-| anything else | Used as written: an OpenRouter model id such as `openrouter/free` for `model` (lower-cased), or an OpenRouter API key for `token`. |
+| `global` (the default) | Use what MCAgents is configured with: the same key under `agents` in `plugins/MCAgents/config.yml`, so the whole server shares one key and one model per modality. |
+| anything else | Used as written: an OpenRouter model id such as `openrouter/free` for a modality (lower-cased), or an OpenRouter API key for `token`. |
 
-* **How `global` is resolved.** At runtime, on every read, through the public
-  `getAgentsModel()` and `getAgentsToken()` getters MCAgents 6.2.0 added to its plugin
-  class. MCMembership calls them by reflection — MCAgents is never on its build — so the
-  answer follows MCAgents enabling, disabling or reloading.
-* **Fallback.** Against an MCAgents older than 6.2.0 the same values are read from its
-  provider's `getDefaultModel()` and `getServerApiKey()`. Without MCAgents, a `global` value
+* **How `global` is resolved.** At runtime, on every read, from the running MCAgents, so the
+  answer follows MCAgents enabling, disabling or reloading. Without MCAgents a `global` value
   resolves blank; an explicit value is still used as written.
-* **Where it is read.** `AbstractMCMembershipPlugin` reads the block on enable and exposes
+* **Where it is read.** `MCMembershipPlugin` reads the block on enable and exposes
   `getAgentsSettings()`, `getAgentsModel()` and `getAgentsToken()`. MCMembership sends no AI
   prompts of its own today — its [AI tools](ai-tools.md) are answered on whatever model the
   calling player uses — so the block is what later agent work reads. The startup log names

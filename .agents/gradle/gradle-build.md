@@ -6,7 +6,6 @@ tags:
   - area/gradle
 related:
   - "[[publishing]]"
-  - "[[reflection-integration]]"
   - "[[release-workflows]]"
 source-paths:
   - build.gradle
@@ -57,15 +56,12 @@ libraries come from the GitHub Packages of `MCEngine/plugin-libs`. `./gradlew pu
   `MCMembershipCentralTest` (the central backend against a local HTTP stub),
   `MCMembershipSQLiteSharedAccountsTest` (the shared `accounts` table and the archive).
 * `tools`: `MembershipToolsTest`, `ToolPermissionTest`.
-* `bukkit`: `MembershipTypeTexturesTest`, `AgentsSettingsTest`, `MCAgentsGlobalTest`,
-  `MCAgentsToolRegistrarTest`, `MembershipCacheListenerTest`.
-* `platforms/engine`: `MCMembershipEnginePluginStructureTest` (entry point, flavour
-  detection, the `softdepend` line and the permission nodes of `plugin.yml`).
+* `bukkit`: `MembershipTypeTexturesTest`, `MembershipCacheListenerTest`.
+* `platforms/engine`: `PluginDescriptorTest` (main class, dependencies and permission nodes of
+  `plugin.yml`).
 
 ## Before a commit
 
 1. `./gradlew build` passes, compilation and tests.
-2. A change to a reflective binding, a marker class or a scheduler ships with the test that
-   would have caught the break.
-3. A build-script change stays configuration-cache safe; the cache is on in
+2. A build-script change stays configuration-cache safe; the cache is on in
    `gradle.properties`, so an unsafe change fails the build for everyone.

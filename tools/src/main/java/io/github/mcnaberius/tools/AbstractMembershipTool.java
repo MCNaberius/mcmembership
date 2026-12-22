@@ -1,5 +1,7 @@
 package io.github.mcnaberius.tools;
 
+import io.github.mcengine.mclibs.api.agent.AgentTool;
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcnaberius.api.model.Membership;
 
 import java.time.Clock;
@@ -24,7 +26,7 @@ import java.util.concurrent.CompletableFuture;
  * memberships.
  * </p>
  */
-abstract class AbstractMembershipTool implements PluginTool {
+abstract class AbstractMembershipTool implements AgentTool {
 
     /**
      * Returned when the caller is not an online, in-game player.
@@ -37,11 +39,6 @@ abstract class AbstractMembershipTool implements PluginTool {
      */
     static final String LOOKUP_FAILED =
             "Error: Could not load your memberships. Try again later.";
-
-    /**
-     * The MCAgents category every membership tool is listed under.
-     */
-    static final String CATEGORY = "membership";
 
     private final MembershipToolPort port;
 
@@ -58,18 +55,22 @@ abstract class AbstractMembershipTool implements PluginTool {
 
     @Override
     public List<String> getCategories() {
-        return List.of(CATEGORY);
+        return List.of(MembershipTools.CATEGORY_ID);
+    }
+
+    @Override
+    public String getPermission() {
+        return "mcnaberius.mcmembership.tool." + getName();
     }
 
     @Override
     public final CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
-        Map<String, Object> args = arguments == null ? Map.of() : arguments;
-        Optional<UUID> player = caller == null || !caller.isPlayer() ? Optional.empty() : caller.playerUuid();
+        Optional<UUID> player = caller == null ? Optional.empty() : caller.playerUuid();
         if (player.isEmpty() || !port.isOnlinePlayer(player.get())) {
             return CompletableFuture.completedFuture(NOT_A_PLAYER);
         }
 
-        Optional<String> invalid = validate(args);
+        Optional<String> invalid = validate(arguments);
         if (invalid.isPresent()) {
             return CompletableFuture.completedFuture(invalid.get());
         }
@@ -84,7 +85,7 @@ abstract class AbstractMembershipTool implements PluginTool {
                     case NOT_READY -> "Error: Memberships are not ready yet. Try again in a moment.";
                     case NO_ACCOUNT -> "You have no " + snapshot.accountType()
                             + " account yet, so you have no memberships right now.";
-                    case OK -> answer(args, snapshot.accountType(), active(snapshot.memberships()));
+                    case OK -> answer(arguments, snapshot.accountType(), active(snapshot.memberships()));
                 })
                 .exceptionally(failure -> LOOKUP_FAILED);
     }
