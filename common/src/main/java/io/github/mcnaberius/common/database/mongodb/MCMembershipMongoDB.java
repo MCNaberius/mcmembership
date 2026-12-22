@@ -58,12 +58,7 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
     @Override
     public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, String type, Instant endedTime) {
         return CompletableFuture.supplyAsync(() -> {
-            Bson filter = Filters.and(
-                    Filters.eq("account_type", accountType),
-                    Filters.eq("account_uuid", accountUuid),
-                    Filters.eq("type", type)
-            );
-
+            Bson filter = filter(accountType, accountUuid, type);
             Document doc = new Document("account_type", accountType)
                     .append("account_uuid", accountUuid)
                     .append("type", type)
@@ -79,25 +74,8 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
     @Override
     public CompletableFuture<Optional<Membership>> getMembership(String accountType, String accountUuid, String type) {
         return CompletableFuture.supplyAsync(() -> {
-            Bson filter = Filters.and(
-                    Filters.eq("account_type", accountType),
-                    Filters.eq("account_uuid", accountUuid),
-                    Filters.eq("type", type)
-            );
-
-            Document doc = membershipsCollection.find(filter).first();
-            if (doc != null) {
-                Date ended = doc.getDate("ended_time");
-                Date updated = doc.getDate("updated_at");
-                return Optional.of(new Membership(
-                        doc.getString("account_type"),
-                        doc.getString("account_uuid"),
-                        doc.getString("type"),
-                        ended != null ? ended.toInstant() : null,
-                        updated != null ? updated.toInstant() : Instant.now()
-                ));
-            }
-            return Optional.empty();
+            Bson filter = filter(accountType, accountUuid, type);
+            return Optional.ofNullable(membershipsCollection.find(filter).first()).map(MCMembershipMongoDB::read);
         });
     }
 
@@ -105,21 +83,8 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
     public CompletableFuture<List<Membership>> getActiveMemberships(String accountType, String accountUuid) {
         return CompletableFuture.supplyAsync(() -> {
             List<Membership> memberships = new ArrayList<>();
-            Bson filter = Filters.and(
-                    Filters.eq("account_type", accountType),
-                    Filters.eq("account_uuid", accountUuid)
-            );
-
-            for (Document doc : membershipsCollection.find(filter)) {
-                Date ended = doc.getDate("ended_time");
-                Date updated = doc.getDate("updated_at");
-                memberships.add(new Membership(
-                        doc.getString("account_type"),
-                        doc.getString("account_uuid"),
-                        doc.getString("type"),
-                        ended != null ? ended.toInstant() : null,
-                        updated != null ? updated.toInstant() : Instant.now()
-                ));
+            for (Document doc : membershipsCollection.find(filter(accountType, accountUuid))) {
+                memberships.add(read(doc));
             }
             return memberships;
         });
@@ -128,12 +93,7 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
     @Override
     public CompletableFuture<Void> archiveMembership(String accountType, String accountUuid, String type) {
         return CompletableFuture.runAsync(() -> {
-            Bson filter = Filters.and(
-                    Filters.eq("account_type", accountType),
-                    Filters.eq("account_uuid", accountUuid),
-                    Filters.eq("type", type)
-            );
-
+            Bson filter = filter(accountType, accountUuid, type);
             Document doc = membershipsCollection.find(filter).first();
             if (doc != null) {
                 doc.append("archived_at", Date.from(Instant.now()));
@@ -150,12 +110,31 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
     private void ensureAccount(String accountType, String accountUuid) {
         Date now = Date.from(Instant.now());
         accountsCollection.updateOne(
-                Filters.and(Filters.eq("account_type", accountType), Filters.eq("account_uuid", accountUuid)),
+                filter(accountType, accountUuid),
                 Updates.combine(
                         Updates.setOnInsert("account_type", accountType),
                         Updates.setOnInsert("account_uuid", accountUuid),
                         Updates.setOnInsert("created_at", now),
                         Updates.setOnInsert("updated_at", now)),
                 new UpdateOptions().upsert(true));
+    }
+
+    private static Bson filter(String accountType, String accountUuid) {
+        return Filters.and(Filters.eq("account_type", accountType), Filters.eq("account_uuid", accountUuid));
+    }
+
+    private static Bson filter(String accountType, String accountUuid, String type) {
+        return Filters.and(filter(accountType, accountUuid), Filters.eq("type", type));
+    }
+
+    private static Membership read(Document doc) {
+        Date ended = doc.getDate("ended_time");
+        Date updated = doc.getDate("updated_at");
+        return new Membership(
+                doc.getString("account_type"),
+                doc.getString("account_uuid"),
+                doc.getString("type"),
+                ended != null ? ended.toInstant() : null,
+                updated != null ? updated.toInstant() : Instant.now());
     }
 }
