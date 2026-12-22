@@ -9,7 +9,7 @@ date: 2026-12-22
 
 # Optimize Plugin
 
-**Status:** in progress
+**Status:** done, merged through release 3.0.0
 
 ## Goal
 
@@ -52,3 +52,9 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `MCMembershipMySQL` accepts error 1061 (duplicate key name) when it creates its index. It checked for SQL state `42S11`, which MySQL does not use for this, so schema creation failed on every start after the first. `MCMembershipMySQLTest` covers it with a mocked statement.
 - The backends no longer start `initialize()` in their constructors, where the future was dropped. `MCMembershipPlugin` waits for it once, and a failure is logged, closes the pool and disables the plugin.
 - `MCMembershipSQLite` reads `updated_at` as UTC, the zone `CURRENT_TIMESTAMP` writes. `ended_time` is written and read in the server's time zone and stays that way, so stored rows keep their meaning.
+
+### Task 5: release/3.0.0
+
+- `project-version` is 3.0.0, with `wiki/logs/3/0/0/CHANGELOG.md`. A major version: the plugin needs MCLibs, and classes of the published libraries are gone.
+- `wiki/information/api.md` names 3.0.0; it still named 1.7.0.
+- `./gradlew build` passes. Not run on a live server or against MySQL, PostgreSQL or MongoDB.
