@@ -13,7 +13,7 @@ application.
 - The **MCIdentity** plugin is **not needed**. Memberships belong to the player account
   whether or not it is installed.
 - The **MCAgents** plugin (`MCPaimon/mcagents`) is **optional**, declared as
-  `softdepend: [MCAgents, MCMultiverse, MCRealm]` in every platform `plugin.yml`. When it is installed the read-only membership AI tools register with it; when it is
+  `softdepend: [MCAgents, MCMultiverse, MCRealm]` in `plugin.yml`. When it is installed the read-only membership AI tools register with it; when it is
   not, nothing else changes.
 - The **MCMultiverse** and **MCRealm** plugins are **optional** soft dependencies with no code
   binding. Each creates the shared `accounts` table, so when either is installed it loads
@@ -53,8 +53,7 @@ application.
 ## Non functional requirements
 
 - **Multi platform.** One shared implementation targets SpigotMC, PaperMC, and Folia with no
-  duplicated logic, distributed as a single universal jar. The platform modules build thin
-  jars that the `engine` bundles; only the engine jar is released.
+  duplicated logic, distributed as a single universal jar.
 - **Thread safety.** Inventory access always runs on the thread that owns the player (the main
   thread on Spigot and Paper, the region thread on Folia) through the scheduler abstraction.
 - **Performance.** A `ConcurrentHashMap` based cache with periodic eviction of expired entries

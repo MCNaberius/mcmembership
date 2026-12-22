@@ -4,7 +4,7 @@ description: Add an IMembershipDatabase storage backend with its driver, databas
 metadata:
   tags: agents/skill area/storage
   related: "membership-model module-boundaries"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add a Database Backend
@@ -48,8 +48,8 @@ type, as `MCMembershipSQLite` does.
 
 ## 2. Declare the driver
 
-* `common/build.gradle`: add the driver as `compileOnly` — the server provides it at
-  runtime, so it is never shaded.
+* `common/build.gradle`: add the driver as `compileOnly` only when the code names one of
+  its types. A JDBC driver is named by a string and needs no entry.
 * `platforms/engine/src/main/resources/plugin.yml`: add the same coordinates to
   `libraries:` so the server downloads it. Miss this and the backend fails at runtime with a
   missing driver while compiling cleanly.
@@ -63,9 +63,7 @@ plugin down rather than silently starting without storage.
 
 ## 4. Add the config block
 
-Add the section to **every** `config.yml` — `platforms/engine`, `platforms/spigotmc`,
-`platforms/papermc`, `platforms/foliamc` — so the defaults match wherever the file is read
-from. The engine's copy is the one that ships.
+Add the section to `platforms/engine/src/main/resources/config.yml`.
 
 ## 5. Verify
 

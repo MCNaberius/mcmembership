@@ -1,9 +1,9 @@
 # System Architecture
 
 MCMembership is a modular, multi platform Bukkit plugin. One shared implementation backs
-SpigotMC, PaperMC, and Folia. Each platform provides a thin entry point, and the `engine` module
-bundles all of them plus the shared modules into a single universal jar — the only distributed
-artifact — that detects the running server at enable time and installs the matching scheduler.
+SpigotMC, PaperMC, and Folia. The `engine` module bundles the shared modules into a single
+universal jar — the only distributed artifact — that detects the running server at enable time
+and installs the matching scheduler.
 
 ## Modules
 
@@ -13,17 +13,12 @@ artifact — that detects the running server at enable time and installs the mat
 | `common` | `:common` | Yes (`io.github.mcnaberius:common`) | Business logic: the `MCMembershipManager` cache and state, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
 | `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Implements a local mirror of the MCAgents `AITool` contract and reaches MCAgents only through a reflective proxy. Shaded by the engine. See [AI tools](ai-tools.md). |
 | `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:bukkit`) | Shared Bukkit layer: the abstract plugin bootstrap, the player cache listener, the `/membership` command and GUI, and the scheduler abstraction. Compiled against the plain Spigot API. |
-| `platforms/spigotmc` | `:platforms:spigotmc` | No | SpigotMC entry point; installs the classic Bukkit scheduler. Built as a thin jar (`MCMembershipSpigotMC`) bundled by the engine. |
-| `platforms/papermc` | `:platforms:papermc` | No | PaperMC entry point; installs the classic Bukkit scheduler. Built as a thin jar (`MCMembershipPaperMC`) bundled by the engine. |
-| `platforms/foliamc` | `:platforms:foliamc` | No | Folia entry point; installs the region aware scheduler. Built as a thin jar bundled by the engine. |
-| `platforms/engine` | `:platforms:engine` | No | Universal "central loader" and the only distributed artifact. Detects the server at enable time, installs the matching scheduler, and shades the shared modules and all three platform entry points into one `MCMembership` jar. |
+| `platforms/engine` | `:platforms:engine` | No | The only distributed artifact. Detects the server at enable time, installs the matching scheduler, holds `plugin.yml` and `config.yml`, and shades the shared modules into one `MCMembership` jar. |
 
-Dependency direction: `api` ← `common` ← `bukkit` ← { `spigotmc`, `papermc`, `foliamc` } ← `engine`, with `tools`
+Dependency direction: `api` ← `common` ← `bukkit` ← `engine`, with `tools`
 depending on `api` alone and used by `bukkit` (`compileOnly`) and the `engine` (`implementation`).
 Modules reference each other with Gradle `project(':...')` references, so one build compiles the
-whole project with no intermediate publishing step. The platform modules now compile the shared
-modules `compileOnly`, so their jars are thin; the `engine` shades `api`/`common`/`bukkit` exactly
-once and bundles the three thin platform jars.
+whole project with no intermediate publishing step.
 
 ## Platform abstraction
 
@@ -135,7 +130,7 @@ MCMembership never creates `account_property`, which belongs to MCMultiverse and
 The `/membership` command builds a paged inventory of the sender's own account, one custom head
 per membership type. It is guarded by `mcnaberius.mcmembership.command.use` (default `true`),
 named once in `commands/MembershipPermissions` and checked by the handler as well as declared
-on the command in every `plugin.yml`. The
+on the command in `plugin.yml`. The
 inventory height is derived from the memberships on the current page: one content row for every
 nine memberships, plus a navigation row only when the memberships span more than one page.
 Leftover content slots and the navigation row are padded with a black glass pane whose tooltip

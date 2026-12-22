@@ -1,6 +1,4 @@
 # MCMembership — default configuration.
-# Shipped by the universal engine jar; the per-platform modules keep their own
-# copy for standalone builds, which the engine excludes when it shades them.
 
 enable: false
 

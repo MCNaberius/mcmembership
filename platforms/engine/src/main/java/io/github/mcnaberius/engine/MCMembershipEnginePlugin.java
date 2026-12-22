@@ -3,7 +3,6 @@ package io.github.mcnaberius.engine;
 import io.github.mcnaberius.bukkit.AbstractMCMembershipPlugin;
 import io.github.mcnaberius.bukkit.scheduler.BukkitPlatformScheduler;
 import io.github.mcnaberius.bukkit.scheduler.PlatformScheduler;
-import io.github.mcnaberius.foliamc.scheduler.FoliaPlatformScheduler;
 
 /**
  * Universal ("central loader") entry point. A single jar runs on SpigotMC,

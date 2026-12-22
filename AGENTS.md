@@ -16,7 +16,7 @@ updated: 2026-12-05
 ## Tech Stack
 
 - Java 25 toolchain, Gradle wrapper (Groovy DSL), the `io.github.mcengine.build-logic` convention plugin, Shadow for the engine jar.
-- Server API 26.3: `spigot-api` for `bukkit`, `paper-api`, `folia-api`.
+- Server API 26.3: `spigot-api` for `bukkit`, `folia-api` for `platforms/engine`.
 - Storage: SQLite, MySQL, PostgreSQL, MongoDB, plus a central server backend.
 - JUnit tests in every module.
 
@@ -28,14 +28,13 @@ updated: 2026-12-05
 | `common/` | Membership manager, provider, database backends, central backend. |
 | `tools/` | MCAgents AI tools, bound reflectively. |
 | `bukkit/` | Shared Bukkit layer: bootstrap, command, GUI, scheduler, config. |
-| `platforms/{spigotmc,papermc,foliamc}/` | Thin per-platform entry points. |
-| `platforms/engine/` | Platform detection and the one distributed jar. |
+| `platforms/engine/` | Platform detection, `plugin.yml`, `config.yml` and the one distributed jar. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
 
 ## Key Boundaries
 
-- Dependencies point one way, from the platforms down to `api`: [Module Boundaries](.agents/architecture/module-boundaries.md).
+- Dependencies point one way, from the engine down to `api`: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - MCAgents and the server flavour are bound by reflection and never compiled against: [Reflection Integration](.agents/integrations/reflection-integration.md).
 - Accounts are keyed by the pair of account type and UUID; the type namespace is open: [The Membership Model](.agents/membership/membership-model.md).
 - Only `api`, `common` and `bukkit` are published: [Publishing](.agents/gradle/publishing.md).
@@ -68,7 +67,7 @@ updated: 2026-12-05
 ## Skills
 
 - [Add a Database Backend](.agents/skills/add-database-backend/SKILL.md): new `database.type`
-- [Add a Platform](.agents/skills/add-platform/SKILL.md): new or changed platform module
+- [Add a Platform](.agents/skills/add-platform/SKILL.md): new server flavour
 - [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): new MCAgents tool
 - [Bind a Reflective Type](.agents/skills/bind-reflective-type/SKILL.md): reach a new type by reflection
 - [Release a Version](.agents/skills/release-a-version/SKILL.md): cut a `release/{version}` branch

@@ -1,24 +1,4 @@
-plugins {
-    id 'java-library'
-}
-
+// Pure Java: no server type may appear here.
 dependencies {
-    // Pure Java: the MCAgents tools see memberships only through the api models
-    // and a small port the bukkit layer implements. No server API, and no
-    // MCAgents artifact either — MCAgents is reached by reflection at runtime
-    // (see MCAgentsToolAdapter), so this module builds without its registry.
     compileOnly project(':api')
-
-    testImplementation project(':api')
-    testImplementation 'org.junit.jupiter:junit-jupiter-api:6.1.0'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:6.1.0'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
-test {
-    useJUnitPlatform()
-}
-
-base {
-    archivesName = "${rootProject.name}-tools"
 }

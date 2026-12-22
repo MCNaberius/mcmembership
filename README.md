@@ -27,8 +27,7 @@ enable time. Every membership binds to the **player account**, keyed by the play
 ```
 
 Java 25 is provisioned by the Gradle toolchain and no credentials are needed to build. The
-universal jar lands in `platforms/engine/build/libs/` and in the root `build/` directory;
-drop it into a server's `plugins/` folder and start the server once to generate
+universal jar lands in `platforms/engine/build/libs/`; drop it into a server's `plugins/` folder and start the server once to generate
 `plugins/MCMembership/config.yml`.
 
 ## Documentation

@@ -21,9 +21,10 @@ Apply `io.github.mcengine.build-logic` in the root `build.gradle`. It supplies r
 
 ## Consequences
 
-`settings.gradle` resolves the plugin from GitHub Packages, so even `./gradlew build` needs `GITHUB_ACTOR` and `GITHUB_TOKEN`.
+The plugin came from GitHub Packages first. Since 0.3.0 it comes from the Gradle Plugin Portal, with no login, and it also replaces the module build files.
 
 ## Evidence
 
 - [[gradle-build]]
 - [[2026-11-08-gradle-plugin-adoption]]
+- [[2026-12-22-optimize-plugin]]

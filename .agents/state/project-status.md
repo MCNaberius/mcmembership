@@ -3,13 +3,13 @@ name: Project Status
 description: Current state of the mcmembership repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Project Status
 
 > [!abstract] Snapshot
-> mcmembership builds MCMembership `2.1.0`, an account-keyed membership plugin with one universal jar for SpigotMC, PaperMC and Folia. The agent docs were rebuilt on 2026-12-05; code and build files were not touched.
+> mcmembership builds MCMembership `2.1.0`, an account-keyed membership plugin with one universal jar for SpigotMC, PaperMC and Folia. It is being optimized for 3.0.0: [[2026-12-22-optimize-plugin]].
 
 ## Implemented Capabilities
 
@@ -24,17 +24,16 @@ updated: 2026-12-05
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | not run | 2026-12-05 |
-| Tests only | `./gradlew test` | not run | 2026-12-05 |
+| Build and tests | `./gradlew build` | passed | 2026-12-22 |
 
 ## Versions and Environment
 
 - `project-version=2.1.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-build]].
-- Server APIs: `spigot-api` `26.3-R0.1-SNAPSHOT` in `bukkit/build.gradle` and `platforms/spigotmc/build.gradle`, `paper-api` `26.3.build.+` in `platforms/papermc/build.gradle`, `folia-api` `26.3.build.5-alpha` in `platforms/engine/build.gradle`.
-- Tests: JUnit `6.1.0` (`api/build.gradle`).
+- Server APIs, set by the convention plugin: `spigot-api` `26.3-R0.1-SNAPSHOT` for `bukkit`, `folia-api` `26.3.build.5-alpha` for `platforms/engine`.
+- Tests: JUnit `6.1.2`, set by the convention plugin.
 - Runtime libraries in `plugin.yml`: `HikariCP 7.0.2`, `mysql-connector-j 9.7.0`, `postgresql 42.7.11`, `mongodb-driver-sync 5.7.0`.
 
 ## Last Change
 
-- [[2026-12-05-update-agent-docs|Update Agent Docs]]
+- [[2026-12-22-optimize-plugin|Optimize Plugin]]

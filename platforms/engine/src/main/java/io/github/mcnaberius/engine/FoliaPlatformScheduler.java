@@ -1,4 +1,4 @@
-package io.github.mcnaberius.foliamc.scheduler;
+package io.github.mcnaberius.engine;
 
 import io.github.mcnaberius.bukkit.scheduler.PlatformScheduler;
 import io.github.mcnaberius.bukkit.scheduler.PlatformTask;
@@ -16,14 +16,14 @@ import java.util.concurrent.TimeUnit;
  * bukkit logic correct on a regionised server.
  * </p>
  */
-public final class FoliaPlatformScheduler implements PlatformScheduler {
+final class FoliaPlatformScheduler implements PlatformScheduler {
 
     private final Plugin plugin;
 
     /**
      * @param plugin the owning plugin used to schedule tasks
      */
-    public FoliaPlatformScheduler(Plugin plugin) {
+    FoliaPlatformScheduler(Plugin plugin) {
         this.plugin = plugin;
     }
 
