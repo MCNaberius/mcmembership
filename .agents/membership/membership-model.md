@@ -11,18 +11,18 @@ source-paths:
   - api/
   - common/
   - bukkit/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # The Membership Model
 
-Memberships are keyed by an account type and UUID pair, expire by `endedTime`, and are cached by `MCMembershipManager`.
+Memberships are keyed by an account type and UUID pair, expire by `endedTime`, and are cached by `MCMembershipProvider`.
 
 ## A membership is keyed by a pair
 
 `(accountType, accountUuid)` identifies the **account**; adding the membership `type`
 identifies the membership. The account type is a free-form string, so the namespace is open
-by design: `AccountTypes.PLAYER` (`"player"`) is the type this plugin ships, and a clan plugin storing under `"clan"` keyed by the clan
+by design: the MCLibs constant `AccountTypes.PLAYER` (`"player"`) is the type this plugin ships, and a clan plugin storing under `"clan"` keyed by the clan
 UUID is an intended use, not an abuse.
 
 Two rules follow, and neither is optional:
@@ -34,14 +34,15 @@ Two rules follow, and neither is optional:
   consumer that stores its own types.
 
 Every account is registered in the shared `accounts` table before its first membership is
-written, and both membership tables reference it by foreign key. The shared columns are
-`VARCHAR(50)` for the type and, on PostgreSQL, `UUID` for the identifier, so the database
-refuses a longer type or, on PostgreSQL, a non-UUID identifier.
+written, and both membership tables reference it by foreign key. The MCLibs
+`SharedAccounts` creates that table, so no plugin carries its layout. The SQL backends turn
+the key into an MCLibs `Account`, which refuses an identifier that is not a UUID and a type
+that is not lower-case snake_case of at most 50 characters.
 
 ## Which account
 
 **Every player's memberships belong to the player.** `MembershipAccountSource` in `api`
-carries both halves of the key, and `AbstractMCMembershipPlugin.bindAccountSource()` binds
+carries both halves of the key, and `MCMembershipPlugin` binds
 `MembershipAccountSource.players()` **once, at enable time**:
 
 | Account type | Account UUID | Warmed / evicted on | Listener |
@@ -68,19 +69,19 @@ membership whose head texture happens to differ. One account holds several types
 `endedTime` is an `Instant`, and **null means permanent**. An expired membership is not
 deleted: `archiveMembership` moves it to the archive store and removes it from the active
 one, so history survives. Anything that reports "active" filters by `endedTime`, and
-`MCMembershipManager.pruneExpired()` drops expired entries from the cache on the schedule
+`MCMembershipProvider.pruneExpired()` drops expired entries from the cache on the schedule
 set by `cache.prune_interval_minutes`.
 
 ## The cache
 
-`MCMembershipManager` holds a `ConcurrentHashMap` of active memberships per account, with:
+`MCMembershipProvider` holds a `ConcurrentHashMap` of active memberships per account, with:
 
-* `fetchAccountMemberships` — read through the cache, populating on a miss;
+* `getAccountMemberships` — read through the cache, populating on a miss;
 * `grantMembership` / `revokeMembership` — write through to the database and invalidate;
-* `invalidateCache(accountType, accountUuid)` — one account; `clearCache()` — all;
+* `invalidateCache(accountType, accountUuid)` — one account;
 * `pruneExpired()` — periodic eviction.
 
-Anything that mutates membership state goes through the manager. Writing to an
+Anything that mutates membership state goes through the provider. Writing to an
 `IMembershipDatabase` directly leaves the cache serving stale data to the GUI and to every
 API consumer.
 

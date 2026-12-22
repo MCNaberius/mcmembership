@@ -4,9 +4,9 @@ description: MCAgents and the server flavour are bound by runtime reflection and
 tags:
   - agents/decision
 date: 2026-09-01
-status: accepted
+status: superseded
 related:
-  - "[[reflection-integration]]"
+  - "[[0007-shared-code-from-mclibs]]"
   - "[[module-boundaries]]"
 ---
 
@@ -22,9 +22,8 @@ Resolve MCAgents and the platform marker classes at runtime with reflection. Eve
 
 ## Consequences
 
-No MCAgents artifact is on the build. A new bound type follows [Bind a Reflective Type](../skills/bind-reflective-type/SKILL.md) and ships with a test.
+No MCAgents artifact is on the build. Superseded by [[0007-shared-code-from-mclibs]]: MCLibs carries the agent contract and detects the server.
 
 ## Evidence
 
-- [[reflection-integration]]
 - [[2026-09-01-mcidentity-optional]]

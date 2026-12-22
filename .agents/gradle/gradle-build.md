@@ -6,7 +6,6 @@ tags:
   - area/gradle
 related:
   - "[[publishing]]"
-  - "[[reflection-integration]]"
   - "[[release-workflows]]"
 source-paths:
   - build.gradle
@@ -39,32 +38,30 @@ Always use the bundled wrapper, never a system `gradle`. The build provisions it
 ## Configuration
 
 `build.gradle` applies `io.github.mcengine.build-logic` 0.3.0 from the Gradle Plugin Portal
-and sets `mcengineBuild.pluginName`. The plugin supplies group and version, the toolchain,
+and sets `mcengineBuild.pluginName` and, for the MCLibs libraries, `packageRepositories`. The plugin supplies group and version, the toolchain,
 UTF-8, the repositories, the server APIs, JUnit, the `plugin.yml` expansion, the jar names,
-publishing and the shaded engine jar. Only `common` and `tools` have a build file.
+publishing and the shaded engine jar. A module's build file
+holds only the dependencies it adds; `platforms/engine` has none.
 
 ## Credentials
 
-A build needs none. `./gradlew publish` reads `GITHUB_ACTOR` and `GITHUB_TOKEN`
-(`write:packages`) from the environment.
+`GITHUB_ACTOR` and `GITHUB_TOKEN` (`read:packages`) must be in the environment: the MCLibs
+libraries come from the GitHub Packages of `MCEngine/plugin-libs`. `./gradlew publish` needs
+`write:packages`.
 
 ## The tests that exist
 
 * `api`: `MembershipAccountSourceTest`.
-* `common`: `MCMembershipManagerPruneTest` (cache eviction of expired memberships),
+* `common`: `MCMembershipProviderTest` (cache eviction of expired memberships),
   `MCMembershipCentralTest` (the central backend against a local HTTP stub),
-  `SharedAccountsTest` and `MCMembershipSQLiteSharedAccountsTest` (the shared `accounts`
-  table).
+  `MCMembershipSQLiteSharedAccountsTest` (the shared `accounts` table and the archive).
 * `tools`: `MembershipToolsTest`, `ToolPermissionTest`.
-* `bukkit`: `MembershipTypeTexturesTest`, `AgentsSettingsTest`, `MCAgentsGlobalTest`,
-  `MCAgentsToolRegistrarTest`, `MembershipCacheListenerTest`.
-* `platforms/engine`: `MCMembershipEnginePluginStructureTest` (entry point, flavour
-  detection, the `softdepend` line and the permission nodes of `plugin.yml`).
+* `bukkit`: `MembershipTypeTexturesTest`, `MembershipCacheListenerTest`.
+* `platforms/engine`: `PluginDescriptorTest` (main class, dependencies and permission nodes of
+  `plugin.yml`).
 
 ## Before a commit
 
 1. `./gradlew build` passes, compilation and tests.
-2. A change to a reflective binding, a marker class or a scheduler ships with the test that
-   would have caught the break.
-3. A build-script change stays configuration-cache safe; the cache is on in
+2. A build-script change stays configuration-cache safe; the cache is on in
    `gradle.properties`, so an unsafe change fails the build for everyone.

@@ -36,15 +36,12 @@ alone, because the type namespace is open
 ([[membership-model|The Membership Model]]).
 
 For a SQL store, extend `database/jdbc/AbstractJdbcMembershipDatabase` instead of
-implementing the contract from scratch: pass it a HikariCP `DataSource` from the
-constructor, then supply `dialect()` (a `SharedAccounts.Dialect`, which carries the shared
-`accounts` statement and the account column types), `initialize()` (run
-`SharedAccounts.create`, then `membershipsTableSql` and `archivedTableSql`, which reference
-`accounts` by foreign key) and `upsertSql()`. The base inserts the account into `accounts`
-before every write. Reads, listing, and the archive transaction are
-shared. Override the time-column hooks (`writeEndedTime`, `readInstant`,
-`readStoredEndedTime`, `writeStoredEndedTime`) only when the store has no SQL timestamp
-type, as `MCMembershipSQLite` does.
+implementing the contract from scratch: pass it a HikariCP `DataSource`, the MCLibs
+`SharedAccounts` dialect and the time column type, then supply `upsertSql()`. The base
+creates the tables, inserts the account into `accounts` before every write, and runs the
+reads and the archive transaction. Override `createIndex` when the store has no
+`CREATE INDEX IF NOT EXISTS`, and the time-column hooks (`writeEndedTime`, `readInstant`)
+only when it has no SQL timestamp type, as `MCMembershipSQLite` does.
 
 ## 2. Declare the driver
 
@@ -69,7 +66,7 @@ Add the section to `platforms/engine/src/main/resources/config.yml`.
 
 * `./gradlew build` passes.
 * A test covers the new backend's mapping and expiry handling, in the style of
-  `MCMembershipManagerPruneTest`.
+  `MCMembershipProviderTest`.
 * The plugin still enables with `database.type: sqlite` untouched — the default must not
   change as a side effect.
 

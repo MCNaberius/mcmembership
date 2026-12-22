@@ -1,7 +1,7 @@
 package io.github.mcnaberius.bukkit.gui;
 
-import io.github.mcnaberius.bukkit.scheduler.Schedulers;
-import io.github.mcnaberius.bukkit.util.SkullTextures;
+import io.github.mcengine.mclibs.bukkit.item.SkullTextures;
+import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -45,7 +45,13 @@ public final class MembershipGui {
     private static final DateTimeFormatter EXPIRY_FORMAT =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'", Locale.ROOT).withZone(ZoneOffset.UTC);
 
-    private MembershipGui() {
+    private final PlatformScheduler scheduler;
+
+    /**
+     * @param scheduler reaches the thread that owns the viewing player
+     */
+    public MembershipGui(PlatformScheduler scheduler) {
+        this.scheduler = scheduler;
     }
 
     /**
@@ -61,12 +67,12 @@ public final class MembershipGui {
      * @param entries every membership row, across all pages
      * @param page    the zero-based page to show, clamped into range
      */
-    public static void open(Player player, List<MembershipEntry> entries, int page) {
+    public void open(Player player, List<MembershipEntry> entries, int page) {
         int pageCount = pageCount(entries.size());
         int clamped = Math.min(Math.max(page, 0), pageCount - 1);
         boolean paginated = pageCount > 1;
 
-        Schedulers.runForEntity(player, () -> {
+        scheduler.runForEntity(player, () -> {
             int start = clamped * PAGE_SIZE;
             int end = Math.min(start + PAGE_SIZE, entries.size());
             int shown = end - start;

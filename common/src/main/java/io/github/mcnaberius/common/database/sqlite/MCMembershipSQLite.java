@@ -2,21 +2,17 @@ package io.github.mcnaberius.common.database.sqlite;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import io.github.mcengine.mclibs.common.sql.SharedAccounts;
 import io.github.mcnaberius.common.database.jdbc.AbstractJdbcMembershipDatabase;
-import io.github.mcnaberius.common.database.jdbc.SharedAccounts;
 
 import java.io.File;
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.sql.Types;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.Date;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * SQLite Database implementation for MCMembership.
@@ -30,7 +26,7 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
     public MCMembershipSQLite(File databaseFile) {
-        super(dataSource(databaseFile));
+        super(dataSource(databaseFile), SharedAccounts.SQLITE, "DATETIME", "");
         initialize();
     }
 
@@ -45,25 +41,6 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
     }
 
     @Override
-    public CompletableFuture<Void> initialize() {
-        return CompletableFuture.runAsync(() -> {
-            try (Connection conn = dataSource.getConnection(); Statement stmt = conn.createStatement()) {
-                SharedAccounts.create(stmt, dialect());
-                stmt.execute(membershipsTableSql("DATETIME", ""));
-                stmt.execute(archivedTableSql("DATETIME"));
-                stmt.execute("CREATE INDEX IF NOT EXISTS idx_memberships_account ON memberships (account_uuid);");
-            } catch (SQLException e) {
-                throw new RuntimeException("Failed to initialize SQLite schema", e);
-            }
-        });
-    }
-
-    @Override
-    protected SharedAccounts.Dialect dialect() {
-        return SharedAccounts.Dialect.SQLITE;
-    }
-
-    @Override
     protected String upsertSql() {
         return "INSERT INTO memberships (account_type, account_uuid, type, ended_time, updated_at) " +
                "VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP) " +
@@ -73,7 +50,7 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
 
     @Override
     protected void writeEndedTime(PreparedStatement statement, int index, Instant endedTime) throws SQLException {
-        writeStoredEndedTime(statement, index, endedTime != null ? dateFormat.format(Date.from(endedTime)) : null);
+        statement.setString(index, endedTime != null ? dateFormat.format(Date.from(endedTime)) : null);
     }
 
     @Override
@@ -86,20 +63,6 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
             return dateFormat.parse(value).toInstant();
         } catch (ParseException e) {
             return null;
-        }
-    }
-
-    @Override
-    protected Object readStoredEndedTime(ResultSet row) throws SQLException {
-        return row.getString("ended_time");
-    }
-
-    @Override
-    protected void writeStoredEndedTime(PreparedStatement statement, int index, Object stored) throws SQLException {
-        if (stored != null) {
-            statement.setString(index, (String) stored);
-        } else {
-            statement.setNull(index, Types.VARCHAR);
         }
     }
 }

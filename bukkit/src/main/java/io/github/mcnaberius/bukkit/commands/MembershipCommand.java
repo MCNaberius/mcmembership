@@ -48,6 +48,8 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
      */
     private final MembershipTypeTextures textures;
 
+    private final MembershipGui gui;
+
     /**
      * Logger used to report failures while assembling the GUI data.
      */
@@ -58,13 +60,15 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
      * @param provider The membership provider.
      * @param accounts The account lookup for this server's binding.
      * @param textures The per-type head textures.
+     * @param gui Shows the memberships.
      * @param logger The plugin logger for error reporting.
      */
     public MembershipCommand(MCMembershipProvider provider, MembershipAccountSource accounts,
-                             MembershipTypeTextures textures, Logger logger) {
+                             MembershipTypeTextures textures, MembershipGui gui, Logger logger) {
         this.provider = provider;
         this.accounts = accounts;
         this.textures = textures;
+        this.gui = gui;
         this.logger = logger;
     }
 
@@ -121,7 +125,7 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
                                 membership.endedTime(),
                                 textures.textureFor(membership.type())));
                     }
-                    MembershipGui.open(player, entries, 0);
+                    gui.open(player, entries, 0);
                 })
                 .exceptionally(throwable -> {
                     this.logger.log(Level.SEVERE, "Failed to load memberships for "

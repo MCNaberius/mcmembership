@@ -1,7 +1,6 @@
 package io.github.mcnaberius.bukkit;
 
-import io.github.mcnaberius.api.model.AccountTypes;
-import io.github.mcnaberius.common.MCMembershipManager;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import io.github.mcnaberius.common.MCMembershipProvider;
 
 import org.bukkit.event.EventHandler;
@@ -28,25 +27,15 @@ public class MCMembershipPlayerListener implements Listener {
      */
     public static final String ACCOUNT_TYPE = AccountTypes.PLAYER;
 
-    /**
-     * Primary membership API entry point, used to warm the cache.
-     */
     private final MCMembershipProvider provider;
-
-    /**
-     * Manager backing the provider, used to evict cached entries.
-     */
-    private final MCMembershipManager manager;
 
     /**
      * Creates the listener.
      *
-     * @param provider the membership provider used to load a player's memberships
-     * @param manager  the membership manager used to evict cached entries
+     * @param provider the membership provider whose cache is warmed and evicted
      */
-    public MCMembershipPlayerListener(MCMembershipProvider provider, MCMembershipManager manager) {
+    public MCMembershipPlayerListener(MCMembershipProvider provider) {
         this.provider = provider;
-        this.manager = manager;
     }
 
     /**
@@ -66,6 +55,6 @@ public class MCMembershipPlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerQuit(PlayerQuitEvent event) {
-        manager.invalidateCache(ACCOUNT_TYPE, event.getPlayer().getUniqueId().toString());
+        provider.invalidateCache(ACCOUNT_TYPE, event.getPlayer().getUniqueId().toString());
     }
 }

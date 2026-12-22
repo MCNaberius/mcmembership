@@ -4,7 +4,7 @@ description: How the agent docs of mcmembership are organized and how to keep th
 metadata:
   tags: agents/skill area/agent-docs
   related: "project-status open-work history-index"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Maintain Agent Docs
@@ -24,7 +24,6 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcmembership.
 | Folder | Content |
 |--------|---------|
 | `.agents/architecture/` | Repository map and module boundaries. |
-| `.agents/integrations/` | MCAgents and server flavour reflection bindings. |
 | `.agents/conventions/` | Code conventions and prohibitions. |
 | `.agents/gradle/` | Gradle build, tests and publishing. |
 | `.agents/ci/` | GitHub Actions workflows. |

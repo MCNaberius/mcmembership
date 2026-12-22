@@ -1,7 +1,7 @@
 package io.github.mcnaberius.bukkit;
 
 import io.github.mcnaberius.api.account.MembershipAccountSource;
-import io.github.mcnaberius.api.model.AccountTypes;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -46,7 +46,7 @@ class MembershipCacheListenerTest {
         // A consumer keying its own memberships must be able to ask which
         // binding this server uses rather than hard-coding it.
         assertEquals(MembershipAccountSource.class,
-                AbstractMCMembershipPlugin.class.getMethod("getAccountSource").getReturnType());
+                MCMembershipPlugin.class.getMethod("getAccountSource").getReturnType());
     }
 
     /**

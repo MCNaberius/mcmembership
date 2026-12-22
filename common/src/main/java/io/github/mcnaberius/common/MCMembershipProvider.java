@@ -6,45 +6,51 @@ import io.github.mcnaberius.api.model.Membership;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Provides the main workflow integration for the Membership system, acting as the primary API provider.
+ * The entry point to memberships for this plugin and every other one: a cache of
+ * each account's active memberships in front of the database. Write through it, so
+ * the cache never serves stale data.
  */
 public class MCMembershipProvider {
 
-    /**
-     * The central manager for caching and high-level membership operations.
-     */
-    private final MCMembershipManager manager;
+    private final IMembershipDatabase database;
 
     /**
-     * The database interface for data retrieval and storage.
+     * Active memberships by "accountType:accountUuid".
      */
-    private final IMembershipDatabase database;
+    private final ConcurrentHashMap<String, List<Membership>> cache = new ConcurrentHashMap<>();
 
     /**
      * Constructs a new MCMembershipProvider instance.
      *
-     * @param manager  The manager handling core membership caching and processing.
-     * @param database The database implementation.
+     * @param database The database memberships are kept in.
      */
-    public MCMembershipProvider(MCMembershipManager manager, IMembershipDatabase database) {
-        this.manager = manager;
+    public MCMembershipProvider(IMembershipDatabase database) {
         this.database = database;
     }
 
     /**
-     * Checks if the specified account has an active membership of the given type.
+     * Retrieves all active memberships for an account, from the cache when it holds them.
      *
-     * @param accountType The account type.
+     * @param accountType The account type (e.g., player, guild).
      * @param accountUuid The account UUID.
-     * @param type        The membership type.
-     * @return A CompletableFuture resolving to true if valid, false otherwise.
+     * @return A CompletableFuture containing a list of active Memberships.
      */
-    public CompletableFuture<Boolean> hasActiveMembership(String accountType, String accountUuid, String type) {
-        return this.manager.fetchAccountMemberships(accountType, accountUuid).thenApply(memberships -> 
-            memberships.stream().anyMatch(m -> m.type().equalsIgnoreCase(type))
-        );
+    public CompletableFuture<List<Membership>> getAccountMemberships(String accountType, String accountUuid) {
+        String key = key(accountType, accountUuid);
+        if (this.cache.containsKey(key)) {
+            return CompletableFuture.completedFuture(this.cache.get(key));
+        }
+        return this.database.getActiveMemberships(accountType, accountUuid).thenApply(memberships -> {
+            Instant now = Instant.now();
+            List<Membership> active = memberships.stream()
+                    .filter(m -> m.endedTime() == null || m.endedTime().isAfter(now))
+                    .toList();
+            this.cache.put(key, active);
+            return active;
+        });
     }
 
     /**
@@ -53,40 +59,61 @@ public class MCMembershipProvider {
      * @param accountType The account type.
      * @param accountUuid The account UUID.
      * @param type        The membership type.
-     * @param endedTime   The expiration time.
-     * @return A CompletableFuture with the updated Membership.
+     * @param endedTime   The expiration time, or null if permanent.
+     * @return A CompletableFuture with the saved Membership.
      */
     public CompletableFuture<Membership> grantMembership(String accountType, String accountUuid, String type, Instant endedTime) {
-        return this.manager.grantMembership(accountType, accountUuid, type, endedTime);
-    }
-    
-    /**
-     * Retrieves all active memberships for an account.
-     * * @param accountType The account type.
-     * @param accountUuid The account UUID.
-     * @return A CompletableFuture containing a list of active Memberships.
-     */
-    public CompletableFuture<List<Membership>> getAccountMemberships(String accountType, String accountUuid) {
-        return this.manager.fetchAccountMemberships(accountType, accountUuid);
+        return this.database.addOrUpdateMembership(accountType, accountUuid, type, endedTime).thenApply(membership -> {
+            invalidateCache(accountType, accountUuid);
+            return membership;
+        });
     }
 
     /**
      * Revokes a membership and moves it to the archive.
-     * * @param accountType The account type.
+     *
+     * @param accountType The account type.
      * @param accountUuid The account UUID.
      * @param type        The membership type.
-     * @return A CompletableFuture representing the execution of the revoke action.
+     * @return A CompletableFuture that completes once it is archived.
      */
     public CompletableFuture<Void> revokeMembership(String accountType, String accountUuid, String type) {
-        return this.manager.revokeMembership(accountType, accountUuid, type);
+        return this.database.archiveMembership(accountType, accountUuid, type)
+                .thenRun(() -> invalidateCache(accountType, accountUuid));
     }
 
     /**
-     * Shuts down the provider and database safely.
-     * * @return A CompletableFuture representing the shutdown task.
+     * Drops one account from the cache, so the next lookup reads the database.
+     *
+     * @param accountType The account type.
+     * @param accountUuid The account UUID.
+     */
+    public void invalidateCache(String accountType, String accountUuid) {
+        this.cache.remove(key(accountType, accountUuid));
+    }
+
+    /**
+     * Evicts cached accounts that hold at least one membership whose expiration
+     * time has passed, so the next lookup re-reads fresh data from the database.
+     * Intended to be run periodically off the main thread.
+     */
+    public void pruneExpired() {
+        Instant now = Instant.now();
+        this.cache.values().removeIf(memberships ->
+                memberships.stream().anyMatch(m -> m.endedTime() != null && m.endedTime().isBefore(now)));
+    }
+
+    /**
+     * Clears the cache and closes the database.
+     *
+     * @return A CompletableFuture that completes once the database is closed.
      */
     public CompletableFuture<Void> shutdown() {
-        this.manager.clearCache();
+        this.cache.clear();
         return this.database.close();
+    }
+
+    private static String key(String accountType, String accountUuid) {
+        return accountType + ":" + accountUuid;
     }
 }

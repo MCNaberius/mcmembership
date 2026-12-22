@@ -1,49 +1,33 @@
 # System Architecture
 
-MCMembership is a modular, multi platform Bukkit plugin. One shared implementation backs
-SpigotMC, PaperMC, and Folia. The `engine` module bundles the shared modules into a single
-universal jar — the only distributed artifact — that detects the running server at enable time
-and installs the matching scheduler.
+MCMembership is a modular, multi platform Bukkit plugin. One implementation, compiled
+against the plain Spigot API, runs on SpigotMC, PaperMC, and Folia, and is distributed as a
+single universal jar. Code it shares with other MCEngine family plugins, such as scheduling,
+comes from the [MCLibs](https://github.com/MCEngine/plugin-libs) plugin, which must be
+installed.
 
 ## Modules
 
 | Module | Gradle path | Published | Responsibility |
 | --- | --- | --- | --- |
-| `api` | `:api` | Yes (`io.github.mcnaberius:api`) | Core interfaces and immutable data models, including the `AccountTypes` constants and the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
-| `common` | `:common` | Yes (`io.github.mcnaberius:common`) | Business logic: the `MCMembershipManager` cache and state, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
-| `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Implements a local mirror of the MCAgents `AITool` contract and reaches MCAgents only through a reflective proxy. Shaded by the engine. See [AI tools](ai-tools.md). |
-| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:bukkit`) | Shared Bukkit layer: the abstract plugin bootstrap, the player cache listener, the `/membership` command and GUI, and the scheduler abstraction. Compiled against the plain Spigot API. |
-| `platforms/engine` | `:platforms:engine` | No | The only distributed artifact. Detects the server at enable time, installs the matching scheduler, holds `plugin.yml` and `config.yml`, and shades the shared modules into one `MCMembership` jar. |
+| `api` | `:api` | Yes (`io.github.mcnaberius:mcmembership-api`) | Core interfaces and immutable data models, including the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
+| `common` | `:common` | Yes (`io.github.mcnaberius:mcmembership-common`) | Business logic: the `MCMembershipProvider` with its cache, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
+| `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Shaded by the engine. See [AI tools](ai-tools.md). |
+| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:mcmembership-bukkit`) | The plugin itself, the same on every server: the entry point `MCMembershipPlugin`, the player cache listener, and the `/membership` command and GUI. |
+| `platforms/engine` | `:platforms:engine` | No | `plugin.yml`, `config.yml`, and the one `MCMembership` jar that shades every module. |
 
 Dependency direction: `api` ← `common` ← `bukkit` ← `engine`, with `tools`
 depending on `api` alone and used by `bukkit` (`compileOnly`) and the `engine` (`implementation`).
 Modules reference each other with Gradle `project(':...')` references, so one build compiles the
 whole project with no intermediate publishing step.
 
-## Platform abstraction
+## Scheduling
 
-The `bukkit` module compiles against the plain Spigot API, the common denominator across all
-three platforms, and hides scheduling differences behind a scheduler abstraction. Spigot and
-Paper install the classic Bukkit scheduler; Folia installs a region aware scheduler. Inventory
-and player operations are always dispatched to the thread that owns the player, so the same GUI
-and listener code is safe on every platform.
-
-## Platform detection
-
-The engine picks its scheduler from marker classes probed with `Class.forName`, ordered from the
-most specific server to the least, because each flavour is a superset of the next:
-
-| Flavour | Markers | Scheduler |
-| --- | --- | --- |
-| Folia | `io.papermc.paper.threadedregions.RegionizedServer` | Region aware async scheduler |
-| Paper | `com.destroystokyo.paper.event.server.AsyncTabCompleteEvent`, `io.papermc.paper.configuration.GlobalConfiguration`, `com.destroystokyo.paper.PaperConfig` | Classic Bukkit scheduler |
-| Spigot | none — the fallback when nothing more specific matches | Classic Bukkit scheduler |
-
-A flavour matches when *any* of its markers resolves, so detection survives a server moving or
-removing one: Paper dropped `com.destroystokyo.paper.PaperConfig` in 1.19, which is why the
-Paper API event class is the primary marker and the configuration classes are secondary. The
-engine compiles against the Folia API alone — the superset of all three — so no Spigot or Paper
-artifact is on its classpath.
+Database work runs asynchronously, and inventory and player operations are always dispatched to
+the thread that owns the player, through the scheduler MCLibs creates for the running server:
+the classic Bukkit scheduler on Spigot and Paper, the region aware one on Folia. The same GUI
+and listener code is therefore safe on every platform. An operation for a player who has left in
+the meantime is dropped.
 
 ## The account binding
 
@@ -54,8 +38,7 @@ A membership is keyed by an account type plus an account UUID. `MembershipAccoun
 | --- | --- | --- |
 | `player` (`AccountTypes.PLAYER`) | The player UUID | Player join / quit |
 
-`AbstractMCMembershipPlugin.bindAccountSource()` (through `MembershipAccountBinder`) binds it
-**once, at enable time**, registers `MCMembershipPlayerListener` over Bukkit's join and quit
+`MCMembershipPlugin` binds it **once, at enable time**, registers `MCMembershipPlayerListener` over Bukkit's join and quit
 events, and logs the binding. Everything downstream, the `/membership` command included, reads
 the account type off the source it was handed. Nothing enumerates account types, so a
 third-party consumer supplying its own source travels the same path as the binding shipped here.
@@ -65,28 +48,21 @@ time, so a profession change never moves memberships and leaves nothing in the c
 
 ## MCAgents integration
 
-MCAgents is optional: `softdepend: [MCAgents, MCMultiverse, MCRealm]` loads it first when
-it is installed. On enable, `MCAgentsToolRegistrar` in `bukkit/agents/` finds the `MCAgents`
-plugin, calls its `getProvider()` reflectively, loads
-`io.github.mcpaimon.mcagents.tools.AITool` from that plugin's classloader, and calls
-`registerTool(AITool)` with a proxy built by `MCAgentsToolAdapter` for each tool in the `tools`
-module. It also adds a `membership` tool category through `registerCategory` where the provider
-has it. No MCAgents artifact is on the build. An absent MCAgents logs one info line; one that
-cannot be bound logs one warning, and the plugin carries on without the tools. The tools read
-through `BukkitMembershipToolPort`, which uses the same account source and provider as
-`/membership`.
+MCAgents is optional: `softdepend: [MCAgents, MCMultiverse, MCRealm]` loads it first when it is
+installed. MCAgents 7.0.0 or newer registers itself as the MCLibs `AgentService` with the server.
+On enable, MCMembership looks that service up, adds a `membership` tool category and registers
+each tool in the `tools` module. No MCAgents artifact is on the build. Without the service one info
+line is logged and the plugin carries on without the tools. The tools read through
+`BukkitMembershipToolPort`, which uses the same account source and provider as `/membership`.
 
-The `agents` block of `config.yml` (`config/AgentsSettings`) names the model and OpenRouter key
-this plugin's agent work runs on. Its `global` values are read from MCAgents on every call by
-`MCAgentsGlobal` in `bukkit/agents/`, which calls the `getAgentsModel()` / `getAgentsToken()`
-getters MCAgents 6.2.0 added to its plugin class, or the provider's `getDefaultModel()` /
-`getServerApiKey()` on an older MCAgents. Without MCAgents both resolve blank. The plugin
-exposes the result as `getAgentsModel()` and `getAgentsToken()` — see
+The `agents` block of `config.yml` names the models and OpenRouter key this plugin's agent work
+runs on. Its `global` values are read from the running MCAgents on every call, and resolve blank
+without it. The plugin exposes the result as `getAgentsModel()` and `getAgentsToken()` — see
 [Configuration](configuration.md).
 
 ## Caching and persistence
 
-`MCMembershipManager` holds membership state in a `ConcurrentHashMap` based cache and prunes
+`MCMembershipProvider` holds membership state in a `ConcurrentHashMap` based cache and prunes
 expired entries on a periodic schedule (`cache.prune_interval_minutes`) to keep database load
 low. Persistence goes through the `IMembershipDatabase` abstraction, with interchangeable
 SQLite, MySQL, PostgreSQL, MongoDB and central-server backends selected by `database.type` in
@@ -113,15 +89,13 @@ The account columns use the shared table's types on every dialect:
 | MySQL | `VARCHAR(50)` | `VARCHAR(36)` |
 | PostgreSQL | `VARCHAR(50)` | `UUID` |
 
-The `accounts` statement of each dialect is
-`common/src/main/resources/schema/accounts/{dialect}.sql`, byte-identical to the copy in
-every plugin that shares the table, and `SharedAccountsTest` pins its SHA-256. Whichever
-plugin starts first creates it; `plugin.yml` soft depends on MCMultiverse and MCRealm so
-that, when installed, they start first. `SharedAccounts.ensure` inserts the account if it
-is missing, in the same connection, before every membership write. SQLite connections turn
-`PRAGMA foreign_keys` on, and the PostgreSQL URL sets `stringtype=unspecified` so an account
-UUID string fills a `UUID` column; on PostgreSQL an account UUID must therefore be a real
-UUID. MongoDB registers accounts the same way in an `accounts` collection with the same four
+The `accounts` statement of each dialect comes from the MCLibs plugin (`SharedAccounts`), the
+same one for every plugin that shares the table. Whichever plugin starts first creates it;
+`plugin.yml` soft depends on MCMultiverse and MCRealm so that, when installed, they start
+first. The account is inserted if it is missing, in the same connection, before every
+membership write. SQLite connections turn `PRAGMA foreign_keys` on. On the SQL backends an
+account UUID must be a real UUID, and an account type lower-case snake_case of at most 50
+characters. MongoDB registers accounts the same way in an `accounts` collection with the same four
 fields and a unique index over the pair. The central backend leaves accounts to the server.
 MCMembership never creates `account_property`, which belongs to MCMultiverse and MCRealm.
 

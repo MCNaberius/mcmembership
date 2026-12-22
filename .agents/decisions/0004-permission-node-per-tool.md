@@ -7,7 +7,6 @@ date: 2026-11-12
 status: accepted
 related:
   - "[Add an AI Tool](../skills/add-ai-tool/SKILL.md)"
-  - "[[reflection-integration]]"
 ---
 
 # 0004 One Permission Node per AI Tool

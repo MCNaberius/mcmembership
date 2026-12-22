@@ -2,8 +2,7 @@
 
 MCMembership is a multi-module Minecraft plugin that manages account-based memberships
 across the entire Bukkit family of servers — **SpigotMC**, **PaperMC**, and **Folia** —
-from a single shared codebase. It ships as one universal jar that detects the server at
-enable time. Every membership binds to the **player account**, keyed by the player UUID.
+from a single shared codebase, shipped as one universal jar. Every membership binds to the **player account**, keyed by the player UUID.
 
 ## Features
 
@@ -26,8 +25,10 @@ enable time. Every membership binds to the **player account**, keyed by the play
 ./gradlew build
 ```
 
-Java 25 is provisioned by the Gradle toolchain and no credentials are needed to build. The
-universal jar lands in `platforms/engine/build/libs/`; drop it into a server's `plugins/` folder and start the server once to generate
+Java 25 is provisioned by the Gradle toolchain. Set `GITHUB_ACTOR` and `GITHUB_TOKEN` first:
+the MCLibs libraries come from GitHub Packages. The universal jar lands in
+`platforms/engine/build/libs/`; drop it into a server's `plugins/` folder next to
+[MCLibs](https://github.com/MCEngine/plugin-libs) 0.1.0 or newer and start the server once to generate
 `plugins/MCMembership/config.yml`.
 
 ## Documentation
@@ -39,14 +40,12 @@ Start here:
 - [`wiki/environments/setup.md`](wiki/environments/setup.md) — build, install, run, publish.
 - [`wiki/information/api.md`](wiki/information/api.md) — integrating another plugin.
 
-The full documentation map is
-[`.agents/index/project-wiki-index.md`](.agents/index/project-wiki-index.md).
+- [`wiki/information/configuration.md`](wiki/information/configuration.md) — commands,
+  permissions, and `config.yml`.
 
 ## Working with agents
 
-Agents working in this repository start from [`AGENTS.md`](AGENTS.md). The shared
-conventions it resolves are served by the `lxagents-agents-base` MCP connector and are not
-stored in this repository.
+Agents working in this repository start from [`AGENTS.md`](AGENTS.md).
 
 ## License
 

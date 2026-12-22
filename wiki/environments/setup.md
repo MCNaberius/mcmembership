@@ -7,7 +7,8 @@ optional database services are documented in [`env.md`](env.md).
 
 * **Java 25** or newer.
 * A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line.
-* The **MCAgents** plugin, optionally. It is declared as `softdepend: [MCAgents, MCMultiverse, MCRealm]`. Installing it registers
+* The [**MCLibs**](https://github.com/MCEngine/plugin-libs) plugin, 0.1.0 or newer.
+* The **MCAgents** plugin, 7.0.0 or newer, optionally. It is declared as `softdepend: [MCAgents, MCMultiverse, MCRealm]`. Installing it registers
   the read-only membership AI tools — see [`../information/ai-tools.md`](../information/ai-tools.md).
 
 The bundled Gradle wrapper provisions its own JDK 25 toolchain, so no system Gradle is
@@ -19,7 +20,7 @@ needed and the local JDK does not have to match.
 ./gradlew build
 ```
 
-No credentials are required. The build resolves only public repositories.
+Set `GITHUB_ACTOR` and `GITHUB_TOKEN` first, as described in [`env.md`](env.md).
 
 Useful variants:
 
@@ -32,12 +33,11 @@ Useful variants:
 ## The artifact
 
 The single universal plugin jar is produced at
-`platforms/engine/build/libs/MCMembership-<version>.jar`. It runs on SpigotMC, PaperMC, and Folia, detecting the
-server automatically at enable time.
+`platforms/engine/build/libs/MCMembership-<version>.jar`. It runs on SpigotMC, PaperMC, and Folia.
 
 ## Install
 
-1. Copy `MCMembership-<version>.jar` into the server's `plugins/` folder.
+1. Copy `MCMembership-<version>.jar` and the MCLibs jar into the server's `plugins/` folder.
 2. Start the server once. The plugin creates `plugins/MCMembership/config.yml` with the
    defaults, using SQLite and requiring no external database.
 3. Adjust `config.yml` if another backend or custom head textures are wanted
@@ -51,8 +51,8 @@ Only the `api`, `common`, and `bukkit` modules are published, to GitHub Packages
 ./gradlew publish
 ```
 
-This is the one task that needs credentials — `GITHUB_ACTOR` and a `GITHUB_TOKEN` with the
-`write:packages` scope, as described in [`env.md`](env.md).
+This needs a `GITHUB_TOKEN` with the `write:packages` scope, as described in
+[`env.md`](env.md).
 
 ## Development container
 

@@ -3,14 +3,14 @@ name: add-ai-tool
 description: Add a read-only MCAgents AI tool to the tools module and register it with its permission node.
 metadata:
   tags: agents/skill area/tools
-  related: "reflection-integration module-boundaries"
+  related: "module-boundaries"
   updated: "2026-12-22"
 ---
 
 # Add an AI Tool
 
-The tools are pure Java and reach MCAgents only through a reflective proxy; the binding
-is described in [[reflection-integration|Reflection Integration]].
+The tools are pure Java and implement the MCLibs `AgentTool`; MCAgents runs them. See
+[[module-boundaries|Module Boundaries]].
 
 ## When to Use
 
@@ -28,13 +28,12 @@ is described in [[reflection-integration|Reflection Integration]].
 2. **Need other data?** If the answer needs more than `MembershipToolPort.memberships`,
    add the method to `MembershipToolPort` and implement it in
    `bukkit/agents/BukkitMembershipToolPort`, keeping the lookup off the server thread.
-3. **Register it.** Add the tool to the list in
-   `AbstractMCMembershipPlugin.registerAgentTools()`.
-4. **Permission node.** The default node is `PluginTool.PERMISSION_PREFIX` plus the tool
-   name. Declare it under `permissions:` and as a child of
+3. **Register it.** Add the tool to `MembershipTools.all()`.
+4. **Permission node.** `AbstractMembershipTool` returns `mcnaberius.mcmembership.tool.` plus the
+   tool name. Declare it under `permissions:` and as a child of
    `mcnaberius.mcmembership.tool.*` in `platforms/engine/src/main/resources/plugin.yml`.
 5. **Test.** Cover the answers in `tools/src/test/java/.../MembershipToolsTest.java` and add
-   the tool to the expected list in `MCAgentsToolRegistrarTest`.
+   the tool and its node to `ToolPermissionTest` and `PluginDescriptorTest`.
 6. **Docs.** Add the tool to the tool, error and permission tables in
    `wiki/information/ai-tools.md`, to the `tools` row of
    `wiki/information/architecture.md`, and to the `tools/` row
@@ -42,5 +41,4 @@ is described in [[reflection-integration|Reflection Integration]].
 
 ## Related
 
-- [[reflection-integration|Reflection Integration]]
 - [[module-boundaries|Module Boundaries]]

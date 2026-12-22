@@ -73,7 +73,10 @@ dependencies {
     // MCMembership — provided by the server at runtime, so compileOnly only.
     compileOnly 'io.github.mcnaberius:mcmembership-api:1.7.0'      // interfaces & models
     compileOnly 'io.github.mcnaberius:mcmembership-common:1.7.0'   // MCMembershipProvider + data layer
-    compileOnly 'io.github.mcnaberius:mcmembership-bukkit:1.7.0'   // shared plugin bootstrap
+    compileOnly 'io.github.mcnaberius:mcmembership-bukkit:1.7.0'   // the plugin class
+
+    // MCLibs — the AccountTypes constants. Its packages are in MCEngine/plugin-libs.
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.1.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
@@ -106,18 +109,17 @@ depend: [MCMembership]        # use softdepend if MCMembership is optional
 All membership data flows through
 `io.github.mcnaberius.common.MCMembershipProvider`. Unlike a static singleton,
 the provider is owned by the running plugin and reached through the Bukkit plugin
-manager. Cast the plugin to the shared
-`io.github.mcnaberius.bukkit.AbstractMCMembershipPlugin` base so your code works
-identically on SpigotMC, PaperMC, and Folia:
+manager. The plugin class, `io.github.mcnaberius.bukkit.MCMembershipPlugin`, is the
+same on SpigotMC, PaperMC, and Folia:
 
 ```java
-import io.github.mcnaberius.bukkit.AbstractMCMembershipPlugin;
+import io.github.mcnaberius.bukkit.MCMembershipPlugin;
 import io.github.mcnaberius.common.MCMembershipProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
 Plugin raw = Bukkit.getPluginManager().getPlugin("MCMembership");
-if (!(raw instanceof AbstractMCMembershipPlugin membership)) {
+if (!(raw instanceof MCMembershipPlugin membership)) {
     // MCMembership is not loaded — do not touch the API.
     return;
 }
@@ -141,7 +143,7 @@ UUID**. For a player that pair is:
 | --- | --- |
 | `AccountTypes.PLAYER` (`"player"`) | The **player UUID** |
 
-The constant lives in `io.github.mcnaberius.api.model.AccountTypes`. Rather than
+The constant lives in `io.github.mcengine.mclibs.api.account.AccountTypes`, in the MCLibs `plugin-libs-api` library. Rather than
 hard-coding it, ask the plugin, which bound it once at enable time:
 
 ```java
@@ -166,14 +168,14 @@ own entities by choosing its own type — see
 ### 2.1 Check — is a membership active?
 
 ```java
-import io.github.mcnaberius.api.model.AccountTypes;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import java.util.UUID;
 
 UUID playerUuid = player.getUniqueId();
 
-provider.hasActiveMembership(AccountTypes.PLAYER, playerUuid.toString(), "vip")
-        .thenAccept(isVip -> {
-            if (isVip) {
+provider.getAccountMemberships(AccountTypes.PLAYER, playerUuid.toString())
+        .thenAccept(memberships -> {
+            if (memberships.stream().anyMatch(m -> m.type().equalsIgnoreCase("vip"))) {
                 // grant the VIP perk for this player
             }
         });
@@ -233,17 +235,6 @@ provider.revokeMembership(AccountTypes.PLAYER, playerUuid.toString(), "vip")
 <summary><strong>Full <code>MCMembershipProvider</code> method reference</strong></summary>
 
 <details>
-<summary><code>hasActiveMembership(String accountType, String accountUuid, String type)</code></summary>
-
-- **Description**: Checks whether the account has an active membership of the given type.
-- **Parameters**:
-    - `accountType`: The account type (`"player"` for players; see section 4).
-    - `accountUuid`: The account UUID for that type, the player UUID for players.
-    - `type`: The membership type (e.g., `"vip"`).
-- **Return Type**: `CompletableFuture<Boolean>`
-</details>
-
-<details>
 <summary><code>getAccountMemberships(String accountType, String accountUuid)</code></summary>
 
 - **Description**: Retrieves all currently active memberships for an account (cached).
@@ -297,7 +288,7 @@ profession change in MCIdentity keeps the same player, so it needs no handling.
 ```java
 package com.example.rank;
 
-import io.github.mcnaberius.api.model.AccountTypes;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import io.github.mcnaberius.common.MCMembershipProvider;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -317,8 +308,8 @@ public class RankListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         UUID accountUuid = event.getPlayer().getUniqueId();
-        provider.hasActiveMembership(AccountTypes.PLAYER, accountUuid.toString(), "vip")
-                .thenAccept(isVip -> { /* apply or clear the rank */ });
+        provider.getAccountMemberships(AccountTypes.PLAYER, accountUuid.toString())
+                .thenAccept(memberships -> { /* apply or clear the rank */ });
     }
 
     @EventHandler
@@ -383,8 +374,8 @@ any other plugin can pick its own type string and instantly get a fully separate
 membership space for its own entities — no schema change and no extra plugin
 required.
 
-Pick one stable, lower-case type per entity kind and always key by the entity's
-own UUID:
+Pick one stable, lower-case snake_case type of at most 50 characters per entity kind,
+and always key by the entity's own UUID; the SQL backends refuse anything else:
 
 | Plugin | Account type | Account UUID |
 | --- | --- | --- |
@@ -425,7 +416,8 @@ public class ClanPerkService {
 
     /** Gate a perk (e.g. a bigger land claim) behind the clan's membership. */
     public void applyLandBonus(UUID clanUuid) {
-        provider.hasActiveMembership(ACCOUNT_TYPE_CLAN, clanUuid.toString(), "premium")
+        provider.getAccountMemberships(ACCOUNT_TYPE_CLAN, clanUuid.toString())
+                .thenApply(memberships -> memberships.stream().anyMatch(m -> m.type().equals("premium")))
                 .thenAccept(isPremium -> { /* raise or reset the claim limit */ });
     }
 }

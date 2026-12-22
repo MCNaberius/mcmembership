@@ -16,8 +16,10 @@ import java.sql.Statement;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
+import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -82,6 +84,30 @@ class MCMembershipSQLiteSharedAccountsTest {
                 "player", uuid));
         assertEquals(1, count("SELECT COUNT(*) FROM accounts WHERE account_type = ? AND account_uuid = ?",
                 "player", uuid));
+    }
+
+    @Test
+    void archivingCopiesTheEndTime() throws Exception {
+        String uuid = UUID.randomUUID().toString();
+        db.addOrUpdateMembership("player", uuid, "premium", Instant.now().plus(1, ChronoUnit.DAYS)).join();
+        String ended = text("SELECT ended_time FROM memberships");
+        db.archiveMembership("player", uuid, "premium").join();
+
+        assertNotNull(ended);
+        assertEquals(ended, text("SELECT ended_time FROM archived_memberships"));
+    }
+
+    @Test
+    void aMalformedAccountIsRefused() {
+        assertThrows(CompletionException.class,
+                () -> db.addOrUpdateMembership("player", "not-a-uuid", "premium", null).join());
+    }
+
+    private String text(String sql) throws SQLException {
+        try (Connection c = connect(); Statement stmt = c.createStatement(); ResultSet rs = stmt.executeQuery(sql)) {
+            rs.next();
+            return rs.getString(1);
+        }
     }
 
     @Test

@@ -7,16 +7,16 @@ variables below cover the build and the optional external databases.
 
 ## Build and publish variables
 
-Building needs no credentials. `./gradlew build` resolves only public repositories.
-
-GitHub Packages authentication is required solely to **publish** the `api`, `common`, and
-`bukkit` libraries. The token needs the `write:packages` scope.
+Every build reads two variables: the MCLibs libraries come from the GitHub Packages of
+`MCEngine/plugin-libs`, and GitHub Packages asks for a login even for public packages. The
+token needs the `read:packages` scope, and `write:packages` to **publish** the `api`, `common`,
+and `bukkit` libraries.
 
 ```bash
 # GitHub account name used for GitHub Packages authentication.
 export GITHUB_ACTOR=your_github_username
 
-# GitHub token with the write:packages scope. Only needed to publish.
+# GitHub token with the read:packages scope, or write:packages to publish.
 export GITHUB_TOKEN=your_github_token
 ```
 

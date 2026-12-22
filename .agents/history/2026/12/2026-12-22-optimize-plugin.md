@@ -33,3 +33,11 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `platforms/spigotmc`, `platforms/papermc` and `platforms/foliamc` are gone. Only the engine jar was ever shipped. `FoliaPlatformScheduler` moved to `platforms/engine`.
 - `exportJar`, `ENGINE_PLUGIN_JAR_PATH` and the unused version catalog are gone; the GitHub release ships the jar.
 - `./gradlew build` passes, and the engine jar holds the same resources and classes as before apart from the removed entry points.
+
+### Task 2: refactor/single-responsibility
+
+- MCLibs replaces the tool mirror and its reflective adapter, `MCAgentsToolRegistrar`, `MCAgentsGlobal`, `AgentsSettings`, the schedulers, `SkullTextures`, `SharedAccounts` with its schema files, `AccountTypes` and `CentralHttpClient`: [[0007-shared-code-from-mclibs]]. The `accounts` statements in MCLibs are byte-identical to the ones deleted here.
+- One entry point is left, `MCMembershipPlugin` in `bukkit`; `platforms/engine` holds only resources and the test of `plugin.yml`.
+- `MCMembershipManager` is folded into `MCMembershipProvider`, which only forwarded to it, and the unused `hasActiveMembership` is gone.
+- The three SQL dialects share one schema creation, and archiving is one `INSERT ... SELECT`.
+- The `license` key, which was only logged, and the legacy `agents.model` key are gone. Commands, permission nodes, messages, tables and every other setting are unchanged.

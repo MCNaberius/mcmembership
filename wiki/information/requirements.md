@@ -8,11 +8,12 @@ application.
 
 - **Java 25** or newer on the server that runs the plugin.
 - A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line. Deploy the single
-  universal `MCMembership` jar; it detects the server at enable time, so there is no
-  per-platform jar to choose.
+  universal `MCMembership` jar; there is no per-platform jar to choose.
+- The [**MCLibs**](https://github.com/MCEngine/plugin-libs) plugin, 0.1.0 or newer. It holds the
+  code MCEngine family plugins share, and MCMembership does not load without it.
 - The **MCIdentity** plugin is **not needed**. Memberships belong to the player account
   whether or not it is installed.
-- The **MCAgents** plugin (`MCPaimon/mcagents`) is **optional**, declared as
+- The **MCAgents** plugin (`MCPaimon/mcagents`), 7.0.0 or newer, is **optional**, declared as
   `softdepend: [MCAgents, MCMultiverse, MCRealm]` in `plugin.yml`. When it is installed the read-only membership AI tools register with it; when it is
   not, nothing else changes.
 - The **MCMultiverse** and **MCRealm** plugins are **optional** soft dependencies with no code
@@ -25,10 +26,9 @@ application.
 
 - The bundled **Gradle wrapper**. No system Gradle is required.
 - A **Java 25** toolchain. The Gradle build provisions its own JDK 25 toolchain.
-- **No credentials to build.** Only public repositories are resolved at compile time.
-  **GitHub Packages credentials** are needed only to
-  publish the `api`, `common`, and `bukkit` libraries. See
-  [`env.md`](../environments/env.md) for the variables involved.
+- **GitHub Packages credentials.** The MCLibs libraries come from GitHub Packages, which asks for a
+  login even for public packages. See [`env.md`](../environments/env.md) for the variables
+  involved.
 
 ## Functional requirements
 
@@ -55,7 +55,7 @@ application.
 - **Multi platform.** One shared implementation targets SpigotMC, PaperMC, and Folia with no
   duplicated logic, distributed as a single universal jar.
 - **Thread safety.** Inventory access always runs on the thread that owns the player (the main
-  thread on Spigot and Paper, the region thread on Folia) through the scheduler abstraction.
+  thread on Spigot and Paper, the region thread on Folia) through the MCLibs scheduler.
 - **Performance.** A `ConcurrentHashMap` based cache with periodic eviction of expired entries
   keeps database load low.
 - **Extensibility.** The published `api`, `common`, and `bukkit` libraries expose the
