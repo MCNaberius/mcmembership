@@ -41,3 +41,8 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 - `MCMembershipManager` is folded into `MCMembershipProvider`, which only forwarded to it, and the unused `hasActiveMembership` is gone.
 - The three SQL dialects share one schema creation, and archiving is one `INSERT ... SELECT`.
 - The `license` key, which was only logged, and the legacy `agents.model` key are gone. Commands, permission nodes, messages, tables and every other setting are unchanged.
+
+### Task 3: fix/membership-expiry
+
+- `getAccountMemberships` filters what it reads from the cache by `endedTime`, so an expired membership is not reported until the next prune any more. `MCMembershipProviderTest` covers it.
+- A prune between the two cache reads could complete the future with null; the cache is read once now.

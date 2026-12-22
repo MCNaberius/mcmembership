@@ -15,8 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Verifies {@link MCMembershipProvider#pruneExpired()} evicts cached accounts
- * whose memberships have expired while leaving still-valid accounts cached.
+ * Verifies the provider's cache: expired memberships are never reported, and
+ * {@link MCMembershipProvider#pruneExpired()} evicts only accounts that hold one.
  */
 class MCMembershipProviderTest {
 
@@ -57,6 +57,21 @@ class MCMembershipProviderTest {
         provider.getAccountMemberships(PLAYER, permanentUuid).join();
         assertEquals(2, database.callCount(expiringUuid));
         assertEquals(1, database.callCount(permanentUuid));
+    }
+
+    @Test
+    @DisplayName("A cached membership stops being active the moment it expires, before any prune")
+    void cachedMembershipExpires() throws InterruptedException {
+        CountingDatabase database = new CountingDatabase();
+        String uuid = "cccccccc-cccc-cccc-cccc-cccccccccccc";
+        database.put(uuid, new Membership(PLAYER, uuid, "vip", Instant.now().plusMillis(1000), Instant.now()));
+        MCMembershipProvider provider = new MCMembershipProvider(database);
+        assertEquals(1, provider.getAccountMemberships(PLAYER, uuid).join().size());
+
+        Thread.sleep(1100);
+
+        assertEquals(List.of(), provider.getAccountMemberships(PLAYER, uuid).join());
+        assertEquals(1, database.callCount(uuid), "the answer still comes from the cache");
     }
 
     /**
