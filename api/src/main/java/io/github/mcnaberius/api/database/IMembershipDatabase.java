@@ -13,6 +13,7 @@ public interface IMembershipDatabase {
     
     /**
      * Initializes the database connection and creates tables if they do not exist.
+     * Call it once, and wait for it, before any other call.
      * @return A CompletableFuture representing the initialization task.
      */
     CompletableFuture<Void> initialize();

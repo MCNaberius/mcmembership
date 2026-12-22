@@ -13,8 +13,10 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.TimeZone;
 import java.util.UUID;
 import java.util.concurrent.CompletionException;
 
@@ -95,6 +97,25 @@ class MCMembershipSQLiteSharedAccountsTest {
 
         assertNotNull(ended);
         assertEquals(ended, text("SELECT ended_time FROM archived_memberships"));
+    }
+
+    @Test
+    void theUpdateTimeIsTheSameInEveryTimeZone() {
+        TimeZone before = TimeZone.getDefault();
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Bangkok"));
+        MCMembershipSQLite bangkok = new MCMembershipSQLite(folder.resolve("bangkok.db").toFile());
+        try {
+            bangkok.initialize().join();
+            Instant end = Instant.now().plus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
+            Membership granted = bangkok.addOrUpdateMembership(
+                    "player", UUID.randomUUID().toString(), "premium", end).join();
+
+            assertEquals(end, granted.endedTime());
+            assertTrue(Duration.between(granted.updatedAt(), Instant.now()).abs().toMinutes() < 1);
+        } finally {
+            bangkok.close().join();
+            TimeZone.setDefault(before);
+        }
     }
 
     @Test
