@@ -61,19 +61,19 @@ repositories {
 }
 ```
 
-### 1.2 Declare the dependencies (`compileOnly`, version `1.7.0`)
+### 1.2 Declare the dependencies (`compileOnly`, version `3.0.0`)
 
 MCMembership is present on the server at runtime, so you compile against it but
 do **not** bundle/shade it — use the `compileOnly` configuration. The published
-coordinates are group `io.github.mcnaberius`, version `1.7.0`:
+coordinates are group `io.github.mcnaberius`, version `3.0.0`:
 
 ```groovy
 // build.gradle
 dependencies {
     // MCMembership — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcnaberius:mcmembership-api:1.7.0'      // interfaces & models
-    compileOnly 'io.github.mcnaberius:mcmembership-common:1.7.0'   // MCMembershipProvider + data layer
-    compileOnly 'io.github.mcnaberius:mcmembership-bukkit:1.7.0'   // the plugin class
+    compileOnly 'io.github.mcnaberius:mcmembership-api:3.0.0'      // interfaces & models
+    compileOnly 'io.github.mcnaberius:mcmembership-common:3.0.0'   // MCMembershipProvider + data layer
+    compileOnly 'io.github.mcnaberius:mcmembership-bukkit:3.0.0'   // the plugin class
 
     // MCLibs — the AccountTypes constants. Its packages are in MCEngine/plugin-libs.
     compileOnly 'io.github.mcengine:plugin-libs-api:0.1.0'
@@ -83,8 +83,8 @@ dependencies {
 }
 ```
 
-> The jar file names are `mcmembership-api-1.7.0.jar`,
-> `mcmembership-common-1.7.0.jar`, and `mcmembership-bukkit-1.7.0.jar` (set
+> The jar file names are `mcmembership-api-3.0.0.jar`,
+> `mcmembership-common-3.0.0.jar`, and `mcmembership-bukkit-3.0.0.jar` (set
 > via `archivesName`), and from 1.7.0 the **Maven artifactIds** match them:
 > `mcmembership-api`, `mcmembership-common`, and `mcmembership-bukkit`. Releases
 > before 1.7.0 published them under the bare `api`, `common`, and `bukkit`.
