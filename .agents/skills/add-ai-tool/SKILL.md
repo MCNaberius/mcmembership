@@ -4,7 +4,7 @@ description: Add a read-only MCAgents AI tool to the tools module and register i
 metadata:
   tags: agents/skill area/tools
   related: "reflection-integration module-boundaries"
-  updated: "2026-12-14"
+  updated: "2026-12-22"
 ---
 
 # Add an AI Tool
@@ -32,8 +32,7 @@ is described in [[reflection-integration|Reflection Integration]].
    `AbstractMCMembershipPlugin.registerAgentTools()`.
 4. **Permission node.** The default node is `PluginTool.PERMISSION_PREFIX` plus the tool
    name. Declare it under `permissions:` and as a child of
-   `mcnaberius.mcmembership.tool.*` in all four `plugin.yml` files (`platforms/engine`,
-   `spigotmc`, `papermc`, `foliamc`).
+   `mcnaberius.mcmembership.tool.*` in `platforms/engine/src/main/resources/plugin.yml`.
 5. **Test.** Cover the answers in `tools/src/test/java/.../MembershipToolsTest.java` and add
    the tool to the expected list in `MCAgentsToolRegistrarTest`.
 6. **Docs.** Add the tool to the tool, error and permission tables in

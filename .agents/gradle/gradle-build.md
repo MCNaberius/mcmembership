@@ -1,6 +1,6 @@
 ---
 name: Gradle Build and Test
-description: Wrapper commands, build credentials, build outputs, existing tests and pre-commit checks for mcmembership.
+description: Build configuration, wrapper commands, build credentials, existing tests and pre-commit checks for mcmembership.
 tags:
   - agents/domain
   - area/gradle
@@ -11,8 +11,9 @@ related:
 source-paths:
   - build.gradle
   - settings.gradle
-  - platforms/engine/build.gradle
-updated: 2026-12-05
+  - common/build.gradle
+  - tools/build.gradle
+updated: 2026-12-22
 ---
 
 # Gradle Build and Test
@@ -30,22 +31,22 @@ The Gradle commands, credentials and tests that verify a change.
 | Publish the three libraries | `./gradlew publish` (see [[publishing|Publishing]]) |
 | Clean rebuild | `./gradlew clean build` |
 
+The jar is `platforms/engine/build/libs/MCMembership-{version}.jar`.
+
 Always use the bundled wrapper, never a system `gradle`. The build provisions its own JDK
 25 toolchain through the foojay resolver, so no local JDK needs to match.
 
+## Configuration
+
+`build.gradle` applies `io.github.mcengine.build-logic` 0.3.0 from the Gradle Plugin Portal
+and sets `mcengineBuild.pluginName`. The plugin supplies group and version, the toolchain,
+UTF-8, the repositories, the server APIs, JUnit, the `plugin.yml` expansion, the jar names,
+publishing and the shaded engine jar. Only `common` and `tools` have a build file.
+
 ## Credentials
 
-`settings.gradle` resolves the `io.github.mcengine.build-logic` convention plugin from
-GitHub Packages (`MCEngine/gradle-plugin`), so even `./gradlew build` reads `GITHUB_ACTOR`
-and `GITHUB_TOKEN` (a token with `read:packages`) from the environment. No MCIdentity or
-MCAgents artifact is fetched; both stay off the classpath per
-[[reflection-integration|Reflection Integration]].
-
-## What the build produces
-
-`platforms/engine` sets `build.dependsOn shadowJar` and `build.finalizedBy exportJar`, so a
-plain `./gradlew build` also shades the universal jar and copies it to the repository root
-`build/` directory, and to `ENGINE_PLUGIN_JAR_PATH` when that variable is set.
+A build needs none. `./gradlew publish` reads `GITHUB_ACTOR` and `GITHUB_TOKEN`
+(`write:packages`) from the environment.
 
 ## The tests that exist
 
@@ -57,8 +58,8 @@ plain `./gradlew build` also shades the universal jar and copies it to the repos
 * `tools`: `MembershipToolsTest`, `ToolPermissionTest`.
 * `bukkit`: `MembershipTypeTexturesTest`, `AgentsSettingsTest`, `MCAgentsGlobalTest`,
   `MCAgentsToolRegistrarTest`, `MembershipCacheListenerTest`.
-* Every platform module and the engine: a structure test asserting the entry point wiring
-  and the `softdepend` line.
+* `platforms/engine`: `MCMembershipEnginePluginStructureTest` (entry point, flavour
+  detection, the `softdepend` line and the permission nodes of `plugin.yml`).
 
 ## Before a commit
 

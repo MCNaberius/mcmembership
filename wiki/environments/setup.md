@@ -32,12 +32,8 @@ Useful variants:
 ## The artifact
 
 The single universal plugin jar is produced at
-`platforms/engine/build/libs/MCMembership-<version>.jar` and copied to the repository root
-`build/` directory by the build. It runs on SpigotMC, PaperMC, and Folia, detecting the
+`platforms/engine/build/libs/MCMembership-<version>.jar`. It runs on SpigotMC, PaperMC, and Folia, detecting the
 server automatically at enable time.
-
-To have the build also drop the jar into a test server's `plugins/` folder, set
-`ENGINE_PLUGIN_JAR_PATH` — see [`env.md`](env.md).
 
 ## Install
 

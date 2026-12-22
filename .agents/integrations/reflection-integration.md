@@ -12,7 +12,7 @@ source-paths:
   - bukkit/src/main/java/io/github/mcnaberius/bukkit/agents/
   - tools/
   - platforms/engine/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Reflection Integration
@@ -26,7 +26,7 @@ deliberate choice, not an accident to clean up. MCIdentity is not read at all; s
 
 ## MCAgents
 
-* MCAgents is optional and declared in `softdepend` in every `plugin.yml`, so it loads
+* MCAgents is optional and declared in `softdepend` in `plugin.yml`, so it loads
   first when installed without being required.
 * `bukkit/agents/MCAgentsToolRegistrar` binds `getProvider()`, the provider's
   `registerTool(AITool)` and `registerCategory(String, String)` by name.
@@ -62,7 +62,7 @@ rather than implementing it.
 ## Testing a reflective binding
 
 The compiler cannot check reflection, so tests do: `MCAgentsToolRegistrarTest`,
-`MCAgentsGlobalTest` and the per-platform structure tests. A change to a bound name, a
+`MCAgentsGlobalTest` and `MCMembershipEnginePluginStructureTest`. A change to a bound name, a
 marker class or a method signature ships with the test that would have caught the break.
 
 ## When you must name a new type

@@ -18,11 +18,11 @@ MCAgents 6.9.0 offers a player only the tools they are OP for or hold the node o
 
 ## Decision
 
-Each tool returns a permission node, and every node is declared in the engine, spigotmc, papermc and foliamc `plugin.yml`.
+Each tool returns a permission node, and every node is declared in `plugin.yml`.
 
 ## Consequences
 
-A new tool needs its node declared in every platform `plugin.yml`. Older MCAgents versions never ask for the node and keep working.
+A new tool needs its node declared in `plugin.yml`. Older MCAgents versions never ask for the node and keep working.
 
 ## Evidence
 

@@ -18,11 +18,11 @@ Other plugins compile against MCMembership, while server operators install one j
 
 ## Decision
 
-Publish `api`, `common` and `bukkit` only. Shade every shared module once into the engine jar, with `tools` and the platform modules not published.
+Publish `api`, `common` and `bukkit` only. Shade every shared module once into the engine jar, with `tools` not published.
 
 ## Consequences
 
-Publishing a platform module or `tools` would ship a second copy of shared classes to consumers.
+Publishing `platforms/engine` or `tools` would ship a second copy of shared classes to consumers.
 
 ## Evidence
 

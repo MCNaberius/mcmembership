@@ -16,7 +16,7 @@ source-paths:
   - tools/
   - bukkit/
   - platforms/
-updated: 2026-12-05
+updated: 2026-12-22
 ---
 
 # Repository Map
@@ -39,9 +39,7 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 | `common/` | `MCMembershipManager` (cache and state), `MCMembershipProvider`, the backends under `database/{sqlite,mysql,postgresql,mongodb}/`, the SQL base `database/jdbc/AbstractJdbcMembershipDatabase` with `SharedAccounts` (the shared `accounts` table), and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (`CentralHttpClient` transport, `CentralMembershipJson` wire shape). Published. |
 | `tools/` | Pure-Java MCAgents AI tools: `PluginTool`, `AbstractMembershipTool`, `GetMyMembershipsTool`, `CheckMyMembershipTool`, `ToolCaller`, `MembershipToolPort`, `MCAgentsToolAdapter`. Shaded by the engine, not published. |
 | `bukkit/` | `AbstractMCMembershipPlugin` (lifecycle and wiring, `bindAccountSource()`), `MembershipAccountBinder`, `MCMembershipPlayerListener` (join warms, quit evicts), `database/MembershipDatabaseFactory` (`database.type` to backend), `commands/` (`MembershipCommand`, `MembershipPermissions`), `gui/`, `agents/` (`MCAgentsToolRegistrar`, `BukkitMembershipToolPort`, `MCAgentsGlobal`), `scheduler/`, `util/SkullTextures`, `config/` (`MembershipTypeTextures`, `AgentsSettings`). Published. |
-| `platforms/spigotmc`, `platforms/papermc` | Entry point installing `BukkitPlatformScheduler`. Thin, bundled. |
-| `platforms/foliamc` | Entry point installing `scheduler/FoliaPlatformScheduler`. Thin, bundled. |
-| `platforms/engine` | `MCMembershipEnginePlugin`: flavour detection, scheduler installation, and the shading that builds the one distributed jar. |
+| `platforms/engine` | `MCMembershipEnginePlugin`: flavour detection and scheduler installation, `FoliaPlatformScheduler`, `plugin.yml`, `config.yml`, and the one distributed jar. |
 | `wiki/` | Human documentation, `wiki/information/`, `wiki/environments/`, release changelogs in `wiki/logs/`. |
 | `.agents/` | The agent docs. |
 | `.claude/CLAUDE.md` | Imports `../AGENTS.md` so Claude Code reads the same entry file. |
@@ -56,8 +54,6 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
   then runs the shared bootstrap in `AbstractMCMembershipPlugin`: config load, database
   construction, manager and provider creation, account binding, `/membership`
   registration, MCAgents tool registration and cache prune scheduling.
-* **Per platform:** `MCMembershipPlugin` in each `platforms/*` module, a
-  `createScheduler()` override and nothing else.
 * **For other plugins:** `MCMembershipProvider`, reached through the plugin instance, plus
   `getAccountSource()` for the account type and UUID this server keys by. The compile
   surface is the `api` module.
@@ -69,7 +65,7 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 
 ## Config blocks
 
-`config.yml` (the engine's copy ships) has `types` (head texture per membership type),
+`platforms/engine/src/main/resources/config.yml` has `types` (head texture per membership type),
 `database` (`type` plus one section per backend), `central_server`, `cache`
 (`prune_interval_minutes`) and `agents` (one key per modality plus `token`, `global` by
 default). The full reference for humans is
