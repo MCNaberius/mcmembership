@@ -22,7 +22,7 @@ Memberships are keyed by an account type and UUID pair, expire by `endedTime`, a
 
 `(accountType, accountUuid)` identifies the **account**; adding the membership `type`
 identifies the membership. The account type is a free-form string, so the namespace is open
-by design: `AccountTypes.PLAYER` (`"player"`) is the type this plugin ships, and a clan plugin storing under `"clan"` keyed by the clan
+by design: the MCLibs constant `AccountTypes.PLAYER` (`"player"`) is the type this plugin ships, and a clan plugin storing under `"clan"` keyed by the clan
 UUID is an intended use, not an abuse.
 
 Two rules follow, and neither is optional:
@@ -34,9 +34,10 @@ Two rules follow, and neither is optional:
   consumer that stores its own types.
 
 Every account is registered in the shared `accounts` table before its first membership is
-written, and both membership tables reference it by foreign key. The shared columns are
-`VARCHAR(50)` for the type and, on PostgreSQL, `UUID` for the identifier, so the database
-refuses a longer type or, on PostgreSQL, a non-UUID identifier.
+written, and both membership tables reference it by foreign key. The MCLibs
+`SharedAccounts` creates that table, so no plugin carries its layout. The SQL backends turn
+the key into an MCLibs `Account`, which refuses an identifier that is not a UUID and a type
+that is not lower-case snake_case of at most 50 characters.
 
 ## Which account
 

@@ -1,7 +1,7 @@
 package io.github.mcnaberius.bukkit;
 
 import io.github.mcnaberius.api.account.MembershipAccountSource;
-import io.github.mcnaberius.api.model.AccountTypes;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;

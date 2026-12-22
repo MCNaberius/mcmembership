@@ -1,6 +1,6 @@
 package io.github.mcnaberius.api.account;
 
-import io.github.mcnaberius.api.model.AccountTypes;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 
 import java.util.Optional;
 import java.util.UUID;

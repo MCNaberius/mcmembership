@@ -6,4 +6,5 @@ plugins {
 
 mcengineBuild {
     pluginName = 'MCMembership'
+    packageRepositories = ['MCEngine/plugin-libs']
 }

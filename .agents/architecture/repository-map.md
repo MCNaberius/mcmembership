@@ -35,8 +35,8 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 
 | Path | What it holds |
 |---|---|
-| `api/` | `Membership`, `AccountTypes`, `IMembershipDatabase`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
-| `common/` | `MCMembershipProvider` (cache and public operations), the backends under `database/{sqlite,mysql,postgresql,mongodb}/`, the SQL base `database/jdbc/AbstractJdbcMembershipDatabase` with `SharedAccounts` (the shared `accounts` table), and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (`CentralHttpClient` transport, `CentralMembershipJson` wire shape). Published. |
+| `api/` | `Membership`, `IMembershipDatabase`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
+| `common/` | `MCMembershipProvider` (cache and public operations), the backends under `database/{sqlite,mysql,postgresql,mongodb}/`, the SQL base `database/jdbc/AbstractJdbcMembershipDatabase`, and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (`CentralHttpClient` transport, `CentralMembershipJson` wire shape). Published. |
 | `tools/` | Pure-Java MCAgents AI tools: `PluginTool`, `AbstractMembershipTool`, `GetMyMembershipsTool`, `CheckMyMembershipTool`, `ToolCaller`, `MembershipToolPort`, `MCAgentsToolAdapter`. Shaded by the engine, not published. |
 | `bukkit/` | `AbstractMCMembershipPlugin` (lifecycle and wiring, `bindAccountSource()`), `MembershipAccountBinder`, `MCMembershipPlayerListener` (join warms, quit evicts), `database/MembershipDatabaseFactory` (`database.type` to backend), `commands/` (`MembershipCommand`, `MembershipPermissions`), `gui/`, `agents/` (`MCAgentsToolRegistrar`, `BukkitMembershipToolPort`, `MCAgentsGlobal`), `scheduler/`, `util/SkullTextures`, `config/` (`MembershipTypeTextures`, `AgentsSettings`). Published. |
 | `platforms/engine` | `MCMembershipEnginePlugin`: flavour detection and scheduler installation, `FoliaPlatformScheduler`, `plugin.yml`, `config.yml`, and the one distributed jar. |

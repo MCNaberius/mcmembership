@@ -1,6 +1,6 @@
 package io.github.mcnaberius.api.account;
 
-import io.github.mcnaberius.api.model.AccountTypes;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

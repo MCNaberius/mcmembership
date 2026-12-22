@@ -141,7 +141,7 @@ UUID**. For a player that pair is:
 | --- | --- |
 | `AccountTypes.PLAYER` (`"player"`) | The **player UUID** |
 
-The constant lives in `io.github.mcnaberius.api.model.AccountTypes`. Rather than
+The constant lives in `io.github.mcengine.mclibs.api.account.AccountTypes`, in the MCLibs `plugin-libs-api` library. Rather than
 hard-coding it, ask the plugin, which bound it once at enable time:
 
 ```java
@@ -166,7 +166,7 @@ own entities by choosing its own type — see
 ### 2.1 Check — is a membership active?
 
 ```java
-import io.github.mcnaberius.api.model.AccountTypes;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import java.util.UUID;
 
 UUID playerUuid = player.getUniqueId();
@@ -286,7 +286,7 @@ profession change in MCIdentity keeps the same player, so it needs no handling.
 ```java
 package com.example.rank;
 
-import io.github.mcnaberius.api.model.AccountTypes;
+import io.github.mcengine.mclibs.api.account.AccountTypes;
 import io.github.mcnaberius.common.MCMembershipProvider;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -372,8 +372,8 @@ any other plugin can pick its own type string and instantly get a fully separate
 membership space for its own entities — no schema change and no extra plugin
 required.
 
-Pick one stable, lower-case type per entity kind and always key by the entity's
-own UUID:
+Pick one stable, lower-case snake_case type of at most 50 characters per entity kind,
+and always key by the entity's own UUID; the SQL backends refuse anything else:
 
 | Plugin | Account type | Account UUID |
 | --- | --- | --- |

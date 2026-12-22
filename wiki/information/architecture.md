@@ -9,7 +9,7 @@ and installs the matching scheduler.
 
 | Module | Gradle path | Published | Responsibility |
 | --- | --- | --- | --- |
-| `api` | `:api` | Yes (`io.github.mcnaberius:api`) | Core interfaces and immutable data models, including the `AccountTypes` constants and the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
+| `api` | `:api` | Yes (`io.github.mcnaberius:api`) | Core interfaces and immutable data models, including the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
 | `common` | `:common` | Yes (`io.github.mcnaberius:common`) | Business logic: the `MCMembershipProvider` with its cache, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
 | `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Implements a local mirror of the MCAgents `AITool` contract and reaches MCAgents only through a reflective proxy. Shaded by the engine. See [AI tools](ai-tools.md). |
 | `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:bukkit`) | Shared Bukkit layer: the abstract plugin bootstrap, the player cache listener, the `/membership` command and GUI, and the scheduler abstraction. Compiled against the plain Spigot API. |
@@ -113,15 +113,13 @@ The account columns use the shared table's types on every dialect:
 | MySQL | `VARCHAR(50)` | `VARCHAR(36)` |
 | PostgreSQL | `VARCHAR(50)` | `UUID` |
 
-The `accounts` statement of each dialect is
-`common/src/main/resources/schema/accounts/{dialect}.sql`, byte-identical to the copy in
-every plugin that shares the table, and `SharedAccountsTest` pins its SHA-256. Whichever
-plugin starts first creates it; `plugin.yml` soft depends on MCMultiverse and MCRealm so
-that, when installed, they start first. `SharedAccounts.ensure` inserts the account if it
-is missing, in the same connection, before every membership write. SQLite connections turn
-`PRAGMA foreign_keys` on, and the PostgreSQL URL sets `stringtype=unspecified` so an account
-UUID string fills a `UUID` column; on PostgreSQL an account UUID must therefore be a real
-UUID. MongoDB registers accounts the same way in an `accounts` collection with the same four
+The `accounts` statement of each dialect comes from the MCLibs plugin (`SharedAccounts`), the
+same one for every plugin that shares the table. Whichever plugin starts first creates it;
+`plugin.yml` soft depends on MCMultiverse and MCRealm so that, when installed, they start
+first. The account is inserted if it is missing, in the same connection, before every
+membership write. SQLite connections turn `PRAGMA foreign_keys` on. On the SQL backends an
+account UUID must be a real UUID, and an account type lower-case snake_case of at most 50
+characters. MongoDB registers accounts the same way in an `accounts` collection with the same four
 fields and a unique index over the pair. The central backend leaves accounts to the server.
 MCMembership never creates `account_property`, which belongs to MCMultiverse and MCRealm.
 

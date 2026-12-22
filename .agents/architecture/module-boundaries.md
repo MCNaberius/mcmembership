@@ -38,7 +38,7 @@ Dependencies point left only. `tools` depends on `api` alone.
 
 | Module | Contains | Must not contain |
 |---|---|---|
-| `api` | Interfaces and immutable models: `Membership`, `AccountTypes`, `IMembershipDatabase`, `account/MembershipAccountSource`. | Any Bukkit type, any database driver, any logic. It is the surface other plugins compile against. |
+| `api` | Interfaces and immutable models: `Membership`, `IMembershipDatabase`, `account/MembershipAccountSource`. | Any Bukkit type, any database driver, any logic. It is the surface other plugins compile against. |
 | `common` | Business logic: `MCMembershipProvider`, the four `IMembershipDatabase` backends and the central backend. | Any Bukkit type. It must stay runnable off a server. |
 | `tools` | Pure-Java MCAgents AI tools and the reflective `AITool` adapter. | Any Bukkit type or MCAgents type at compile time. |
 | `bukkit` | The shared Bukkit layer: bootstrap, `/membership` command and GUI, scheduler abstraction, MCAgents registration, config readers. | Paper-only or Folia-only API. It compiles against plain `spigot-api`. |
@@ -48,7 +48,8 @@ Dependencies point left only. `tools` depends on `api` alone.
 
 The convention plugin wires the modules: `bukkit` gets `api` and `common` as `api` and
 `tools` as `compileOnly`, and `platforms/engine` bundles all four once. `common` and
-`tools` declare their own dependency on `api`. A library the server provides is
+`tools` declare their own dependency on `api`. The MCLibs libraries (`plugin-libs-*`) are
+`compileOnly` in the modules that use them: the MCLibs plugin provides them. A library the server provides is
 `compileOnly`, and the plugin puts those on the test classpath too.
 
 `spigot-api` and `folia-api` declare the same Gradle capability and cannot sit on one

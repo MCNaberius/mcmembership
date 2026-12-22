@@ -21,7 +21,7 @@ Create `accounts` with the shared statement, register an account before writing 
 
 ## Consequences
 
-The schema changed and the API did not. A unit test pins the table statement. The central backend is untouched.
+The schema changed and the API did not. The statement now comes from MCLibs, which every plugin that shares the table uses. The central backend is untouched.
 
 ## Evidence
 
