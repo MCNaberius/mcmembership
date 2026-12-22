@@ -2,8 +2,6 @@
 
 enable: false
 
-license: "free"
-
 # Head textures for the /membership GUI, keyed by membership type. Any type
 # without an entry here (including titles such as zombie_slayer or champion)
 # falls back to the "default" texture.

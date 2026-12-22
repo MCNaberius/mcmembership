@@ -27,10 +27,7 @@ that is done through the API ([`api.md`](api.md)) — so there is no admin node.
 
 ```yaml
 # Enable or disable the plugin
-enable: true
-
-# License type (default: free)
-license: "free"
+enable: false
 
 # Head textures for the /membership GUI, keyed by membership type. Any type
 # without an entry here (including titles such as zombie_slayer or champion)

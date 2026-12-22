@@ -58,8 +58,6 @@ public final class MCMembershipPlugin extends JavaPlugin {
             return;
         }
 
-        logger.info("License: " + getConfig().getString("license", "free"));
-
         this.agentsSettings = AgentsConfig.read(getConfig());
         logger.info("AI agent model: " + (this.agentsSettings.globalModel(Modality.TEXT)
                 ? "global (MCAgents)" : this.agentsSettings.model(Modality.TEXT)));
