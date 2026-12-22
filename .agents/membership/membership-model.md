@@ -68,7 +68,7 @@ membership whose head texture happens to differ. One account holds several types
 
 `endedTime` is an `Instant`, and **null means permanent**. An expired membership is not
 deleted: `archiveMembership` moves it to the archive store and removes it from the active
-one, so history survives. Anything that reports "active" filters by `endedTime`, and
+one, so history survives. Anything that reports "active" filters by `endedTime`, a cached read included, and
 `MCMembershipProvider.pruneExpired()` drops expired entries from the cache on the schedule
 set by `cache.prune_interval_minutes`.
 

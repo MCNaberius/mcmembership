@@ -111,7 +111,7 @@ OpenRouter model id.
   an entry falls back to `default`, so titles need no configuration to render.
 * **`cache.prune_interval_minutes`** controls how often expired memberships are dropped from
   the in-memory cache. Expiry itself is stored per membership; pruning only affects the
-  cache.
+  cache, and an expired membership is never reported as active.
 * The JDBC and MongoDB drivers are declared as server `libraries` in the plugin descriptor
   and downloaded by the server, so no driver has to be installed by hand.
 * **The account binding is not configured.** Memberships always belong to the `player`

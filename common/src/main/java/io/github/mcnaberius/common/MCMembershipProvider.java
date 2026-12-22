@@ -18,7 +18,7 @@ public class MCMembershipProvider {
     private final IMembershipDatabase database;
 
     /**
-     * Active memberships by "accountType:accountUuid".
+     * Memberships by "accountType:accountUuid", active when they were loaded.
      */
     private final ConcurrentHashMap<String, List<Membership>> cache = new ConcurrentHashMap<>();
 
@@ -40,14 +40,12 @@ public class MCMembershipProvider {
      */
     public CompletableFuture<List<Membership>> getAccountMemberships(String accountType, String accountUuid) {
         String key = key(accountType, accountUuid);
-        if (this.cache.containsKey(key)) {
-            return CompletableFuture.completedFuture(this.cache.get(key));
+        List<Membership> cached = this.cache.get(key);
+        if (cached != null) {
+            return CompletableFuture.completedFuture(active(cached));
         }
         return this.database.getActiveMemberships(accountType, accountUuid).thenApply(memberships -> {
-            Instant now = Instant.now();
-            List<Membership> active = memberships.stream()
-                    .filter(m -> m.endedTime() == null || m.endedTime().isAfter(now))
-                    .toList();
+            List<Membership> active = active(memberships);
             this.cache.put(key, active);
             return active;
         });
@@ -111,6 +109,16 @@ public class MCMembershipProvider {
     public CompletableFuture<Void> shutdown() {
         this.cache.clear();
         return this.database.close();
+    }
+
+    /**
+     * Drops the memberships that have expired by now.
+     */
+    private static List<Membership> active(List<Membership> memberships) {
+        Instant now = Instant.now();
+        return memberships.stream()
+                .filter(m -> m.endedTime() == null || m.endedTime().isAfter(now))
+                .toList();
     }
 
     private static String key(String accountType, String accountUuid) {
