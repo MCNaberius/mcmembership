@@ -12,7 +12,6 @@ public class MCMembershipPostgreSQL extends AbstractJdbcMembershipDatabase {
 
     public MCMembershipPostgreSQL(String host, int port, String database, String username, String password, boolean useSsl) {
         super(dataSource(host, port, database, username, password, useSsl), SharedAccounts.POSTGRESQL, "TIMESTAMP", "");
-        initialize();
     }
 
     private static HikariDataSource dataSource(String host, int port, String database, String username,

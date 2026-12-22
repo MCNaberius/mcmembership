@@ -46,3 +46,9 @@ Less code to maintain with the same behaviour: the build comes from the conventi
 
 - `getAccountMemberships` filters what it reads from the cache by `endedTime`, so an expired membership is not reported until the next prune any more. `MCMembershipProviderTest` covers it.
 - A prune between the two cache reads could complete the future with null; the cache is read once now.
+
+### Task 4: fix/schema-init
+
+- `MCMembershipMySQL` accepts error 1061 (duplicate key name) when it creates its index. It checked for SQL state `42S11`, which MySQL does not use for this, so schema creation failed on every start after the first. `MCMembershipMySQLTest` covers it with a mocked statement.
+- The backends no longer start `initialize()` in their constructors, where the future was dropped. `MCMembershipPlugin` waits for it once, and a failure is logged, closes the pool and disables the plugin.
+- `MCMembershipSQLite` reads `updated_at` as UTC, the zone `CURRENT_TIMESTAMP` writes. `ended_time` is written and read in the server's time zone and stays that way, so stored rows keep their meaning.

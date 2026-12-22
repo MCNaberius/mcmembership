@@ -36,7 +36,6 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
         this.membershipsCollection = database.getCollection("memberships");
         this.archivedCollection = database.getCollection("archived_memberships");
         this.accountsCollection = database.getCollection("accounts");
-        initialize();
     }
 
     @Override

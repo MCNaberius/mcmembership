@@ -13,21 +13,24 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.Date;
+import java.util.TimeZone;
 
 /**
  * SQLite Database implementation for MCMembership.
  * <p>
  * SQLite has no timestamp type, so times are stored as
- * {@code yyyy-MM-dd HH:mm:ss} text in the server's time zone.
+ * {@code yyyy-MM-dd HH:mm:ss} text: {@code ended_time} in the server's time zone,
+ * and {@code updated_at} in UTC because {@code CURRENT_TIMESTAMP} writes it.
  * </p>
  */
 public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
 
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    private final SimpleDateFormat utcFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
     public MCMembershipSQLite(File databaseFile) {
         super(dataSource(databaseFile), SharedAccounts.SQLITE, "DATETIME", "");
-        initialize();
+        utcFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
     }
 
     private static HikariDataSource dataSource(File databaseFile) {
@@ -60,7 +63,7 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
             return null;
         }
         try {
-            return dateFormat.parse(value).toInstant();
+            return ("updated_at".equals(column) ? utcFormat : dateFormat).parse(value).toInstant();
         } catch (ParseException e) {
             return null;
         }

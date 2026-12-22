@@ -13,9 +13,11 @@ import java.sql.Statement;
  */
 public class MCMembershipMySQL extends AbstractJdbcMembershipDatabase {
 
+    /** MySQL's ER_DUP_KEYNAME: the index already exists. */
+    private static final int DUPLICATE_KEY_NAME = 1061;
+
     public MCMembershipMySQL(String host, int port, String database, String username, String password, boolean useSsl) {
         super(dataSource(host, port, database, username, password, useSsl), SharedAccounts.MYSQL, "DATETIME", " ON UPDATE CURRENT_TIMESTAMP");
-        initialize();
     }
 
     private static HikariDataSource dataSource(String host, int port, String database, String username,
@@ -34,7 +36,8 @@ public class MCMembershipMySQL extends AbstractJdbcMembershipDatabase {
         try {
             statement.execute("CREATE INDEX idx_memberships_account ON memberships (account_uuid)");
         } catch (SQLException e) {
-            if (!e.getSQLState().equals("42S11")) { // Ignore index already exists
+            // MySQL has no CREATE INDEX IF NOT EXISTS, so every start after the first ends up here.
+            if (e.getErrorCode() != DUPLICATE_KEY_NAME) {
                 throw e;
             }
         }

@@ -63,12 +63,18 @@ public final class MCMembershipPlugin extends JavaPlugin {
                 ? "global (MCAgents)" : this.agentsSettings.model(Modality.TEXT)));
 
         logger.info("Initializing Database...");
-        IMembershipDatabase database;
+        IMembershipDatabase database = null;
         try {
             database = MembershipDatabaseFactory.create(getConfig(), getDataFolder(), logger);
+            if (database != null) {
+                database.initialize().join();
+            }
         } catch (Exception e) {
             logger.severe("Failed to initialize database: " + e.getMessage());
             e.printStackTrace();
+            if (database != null) {
+                database.close().join();
+            }
             getServer().getPluginManager().disablePlugin(this);
             return;
         }

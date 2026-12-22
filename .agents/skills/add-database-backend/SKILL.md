@@ -23,7 +23,7 @@ implementing every method of `IMembershipDatabase`:
 
 | Method | Obligation |
 |---|---|
-| `initialize()` | Create tables or collections if absent. Idempotent. |
+| `initialize()` | Create tables or collections if absent. Idempotent. The plugin calls it once at startup, never the constructor, and a failure disables the plugin. |
 | `close()` | Release the pool or client. |
 | `addOrUpdateMembership(accountType, accountUuid, type, endedTime)` | Upsert; a null `endedTime` means permanent. |
 | `getMembership(accountType, accountUuid, type)` | An `Optional`, empty when absent. |
