@@ -13,7 +13,7 @@ needs the [MCLibs](https://github.com/MCEngine/plugin-libs) plugin.
 * **Platform:** [github.com](https://github.com)
 * **Organization:** [MCNaberius](https://github.com/MCNaberius)
 * **Repository:** [mcmembership](https://github.com/MCNaberius/mcmembership)
-* **License:** MIT
+* **License:** MCNaberius Open Core License (MIT with one added condition), see [`LICENSE`](../../LICENSE)
 
 ## Features
 
