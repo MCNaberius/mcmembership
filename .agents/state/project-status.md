@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcmembership repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Project Status
@@ -24,7 +24,7 @@ updated: 2026-12-22
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-22 |
+| Build and tests | `./gradlew build` | passed | 2026-12-23 |
 
 ## Versions and Environment
 
@@ -37,4 +37,4 @@ updated: 2026-12-22
 
 ## Last Change
 
-- [[2026-12-22-optimize-plugin|Optimize Plugin]]
+- [[2026-12-23-package-info|Package Descriptions]]
