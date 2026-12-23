@@ -49,7 +49,11 @@ Agents working in this repository start from [`AGENTS.md`](AGENTS.md).
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MCMembership is open core. You may use, change and sell it under the
+[MCNaberius Open Core License](LICENSE), which is the MIT License with one added condition: if
+you build on it, fork it, distribute it or sell it, say where the original comes from and
+link to <https://github.com/MCNaberius/mcmembership>.
+[Read what this means](https://mcengine.github.io/license/).
 
 ---
 Developed by [jetsadawijit](https://github.com/jetsadawijit)
