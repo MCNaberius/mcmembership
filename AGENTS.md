@@ -3,7 +3,7 @@ name: Agent Entry File
 description: Entry point for AI agents working in mcmembership. Summarizes the repository and links to detailed docs, skills, current state, and history.
 tags:
   - agents/entry
-updated: 2026-12-05
+updated: 2026-12-24
 ---
 
 # Agent Entry File
@@ -25,7 +25,7 @@ updated: 2026-12-05
 | Path | Purpose |
 |------|---------|
 | `api/` | Published contracts and models. |
-| `common/` | Membership manager, provider, database backends, central backend. |
+| `common/` | `MCMembershipProvider` (the one API file), cache and writes, database backends, central backend. |
 | `tools/` | MCAgents AI tools. |
 | `bukkit/` | The plugin on every server: entry point, command, GUI, config. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the one distributed jar. |
@@ -34,6 +34,7 @@ updated: 2026-12-05
 
 ## Key Boundaries
 
+- `MCMembershipProvider` is the whole API and only delegates; the command, listener, AI tools and other plugins call it: [Decision 0008](.agents/decisions/0008-one-api-file.md).
 - Dependencies point one way, from the engine down to `api`: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Shared code comes from MCLibs and is never copied or shaded; MCAgents is never compiled against: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Accounts are keyed by the pair of account type and UUID; the type namespace is open: [The Membership Model](.agents/membership/membership-model.md).

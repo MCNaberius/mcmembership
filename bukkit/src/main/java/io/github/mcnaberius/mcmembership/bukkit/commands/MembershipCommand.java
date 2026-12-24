@@ -1,6 +1,5 @@
 package io.github.mcnaberius.mcmembership.bukkit.commands;
 
-import io.github.mcnaberius.mcmembership.api.account.MembershipAccountSource;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
 import io.github.mcnaberius.mcmembership.bukkit.config.MembershipTypeTextures;
 import io.github.mcnaberius.mcmembership.bukkit.gui.MembershipEntry;
@@ -25,7 +24,7 @@ import java.util.logging.Logger;
  * membership account. Requires {@link MembershipPermissions#USE}, which
  * defaults to {@code true} so every player has it until an operator revokes it.
  * <p>
- * That account is the player's own. The command asks the {@link MembershipAccountSource} rather than deciding, then
+ * That account is the player's own. The command asks the {@link MCMembershipProvider} rather than deciding, then
  * loads that account's active memberships asynchronously before opening the GUI
  * on the player's thread. Every membership type renders as a custom head,
  * textured through the {@code types} config section (with the {@code default}
@@ -37,11 +36,6 @@ import java.util.logging.Logger;
 public class MembershipCommand implements CommandExecutor, TabCompleter {
 
     private final MCMembershipProvider provider;
-
-    /**
-     * The account lookup, bound to whatever this server keys memberships to.
-     */
-    private final MembershipAccountSource accounts;
 
     /**
      * Per-membership-type head textures from {@code config.yml}.
@@ -58,15 +52,13 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
     /**
      * Constructs the command.
      * @param provider The membership provider.
-     * @param accounts The account lookup for this server's binding.
      * @param textures The per-type head textures.
      * @param gui Shows the memberships.
      * @param logger The plugin logger for error reporting.
      */
-    public MembershipCommand(MCMembershipProvider provider, MembershipAccountSource accounts,
-                             MembershipTypeTextures textures, MembershipGui gui, Logger logger) {
+    public MembershipCommand(MCMembershipProvider provider, MembershipTypeTextures textures,
+                             MembershipGui gui, Logger logger) {
         this.provider = provider;
-        this.accounts = accounts;
         this.textures = textures;
         this.gui = gui;
         this.logger = logger;
@@ -85,15 +77,15 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
         // The account type names the binding in every message below, so the
         // wording follows the server's configuration instead of assuming one.
         // Nothing here branches on which binding is active.
-        String account = accounts.accountType();
+        String account = provider.accountType();
 
-        if (!accounts.isReady()) {
+        if (!provider.accountsReady()) {
             player.sendMessage(ChatColor.RED + "The " + account
                     + " system is not ready yet. Try again in a moment.");
             return true;
         }
 
-        accounts.accountUuid(player.getUniqueId())
+        provider.accountUuid(player.getUniqueId())
                 .thenAccept(optAccount -> optAccount.ifPresentOrElse(
                         accountUuid -> openFor(player, accountUuid),
                         () -> player.sendMessage(ChatColor.RED + "You have no active " + account
@@ -116,7 +108,7 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
      * Loads the account's active memberships and opens the GUI.
      */
     private void openFor(Player player, UUID accountUuid) {
-        provider.getAccountMemberships(accounts.accountType(), accountUuid.toString())
+        provider.getAccountMemberships(provider.accountType(), accountUuid.toString())
                 .thenAccept(memberships -> {
                     List<MembershipEntry> entries = new ArrayList<>(memberships.size());
                     for (Membership membership : memberships) {
@@ -129,7 +121,7 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
                 })
                 .exceptionally(throwable -> {
                     this.logger.log(Level.SEVERE, "Failed to load memberships for "
-                            + accounts.accountType() + " " + accountUuid, throwable);
+                            + provider.accountType() + " " + accountUuid, throwable);
                     player.sendMessage(ChatColor.RED + "Could not load your memberships. Try again later.");
                     return null;
                 });

@@ -11,12 +11,12 @@ source-paths:
   - api/
   - common/
   - bukkit/
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # The Membership Model
 
-Memberships are keyed by an account type and UUID pair, expire by `endedTime`, and are cached by `MCMembershipProvider`.
+Memberships are keyed by an account type and UUID pair, expire by `endedTime`, and are cached by `MembershipCache`.
 
 ## A membership is keyed by a pair
 
@@ -53,8 +53,8 @@ MCIdentity 5.0.0 keeps one character per player UUID, wearing one profession at 
 the profession worn is not an account and a profession change leaves nothing in the cache to
 clear. MCMembership does not read MCIdentity at all.
 
-Callers read `accountType()` off the source they were handed rather than hard-coding
-`"player"`. `MembershipCommand` interpolates it into its own messages rather than branching on
+Callers read `accountType()` and `accountUuid()` from `MCMembershipProvider` rather than
+hard-coding `"player"`. `MembershipCommand` interpolates it into its own messages rather than branching on
 it.
 
 ## Membership types are also titles
@@ -69,17 +69,17 @@ membership whose head texture happens to differ. One account holds several types
 `endedTime` is an `Instant`, and **null means permanent**. An expired membership is not
 deleted: `archiveMembership` moves it to the archive store and removes it from the active
 one, so history survives. Anything that reports "active" filters by `endedTime`, a cached read included, and
-`MCMembershipProvider.pruneExpired()` drops expired entries from the cache on the schedule
+`MembershipCache.pruneExpired()` drops expired entries from the cache on the schedule
 set by `cache.prune_interval_minutes`.
 
 ## The cache
 
-`MCMembershipProvider` holds a `ConcurrentHashMap` of active memberships per account, with:
+`MembershipCache` holds a `ConcurrentHashMap` of active memberships per account. `MCMembershipProvider` calls it and `MembershipChanges`:
 
-* `getAccountMemberships` — read through the cache, populating on a miss;
-* `grantMembership` / `revokeMembership` — write through to the database and invalidate;
-* `invalidateCache(accountType, accountUuid)` — one account;
-* `pruneExpired()` — periodic eviction.
+* `getAccountMemberships` (`MembershipCache.get`): read through, populate on a miss;
+* `grantMembership` / `revokeMembership` (`MembershipChanges`): write to the database, then invalidate;
+* `invalidateCache(accountType, accountUuid)`: one account;
+* `MembershipCache.pruneExpired()`: periodic eviction, called by the plugin only.
 
 Anything that mutates membership state goes through the provider. Writing to an
 `IMembershipDatabase` directly leaves the cache serving stale data to the GUI and to every

@@ -3,7 +3,7 @@ name: Decisions Index
 description: Numbered index of the significant technical decisions recorded for this repository.
 tags:
   - agents/decision
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Decisions Index
@@ -15,3 +15,4 @@ updated: 2026-12-22
 - 0005 accepted: [[0005-reference-shared-accounts-table|Reference the Shared accounts Table]]
 - 0006 accepted: [[0006-publish-three-libraries-and-one-jar|Publish Three Libraries and One Jar]]
 - 0007 accepted: [[0007-shared-code-from-mclibs|Shared Code from MCLibs]]
+- 0008 accepted: [[0008-one-api-file|One API File]]

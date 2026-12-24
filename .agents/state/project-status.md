@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcmembership repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Project Status
@@ -13,6 +13,7 @@ updated: 2026-12-23
 
 ## Implemented Capabilities
 
+- One API file, `MCMembershipProvider`, registered with `ServicesManager`: complete, see [[0008-one-api-file]]
 - Memberships keyed by account type and UUID, with expiry and an archive store: complete, see [[membership-model]]
 - Storage backends SQLite, MySQL, PostgreSQL, MongoDB and the central server backend: complete, see [[module-boundaries]]
 - Shared `accounts` table referenced by both membership tables: complete, see [[0005-reference-shared-accounts-table]]
@@ -24,7 +25,7 @@ updated: 2026-12-23
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-23 |
+| Build and tests | `./gradlew build` | passed | 2026-12-24 |
 
 ## Versions and Environment
 
@@ -37,4 +38,4 @@ updated: 2026-12-23
 
 ## Last Change
 
-- [[2026-12-23-package-info|Package Descriptions]]
+- [[2026-12-24-provider-api|One API File and Skills]]

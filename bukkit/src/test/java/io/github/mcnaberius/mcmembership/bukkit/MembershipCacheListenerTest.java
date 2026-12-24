@@ -1,6 +1,6 @@
 package io.github.mcnaberius.mcmembership.bukkit;
 
-import io.github.mcnaberius.mcmembership.api.account.MembershipAccountSource;
+import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
 import io.github.mcengine.mclibs.api.account.AccountTypes;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -45,8 +45,7 @@ class MembershipCacheListenerTest {
     void testAccountSourceIsExposed() throws NoSuchMethodException {
         // A consumer keying its own memberships must be able to ask which
         // binding this server uses rather than hard-coding it.
-        assertEquals(MembershipAccountSource.class,
-                MCMembershipPlugin.class.getMethod("getAccountSource").getReturnType());
+        assertEquals(String.class, MCMembershipProvider.class.getMethod("accountType").getReturnType());
     }
 
     /**

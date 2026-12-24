@@ -1,127 +1,129 @@
 package io.github.mcnaberius.mcmembership.common;
 
-import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
+import io.github.mcnaberius.mcmembership.api.account.MembershipAccountSource;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The entry point to memberships for this plugin and every other one: a cache of
- * each account's active memberships in front of the database. Write through it, so
- * the cache never serves stale data.
+ * The whole API of MCMembership, for other plugins and for MCMembership's own
+ * command, listener and AI tools. The plugin registers it with Bukkit's
+ * {@code ServicesManager} under this class when it enables and unregisters it
+ * when it disables.
+ * <p>
+ * This file only declares and documents the API: each function calls the class
+ * that does the work.
+ * <p>
+ * Every function may be called on any thread, a game thread included, and none
+ * blocks. A future from the database completes on a background thread, so go
+ * back through a scheduler before you touch a player or an inventory. A future
+ * answered from memory is already complete. A database or central server
+ * failure completes the future with an exception. No argument may be
+ * {@code null} unless its description says so.
+ * <p>
+ * A membership is keyed by an account type and an account UUID. The type is
+ * free text in lower-case snake_case, at most 50 characters, and the UUID must
+ * parse as a UUID, so a clan or guild plugin keeps its own memberships here
+ * under its own type. The SQL backends refuse anything else.
  */
-public class MCMembershipProvider {
+public final class MCMembershipProvider {
 
-    private final IMembershipDatabase database;
+    private final MembershipCache cache;
+
+    private final MembershipChanges changes;
+
+    private final MembershipAccountSource accounts;
 
     /**
-     * Memberships by "accountType:accountUuid", active when they were loaded.
-     */
-    private final ConcurrentHashMap<String, List<Membership>> cache = new ConcurrentHashMap<>();
-
-    /**
-     * Constructs a new MCMembershipProvider instance.
+     * MCMembership builds the only provider. Other plugins load it from the {@code ServicesManager}.
      *
-     * @param database The database memberships are kept in.
+     * @param cache    the active memberships in memory
+     * @param changes  grants and revokes
+     * @param accounts which account a player's memberships belong to
      */
-    public MCMembershipProvider(IMembershipDatabase database) {
-        this.database = database;
+    public MCMembershipProvider(MembershipCache cache, MembershipChanges changes, MembershipAccountSource accounts) {
+        this.cache = Objects.requireNonNull(cache, "cache");
+        this.changes = Objects.requireNonNull(changes, "changes");
+        this.accounts = Objects.requireNonNull(accounts, "accounts");
     }
 
     /**
-     * Retrieves all active memberships for an account, from the cache when it holds them.
+     * @return the account type a player's memberships are kept under, {@code player}
+     */
+    public String accountType() {
+        return accounts.accountType();
+    }
+
+    /**
+     * @return whether {@link #accountUuid(UUID)} can be answered now
+     */
+    public boolean accountsReady() {
+        return accounts.isReady();
+    }
+
+    /**
+     * Gets the account UUID a player's memberships are kept under.
      *
-     * @param accountType The account type (e.g., player, guild).
-     * @param accountUuid The account UUID.
-     * @return A CompletableFuture containing a list of active Memberships.
+     * @param playerUuid the player, possibly {@code null}
+     * @return a future with the account UUID, or empty when the player has no account
+     */
+    public CompletableFuture<Optional<UUID>> accountUuid(UUID playerUuid) {
+        return accounts.accountUuid(playerUuid);
+    }
+
+    /**
+     * Gets the memberships of an account that have not expired. The answer comes
+     * from memory when the account was read before; otherwise the database is read.
+     *
+     * @param accountType the account type
+     * @param accountUuid the account UUID as text
+     * @return a future with the active memberships, empty when the account has none.
+     *         It fails when the database cannot be read, and on the SQL backends when
+     *         the account type or UUID is malformed
      */
     public CompletableFuture<List<Membership>> getAccountMemberships(String accountType, String accountUuid) {
-        String key = key(accountType, accountUuid);
-        List<Membership> cached = this.cache.get(key);
-        if (cached != null) {
-            return CompletableFuture.completedFuture(active(cached));
-        }
-        return this.database.getActiveMemberships(accountType, accountUuid).thenApply(memberships -> {
-            List<Membership> active = active(memberships);
-            this.cache.put(key, active);
-            return active;
-        });
+        return cache.get(accountType, accountUuid);
     }
 
     /**
-     * Grants or extends a membership.
+     * Grants a membership, or replaces the expiry of one the account already has.
      *
-     * @param accountType The account type.
-     * @param accountUuid The account UUID.
-     * @param type        The membership type.
-     * @param endedTime   The expiration time, or null if permanent.
-     * @return A CompletableFuture with the saved Membership.
+     * @param accountType the account type
+     * @param accountUuid the account UUID as text
+     * @param type        the membership type, such as {@code vip}
+     * @param endedTime   when it expires, or {@code null} when it never does
+     * @return a future with the saved membership. It fails when the database refuses the write
      */
-    public CompletableFuture<Membership> grantMembership(String accountType, String accountUuid, String type, Instant endedTime) {
-        return this.database.addOrUpdateMembership(accountType, accountUuid, type, endedTime).thenApply(membership -> {
-            invalidateCache(accountType, accountUuid);
-            return membership;
-        });
+    public CompletableFuture<Membership> grantMembership(String accountType, String accountUuid, String type,
+                                                         Instant endedTime) {
+        return changes.grant(accountType, accountUuid, type, endedTime);
     }
 
     /**
      * Revokes a membership and moves it to the archive.
      *
-     * @param accountType The account type.
-     * @param accountUuid The account UUID.
-     * @param type        The membership type.
-     * @return A CompletableFuture that completes once it is archived.
+     * @param accountType the account type
+     * @param accountUuid the account UUID as text
+     * @param type        the membership type
+     * @return a future that completes once it is archived. It fails when the database refuses the write
      */
     public CompletableFuture<Void> revokeMembership(String accountType, String accountUuid, String type) {
-        return this.database.archiveMembership(accountType, accountUuid, type)
-                .thenRun(() -> invalidateCache(accountType, accountUuid));
+        return changes.revoke(accountType, accountUuid, type);
     }
 
     /**
-     * Drops one account from the cache, so the next lookup reads the database.
+     * Forgets the memberships of one account, so the next read asks the database.
+     * Use it when something else changed the database, such as another server.
      *
-     * @param accountType The account type.
-     * @param accountUuid The account UUID.
+     * @param accountType the account type
+     * @param accountUuid the account UUID as text
      */
     public void invalidateCache(String accountType, String accountUuid) {
-        this.cache.remove(key(accountType, accountUuid));
-    }
-
-    /**
-     * Evicts cached accounts that hold at least one membership whose expiration
-     * time has passed, so the next lookup re-reads fresh data from the database.
-     * Intended to be run periodically off the main thread.
-     */
-    public void pruneExpired() {
-        Instant now = Instant.now();
-        this.cache.values().removeIf(memberships ->
-                memberships.stream().anyMatch(m -> m.endedTime() != null && m.endedTime().isBefore(now)));
-    }
-
-    /**
-     * Clears the cache and closes the database.
-     *
-     * @return A CompletableFuture that completes once the database is closed.
-     */
-    public CompletableFuture<Void> shutdown() {
-        this.cache.clear();
-        return this.database.close();
-    }
-
-    /**
-     * Drops the memberships that have expired by now.
-     */
-    private static List<Membership> active(List<Membership> memberships) {
-        Instant now = Instant.now();
-        return memberships.stream()
-                .filter(m -> m.endedTime() == null || m.endedTime().isAfter(now))
-                .toList();
-    }
-
-    private static String key(String accountType, String accountUuid) {
-        return accountType + ":" + accountUuid;
+        cache.invalidate(accountType, accountUuid);
     }
 }

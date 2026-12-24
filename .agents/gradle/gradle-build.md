@@ -12,7 +12,7 @@ source-paths:
   - settings.gradle
   - common/build.gradle
   - tools/build.gradle
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Gradle Build and Test
@@ -52,7 +52,7 @@ libraries come from the GitHub Packages of `MCEngine/plugin-libs`. `./gradlew pu
 ## The tests that exist
 
 * `api`: `MembershipAccountSourceTest`.
-* `common`: `MCMembershipProviderTest` (cache eviction of expired memberships),
+* `common`: `MCMembershipProviderTest` (the provider stays an API file), `MembershipCacheTest` (expiry and invalidation),
   `MCMembershipCentralTest` (the central backend against a local HTTP stub),
   `MCMembershipSQLiteSharedAccountsTest` (the shared `accounts` table and the archive).
 * `tools`: `MembershipToolsTest`, `ToolPermissionTest`.

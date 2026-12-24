@@ -11,7 +11,7 @@ installed.
 | Module | Gradle path | Published | Responsibility |
 | --- | --- | --- | --- |
 | `api` | `:api` | Yes (`io.github.mcnaberius:mcmembership-api`) | Core interfaces and immutable data models, including the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
-| `common` | `:common` | Yes (`io.github.mcnaberius:mcmembership-common`) | Business logic: the `MCMembershipProvider` with its cache, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
+| `common` | `:common` | Yes (`io.github.mcnaberius:mcmembership-common`) | Business logic: the `MCMembershipProvider` (the whole API), the cache behind it, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
 | `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Shaded by the engine. See [AI tools](ai-tools.md). |
 | `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:mcmembership-bukkit`) | The plugin itself, the same on every server: the entry point `MCMembershipPlugin`, the player cache listener, and the `/membership` command and GUI. |
 | `platforms/engine` | `:platforms:engine` | No | `plugin.yml`, `config.yml`, and the one `MCMembership` jar that shades every module. |
@@ -20,6 +20,13 @@ Dependency direction: `api` ← `common` ← `bukkit` ← `engine`, with `tools`
 depending on `api` alone and used by `bukkit` (`compileOnly`) and the `engine` (`implementation`).
 Modules reference each other with Gradle `project(':...')` references, so one build compiles the
 whole project with no intermediate publishing step.
+
+## The API
+
+`MCMembershipProvider` in `common` is the whole API, for other plugins and for the command,
+listener and AI tools of this one. It only delegates: reads go to `MembershipCache`, grants
+and revokes to `MembershipChanges`, account questions to `MembershipAccountSource`. The
+plugin registers it with Bukkit's `ServicesManager` on enable and unregisters it on disable.
 
 ## Scheduling
 
@@ -40,7 +47,7 @@ A membership is keyed by an account type plus an account UUID. `MembershipAccoun
 
 `MCMembershipPlugin` binds it **once, at enable time**, registers `MCMembershipPlayerListener` over Bukkit's join and quit
 events, and logs the binding. Everything downstream, the `/membership` command included, reads
-the account type off the source it was handed. Nothing enumerates account types, so a
+the account type from `MCMembershipProvider`. Nothing enumerates account types, so a
 third-party consumer supplying its own source travels the same path as the binding shipped here.
 
 MCIdentity is not read. It keeps one character per player UUID, wearing one profession at a
@@ -53,7 +60,7 @@ installed. MCAgents 7.0.0 or newer registers itself as the MCLibs `AgentService`
 On enable, MCMembership looks that service up, adds a `membership` tool category and registers
 each tool in the `tools` module. No MCAgents artifact is on the build. Without the service one info
 line is logged and the plugin carries on without the tools. The tools read through
-`BukkitMembershipToolPort`, which uses the same account source and provider as `/membership`.
+`BukkitMembershipToolPort`, which uses the same provider as `/membership`.
 
 The `agents` block of `config.yml` names the models and OpenRouter key this plugin's agent work
 runs on. Its `global` values are read from the running MCAgents on every call, and resolve blank
@@ -62,7 +69,7 @@ without it. The plugin exposes the result as `getAgentsModel()` and `getAgentsTo
 
 ## Caching and persistence
 
-`MCMembershipProvider` holds membership state in a `ConcurrentHashMap` based cache and prunes
+`MembershipCache` holds membership state in a `ConcurrentHashMap`, and the plugin prunes
 expired entries on a periodic schedule (`cache.prune_interval_minutes`) to keep database load
 low. Persistence goes through the `IMembershipDatabase` abstraction, with interchangeable
 SQLite, MySQL, PostgreSQL, MongoDB and central-server backends selected by `database.type` in

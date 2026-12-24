@@ -16,8 +16,11 @@ import io.github.mcnaberius.mcmembership.bukkit.database.MembershipDatabaseFacto
 import io.github.mcnaberius.mcmembership.bukkit.gui.MembershipGui;
 import io.github.mcnaberius.mcmembership.bukkit.gui.MembershipGuiListener;
 import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
+import io.github.mcnaberius.mcmembership.common.MembershipCache;
+import io.github.mcnaberius.mcmembership.common.MembershipChanges;
 import io.github.mcnaberius.mcmembership.tools.MembershipTools;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.logging.Logger;
@@ -28,14 +31,9 @@ import java.util.logging.Logger;
 public final class MCMembershipPlugin extends JavaPlugin {
 
     /**
-     * Provider serving as the primary API entry point for memberships.
+     * The database, closed on disable.
      */
-    private MCMembershipProvider provider;
-
-    /**
-     * The account memberships are keyed to on this server, chosen at enable time.
-     */
-    private MembershipAccountSource accounts;
+    private IMembershipDatabase database;
 
     /**
      * Handle to the repeating cache-prune task, cancelled on disable.
@@ -63,54 +61,58 @@ public final class MCMembershipPlugin extends JavaPlugin {
                 ? "global (MCAgents)" : this.agentsSettings.model(Modality.TEXT)));
 
         logger.info("Initializing Database...");
-        IMembershipDatabase database = null;
+        IMembershipDatabase created = null;
         try {
-            database = MembershipDatabaseFactory.create(getConfig(), getDataFolder(), logger);
-            if (database != null) {
-                database.initialize().join();
+            created = MembershipDatabaseFactory.create(getConfig(), getDataFolder(), logger);
+            if (created != null) {
+                created.initialize().join();
             }
         } catch (Exception e) {
             logger.severe("Failed to initialize database: " + e.getMessage());
             e.printStackTrace();
-            if (database != null) {
-                database.close().join();
+            if (created != null) {
+                created.close().join();
             }
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        if (database == null) {
+        if (created == null) {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
 
-        this.provider = new MCMembershipProvider(database);
+        this.database = created;
+        MembershipCache cache = new MembershipCache(created);
 
         // Every membership belongs to the player: a profession change never moves
         // memberships, so join and quit are all the cache has to follow.
-        this.accounts = MembershipAccountSource.players();
-        getServer().getPluginManager().registerEvents(new MCMembershipPlayerListener(this.provider), this);
-        logger.info("Memberships are bound to the player account (account type \"" + this.accounts.accountType() + "\").");
+        MCMembershipProvider provider = new MCMembershipProvider(
+                cache, new MembershipChanges(created, cache), MembershipAccountSource.players());
+        getServer().getPluginManager().registerEvents(new MCMembershipPlayerListener(provider), this);
+        logger.info("Memberships are bound to the player account (account type \"" + provider.accountType() + "\").");
 
         PlatformScheduler scheduler = PlatformSchedulers.create(this);
-        registerCommand(new MembershipGui(scheduler));
-        registerAgentTools();
+        registerCommand(provider, new MembershipGui(scheduler));
+        registerAgentTools(provider);
 
         // Periodically evict expired memberships from the cache.
         long pruneMillis = Math.max(1L, getConfig().getLong("cache.prune_interval_minutes", 5L)) * 60_000L;
-        this.pruneTask = scheduler.runAsyncTimer(this.provider::pruneExpired, pruneMillis, pruneMillis);
+        this.pruneTask = scheduler.runAsyncTimer(cache::pruneExpired, pruneMillis, pruneMillis);
 
+        getServer().getServicesManager()
+                .register(MCMembershipProvider.class, provider, this, ServicePriority.Normal);
         logger.info("MCMembership Plugin has been successfully enabled!");
     }
 
     /**
      * Wires {@code /membership} and the clicks inside its GUI.
      */
-    private void registerCommand(MembershipGui gui) {
+    private void registerCommand(MCMembershipProvider provider, MembershipGui gui) {
         getServer().getPluginManager().registerEvents(new MembershipGuiListener(gui), this);
         PluginCommand membership = getCommand("membership");
         if (membership != null) {
             MembershipCommand command = new MembershipCommand(
-                    this.provider, this.accounts, MembershipTypeTextures.parse(getConfig()), gui, getLogger());
+                    provider, MembershipTypeTextures.parse(getConfig()), gui, getLogger());
             membership.setExecutor(command);
             membership.setTabCompleter(command);
         }
@@ -119,11 +121,11 @@ public final class MCMembershipPlugin extends JavaPlugin {
     /**
      * Hands the read-only membership tools to MCAgents, when it is running.
      */
-    private void registerAgentTools() {
+    private void registerAgentTools(MCMembershipProvider provider) {
         AgentServices.find(this).ifPresent(service ->
                 service.registerCategory(MembershipTools.CATEGORY_ID, MembershipTools.CATEGORY_DESCRIPTION));
         AgentServices.register(this,
-                MembershipTools.all(new BukkitMembershipToolPort(this, this.provider, this.accounts)));
+                MembershipTools.all(new BukkitMembershipToolPort(this, provider)));
     }
 
     @Override
@@ -132,8 +134,9 @@ public final class MCMembershipPlugin extends JavaPlugin {
             this.pruneTask.cancel();
         }
 
-        if (this.provider != null) {
-            this.provider.shutdown().join();
+        getServer().getServicesManager().unregisterAll(this);
+        if (this.database != null) {
+            this.database.close().join();
         }
 
         getLogger().info("MCMembership Plugin has been disabled!");
@@ -164,28 +167,5 @@ public final class MCMembershipPlugin extends JavaPlugin {
      */
     public String getAgentsToken() {
         return this.agentsSettings.resolveToken(AgentServices.find(this));
-    }
-
-    /**
-     * Gets the main membership provider instance.
-     * @return The active MCMembershipProvider.
-     */
-    public MCMembershipProvider getProvider() {
-        return this.provider;
-    }
-
-    /**
-     * Gets the account binding chosen for this server.
-     * <p>
-     * A third-party plugin storing its own memberships should key them the way
-     * this server does ({@code player}) rather than hard-coding it. Reading the
-     * type off this source is how a consumer stays right if that ever changes.
-     * </p>
-     *
-     * @return the active account source, or {@code null} before the plugin has
-     *         enabled or after a failed enable.
-     */
-    public MembershipAccountSource getAccountSource() {
-        return this.accounts;
     }
 }
