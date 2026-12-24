@@ -35,9 +35,6 @@ repeat it. The command needs `mcnaberius.mcmembership.command.version`, which op
 ## config.yml
 
 ```yaml
-# Enable or disable the plugin
-enable: false
-
 # Head textures for the /membership GUI, keyed by membership type. Any type
 # without an entry here (including titles such as zombie_slayer or champion)
 # falls back to the "default" texture.
