@@ -31,7 +31,7 @@ module depends on `api` alone: no Bukkit type and no MCAgents type may appear in
 3. **Register it.** Add the tool to `MembershipTools.all()`.
 4. **Permission node.** `AbstractMembershipTool` returns `mcnaberius.mcmembership.tool.` plus the
    tool name. Declare it under `permissions:` and as a child of
-   `mcnaberius.mcmembership.tool.*` in `platforms/engine/src/main/resources/plugin.yml`.
+   `mcnaberius.mcmembership.tool.*` in `bukkit/src/main/resources/plugin.yml`.
 5. **Test.** Cover the answers in `tools/src/test/java/.../MembershipToolsTest.java` and add
    the tool and its node to `ToolPermissionTest` and `PluginDescriptorTest`.
 6. **Docs.** Add the tool to the tool, error and permission tables in

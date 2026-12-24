@@ -10,8 +10,7 @@ related:
   - "[[release-workflows]]"
 source-paths:
   - build.gradle
-  - platforms/engine/
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Publishing
@@ -34,14 +33,14 @@ convention plugin applied in the root `build.gradle`.
 * Credentials: `GITHUB_ACTOR` and `GITHUB_TOKEN` with `write:packages`, from the
   environment, documented in `wiki/environments/env.md`.
 
-Never publish `platforms/engine` or `tools`. They are shaded into the plugin jar, not
-libraries; publishing one would ship a second copy of shared classes to consumers.
+Never publish `tools` or the server jar. The published `bukkit` holds only its own
+classes; a published server jar would ship a second copy of shared classes to consumers.
 
 ## The distributed artifact
 
-The universal `MCMembership` jar from `platforms/engine` is the only artifact operators
+The universal `MCMembership` jar from `build/libs/` is the only artifact operators
 install. The convention plugin shades every module into it once. A resource that must ship
-goes into `platforms/engine/src/main/resources/`.
+goes into `bukkit/src/main/resources/`.
 
 The JDBC and Mongo drivers are not shaded; MCLibs provides them.
 

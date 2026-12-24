@@ -21,7 +21,7 @@ is in [[repository-map|Repository Map]].
 ## Conventions the codebase follows
 
 * **Package root `io.github.mcnaberius.mcmembership`**, then the module name: `api`, `common`, `tools`,
-  `bukkit`, `engine`. A new
+  `bukkit`. A new
   package carries a `package-info.java`, as every existing one does.
 * **One API file.** `MCMembershipProvider` only guards, delegates and returns; work goes in its
   own class. See [[0008-one-api-file]].

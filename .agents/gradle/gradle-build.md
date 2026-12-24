@@ -25,23 +25,23 @@ The Gradle commands, credentials and tests that verify a change.
 |---|---|
 | Full build, tests included | `./gradlew build` |
 | Tests only | `./gradlew test` |
-| One module | `./gradlew :common:test`, `./gradlew :platforms:engine:build` |
-| The distributed jar | `./gradlew :platforms:engine:shadowJar` |
+| One module | `./gradlew :common:test`, `./gradlew :bukkit:build` |
+| The distributed jar | `./gradlew :bukkit:shadowJar` |
 | Publish the three libraries | `./gradlew publish` (see [[publishing|Publishing]]) |
 | Clean rebuild | `./gradlew clean build` |
 
-The jar is `platforms/engine/build/libs/MCMembership-{version}.jar`.
+The jar is `build/libs/MCMembership-{version}.jar`.
 
 Always use the bundled wrapper, never a system `gradle`. The build provisions its own JDK
 25 toolchain through the foojay resolver, so no local JDK needs to match.
 
 ## Configuration
 
-`build.gradle` applies `io.github.mcengine.build-logic` 0.4.1 from the Gradle Plugin Portal
+`build.gradle` applies `io.github.mcengine.build-logic` 0.5.0 from the Gradle Plugin Portal
 and sets `mcengineBuild.pluginName` and, for the MCLibs libraries, `packageRepositories`. The plugin supplies group and version, the toolchain,
 UTF-8, the repositories, the server APIs, JUnit, the `plugin.yml` expansion, the jar names,
-publishing and the shaded engine jar. A module's build file
-holds only the dependencies it adds; `platforms/engine` has none.
+publishing and the shaded server jar. A module's build file
+holds only the dependencies it adds.
 
 ## Credentials
 
@@ -56,8 +56,8 @@ libraries come from the GitHub Packages of `MCEngine/plugin-libs`. `./gradlew pu
   `MCMembershipCentralTest` (the central backend against a local HTTP stub),
   `MCMembershipSQLiteSharedAccountsTest` (the shared `accounts` table and the archive).
 * `tools`: `MembershipToolsTest`, `ToolPermissionTest`.
-* `bukkit`: `MembershipTypeTexturesTest`, `MembershipCacheListenerTest`.
-* `platforms/engine`: `PluginDescriptorTest` (main class, dependencies and permission nodes of
+* `bukkit`: `MembershipTypeTexturesTest`, `MembershipCacheListenerTest`,
+  `PluginDescriptorTest` (main class, dependencies and permission nodes of
   `plugin.yml`).
 
 ## Before a commit

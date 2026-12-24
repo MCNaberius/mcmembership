@@ -15,7 +15,7 @@ updated: 2026-12-24
 
 ## Tech Stack
 
-- Java 25 toolchain, Gradle wrapper (Groovy DSL), the `io.github.mcengine.build-logic` convention plugin, Shadow for the engine jar.
+- Java 25 toolchain, Gradle wrapper (Groovy DSL), the `io.github.mcengine.build-logic` convention plugin, Shadow for the server jar.
 - Server API 26.4, `spigot-api`; the MCLibs libraries from GitHub Packages.
 - Storage: SQLite, MySQL, PostgreSQL, MongoDB, plus a central server backend.
 - JUnit tests in every module.
@@ -27,8 +27,7 @@ updated: 2026-12-24
 | `api/` | Published contracts and models. |
 | `common/` | `MCMembershipProvider` (the one API file), cache and writes, database backends, central backend. |
 | `tools/` | MCAgents AI tools. |
-| `bukkit/` | The plugin on every server: entry point, command, GUI, config. |
-| `platforms/engine/` | `plugin.yml`, `config.yml` and the one distributed jar. |
+| `bukkit/` | The plugin on every server: entry point, command, GUI, config. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 | `skills/` | Skills for developers of other plugins, published on the website. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
@@ -37,7 +36,7 @@ updated: 2026-12-24
 
 - `MCMembershipProvider` is the whole API and only delegates; the command, listener, AI tools and other plugins call it: [Decision 0008](.agents/decisions/0008-one-api-file.md).
 - `MCMembershipPlugin` holds only what the server calls and hands it to `MCMembershipLifecycle`. Put API in `MCMembershipProvider`, never in the plugin class.
-- Dependencies point one way, from the engine down to `api`: [Module Boundaries](.agents/architecture/module-boundaries.md).
+- Dependencies point one way, from `bukkit` down to `api`: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Shared code comes from MCLibs and is never copied or shaded; MCAgents is never compiled against: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Accounts are keyed by the pair of account type and UUID; the type namespace is open: [The Membership Model](.agents/membership/membership-model.md).
 - Only `api`, `common` and `bukkit` are published: [Publishing](.agents/gradle/publishing.md).
