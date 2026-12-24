@@ -12,6 +12,7 @@ from a single shared codebase, shipped as one universal jar. Every membership bi
   wearing one profession at a time, so the profession worn never moves memberships.
 - Open account types, so another plugin can give its own entities memberships.
 - Granting, revoking, and querying memberships, with optional expiry and archival.
+- One API class, `MCMembershipProvider`, for other plugins, loaded from Bukkit's `ServicesManager`.
 - `/membership` — a paged GUI of your account's memberships, one head per type, guarded by
   `mcnaberius.mcmembership.command.use` (default `true`) — see
   [Configuration](wiki/information/configuration.md#permissions).

@@ -6,8 +6,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.mcengine.mclibs.common.central.CentralHttpClient;
 import io.github.mcengine.mclibs.common.central.CentralServerException;
-import io.github.mcnaberius.api.database.IMembershipDatabase;
-import io.github.mcnaberius.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
+import io.github.mcnaberius.mcmembership.api.model.Membership;
 
 import java.time.Duration;
 import java.time.Instant;

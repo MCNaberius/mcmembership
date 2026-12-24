@@ -18,7 +18,7 @@ same way, and the contract it implements is `IMembershipDatabase` in `api`.
 
 ## 1. Implement the contract
 
-Create `common/src/main/java/io/github/mcnaberius/common/database/{name}/MCMembership{Name}.java`
+Create `common/src/main/java/io/github/mcnaberius/mcmembership/common/database/{name}/MCMembership{Name}.java`
 implementing every method of `IMembershipDatabase`:
 
 | Method | Obligation |

@@ -4,8 +4,7 @@
 
 This guide explains how to integrate a **new custom plugin** (for example a shop,
 perk, or rank system) with **MCMembership**. The membership system is exposed
-through the pure‑Java `api`/`common` modules and the shared Bukkit layer in
-`bukkit`, all published to GitHub Packages.
+through the pure‑Java `api`/`common` modules, published to GitHub Packages.
 
 > **Memberships belong to the player account.** Every player's memberships bind to
 > account type `"player"`, keyed by the player UUID.
@@ -61,32 +60,32 @@ repositories {
 }
 ```
 
-### 1.2 Declare the dependencies (`compileOnly`, version `3.0.0`)
+### 1.2 Declare the dependencies (`compileOnly`, version `4.0.0`)
 
 MCMembership is present on the server at runtime, so you compile against it but
 do **not** bundle/shade it — use the `compileOnly` configuration. The published
-coordinates are group `io.github.mcnaberius`, version `3.0.0`:
+coordinates are group `io.github.mcnaberius`, version `4.0.0`:
 
 ```groovy
 // build.gradle
 dependencies {
     // MCMembership — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcnaberius:mcmembership-api:3.0.0'      // interfaces & models
-    compileOnly 'io.github.mcnaberius:mcmembership-common:3.0.0'   // MCMembershipProvider + data layer
-    compileOnly 'io.github.mcnaberius:mcmembership-bukkit:3.0.0'   // the plugin class
+    compileOnly 'io.github.mcnaberius:mcmembership-api:4.0.0'      // interfaces & models
+    compileOnly 'io.github.mcnaberius:mcmembership-common:4.0.0'   // MCMembershipProvider + data layer
 
     // MCLibs — the AccountTypes constants. Its packages are in MCEngine/plugin-libs.
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.1.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.2.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
 }
 ```
 
-> The jar file names are `mcmembership-api-3.0.0.jar`,
-> `mcmembership-common-3.0.0.jar`, and `mcmembership-bukkit-3.0.0.jar` (set
+> The jar file names are `mcmembership-api-4.0.0.jar`,
+> and `mcmembership-common-4.0.0.jar` (set
 > via `archivesName`), and from 1.7.0 the **Maven artifactIds** match them:
-> `mcmembership-api`, `mcmembership-common`, and `mcmembership-bukkit`. Releases
+> `mcmembership-api`, `mcmembership-common`, and `mcmembership-bukkit` (the plugin
+> itself, which an integration does not need). Releases
 > before 1.7.0 published them under the bare `api`, `common`, and `bukkit`.
 
 ### 1.3 Load order
@@ -106,35 +105,26 @@ depend: [MCMembership]        # use softdepend if MCMembership is optional
 
 ## 2. API Usage
 
-All membership data flows through
-`io.github.mcnaberius.common.MCMembershipProvider`. Unlike a static singleton,
-the provider is owned by the running plugin and reached through the Bukkit plugin
-manager. The plugin class, `io.github.mcnaberius.bukkit.MCMembershipPlugin`, is the
-same on SpigotMC, PaperMC, and Folia:
+The whole API is one class,
+`io.github.mcnaberius.mcmembership.common.MCMembershipProvider`. MCMembership registers
+it with Bukkit's `ServicesManager` when it enables, the same way on SpigotMC, PaperMC and
+Folia:
 
 ```java
-import io.github.mcnaberius.bukkit.MCMembershipPlugin;
-import io.github.mcnaberius.common.MCMembershipProvider;
+import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
 import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
 
-Plugin raw = Bukkit.getPluginManager().getPlugin("MCMembership");
-if (!(raw instanceof MCMembershipPlugin membership)) {
-    // MCMembership is not loaded — do not touch the API.
-    return;
-}
-MCMembershipProvider provider = membership.getProvider();
+MCMembershipProvider provider = Bukkit.getServicesManager().load(MCMembershipProvider.class);
 if (provider == null) {
-    // MCMembership loaded but its database failed to come up.
+    // MCMembership is disabled, or its database failed to come up.
     return;
 }
 ```
 
-> **Threading.** Every database operation returns a `CompletableFuture<…>` and
-> completes on an asynchronous thread. Do the membership work inside the future's
-> callbacks, but hop back to the server thread (Bukkit scheduler, or the
-> region/global scheduler on Folia) before calling any thread‑confined Bukkit
-> API such as inventories or entities.
+> **Threading.** Database operations return a `CompletableFuture<…>` and complete
+> on a background thread; an answer from the cache is already complete. Hop back
+> to the server thread (Bukkit scheduler, or the region/global scheduler on Folia)
+> before calling any thread‑confined Bukkit API such as inventories or entities.
 
 The membership account is identified by an **account type** and an **account
 UUID**. For a player that pair is:
@@ -144,15 +134,11 @@ UUID**. For a player that pair is:
 | `AccountTypes.PLAYER` (`"player"`) | The **player UUID** |
 
 The constant lives in `io.github.mcengine.mclibs.api.account.AccountTypes`, in the MCLibs `plugin-libs-api` library. Rather than
-hard-coding it, ask the plugin, which bound it once at enable time:
+hard-coding it, ask the provider:
 
 ```java
-import io.github.mcnaberius.api.account.MembershipAccountSource;
-
-MembershipAccountSource accounts = membership.getAccountSource();
-
-String accountType = accounts.accountType();          // "player"
-accounts.accountUuid(player.getUniqueId())            // CompletableFuture<Optional<UUID>>
+String accountType = provider.accountType();          // "player"
+provider.accountUuid(player.getUniqueId())            // CompletableFuture<Optional<UUID>>
         .thenAccept(opt -> opt.ifPresent(accountUuid -> {
             // every membership call for this player uses this pair
         }));
@@ -187,7 +173,7 @@ provider.getAccountMemberships(AccountTypes.PLAYER, playerUuid.toString())
 memberships and caches the result:
 
 ```java
-import io.github.mcnaberius.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.Membership;
 import java.util.List;
 
 provider.getAccountMemberships(AccountTypes.PLAYER, playerUuid.toString())
@@ -268,10 +254,17 @@ provider.revokeMembership(AccountTypes.PLAYER, playerUuid.toString(), "vip")
 </details>
 
 <details>
-<summary><code>shutdown()</code></summary>
+<summary><code>invalidateCache(String accountType, String accountUuid)</code></summary>
 
-- **Description**: Clears the cache and closes the database. Called by MCMembership on disable; third‑party plugins should not invoke it.
-- **Return Type**: `CompletableFuture<Void>`
+- **Description**: Forgets the cached memberships of one account, so the next read asks the database.
+- **Return Type**: `void`
+</details>
+
+<details>
+<summary><code>accountType()</code>, <code>accountsReady()</code>, <code>accountUuid(UUID playerUuid)</code></summary>
+
+- **Description**: Which account a player's memberships belong to.
+- **Return Type**: `String`, `boolean`, `CompletableFuture<Optional<UUID>>`
 </details>
 
 </details>
@@ -289,7 +282,7 @@ profession change in MCIdentity keeps the same player, so it needs no handling.
 package com.example.rank;
 
 import io.github.mcengine.mclibs.api.account.AccountTypes;
-import io.github.mcnaberius.common.MCMembershipProvider;
+import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -334,7 +327,7 @@ API, schedule back onto the appropriate scheduler instead of calling it directly
 ## 4. Architecture Warning — match the server's account binding
 
 > [!WARNING]
-> **Key a player's membership data by the account the plugin hands you, account
+> **Key a player's membership data by the account the provider hands you, account
 > type `"player"` with the player UUID. Do not invent a per-profession account:
 > MCIdentity keeps one character per player, and the profession worn is not an
 > account.**
@@ -343,20 +336,18 @@ MCMembership stores memberships against an *account type* + *account UUID* pair,
 and it has already bound players to account type `"player"` keyed by the player
 UUID.
 
-**Do this — take the binding from the plugin:**
+**Do this — take the binding from the provider:**
 
 ```java
-MembershipAccountSource accounts = membership.getAccountSource();
-
-accounts.accountUuid(player.getUniqueId()).thenAccept(opt -> opt.ifPresent(accountUuid ->
-        provider.grantMembership(accounts.accountType(), accountUuid.toString(),
+provider.accountUuid(player.getUniqueId()).thenAccept(opt -> opt.ifPresent(accountUuid ->
+        provider.grantMembership(provider.accountType(), accountUuid.toString(),
                 "vip", expiresAt)));
 ```
 
 **Rules for third‑party plugins:**
 
-1. Read the account type from `getAccountSource().accountType()` and the account
-   UUID from `getAccountSource().accountUuid(playerUuid)`. Use that pair for
+1. Read the account type from `provider.accountType()` and the account
+   UUID from `provider.accountUuid(playerUuid)`. Use that pair for
    **all** membership calls rather than hard-coding `"player"`.
 2. Load on `PlayerJoinEvent` and unload on `PlayerQuitEvent` (see
    [section 3](#3-bukkit-integration)).

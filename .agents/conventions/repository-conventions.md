@@ -10,7 +10,7 @@ related:
 source-paths:
   - build.gradle
   - gradle.properties
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Repository Conventions
@@ -20,10 +20,11 @@ is in [[repository-map|Repository Map]].
 
 ## Conventions the codebase follows
 
-* **Package root `io.github.mcnaberius`**, then the module name: `api`, `common`, `tools`,
-  `bukkit`. The central backend is the one
-  exception and lives under `io.github.mcnaberius.mcmembership.common.central`. A new
+* **Package root `io.github.mcnaberius.mcmembership`**, then the module name: `api`, `common`, `tools`,
+  `bukkit`, `engine`. A new
   package carries a `package-info.java`, as every existing one does.
+* **One API file.** `MCMembershipProvider` only guards, delegates and returns; work goes in its
+  own class. See [[0008-one-api-file]].
 * **Java 25**, provisioned by the Gradle toolchain. Do not lower the toolchain to make a
   dependency resolve.
 * **Gradle Groovy DSL.** The root `build.gradle` applies the shared

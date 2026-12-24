@@ -1,6 +1,6 @@
 name: ${name}
 version: ${version}
-main: io.github.mcnaberius.bukkit.MCMembershipPlugin
+main: io.github.mcnaberius.mcmembership.bukkit.MCMembershipPlugin
 api-version: '1.20'
 folia-supported: true
 author: MCNaberius
