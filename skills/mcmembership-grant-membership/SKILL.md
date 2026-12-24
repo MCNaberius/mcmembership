@@ -20,7 +20,7 @@ Not for taking a membership away.
 ## Prerequisites
 
 - Java 25, and a plugin for SpigotMC, PaperMC or Folia.
-- MCLibs and MCMembership on the server. MCMembership is off until `enable: true` is set in `plugins/MCMembership/config.yml`.
+- MCLibs and MCMembership on the server.
 - `plugin.yml` of your plugin:
 
 ```yaml

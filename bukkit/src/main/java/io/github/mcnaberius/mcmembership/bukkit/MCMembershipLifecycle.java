@@ -56,11 +56,6 @@ final class MCMembershipLifecycle {
         Logger logger = plugin.getLogger();
 
         plugin.saveDefaultConfig();
-        if (!plugin.getConfig().getBoolean("enable", false)) {
-            logger.warning("Plugin is set to 'enable: false' in config.yml. Shutting down MCMembership...");
-            plugin.getServer().getPluginManager().disablePlugin(plugin);
-            return;
-        }
 
         AgentAccess agents = AgentsConfig.access(plugin);
         logger.info("AI agent model: " + (agents.settings().globalModel(Modality.TEXT)
