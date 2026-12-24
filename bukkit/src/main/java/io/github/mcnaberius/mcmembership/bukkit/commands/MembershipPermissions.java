@@ -18,6 +18,11 @@ public final class MembershipPermissions {
     public static final String USE = "mcnaberius.mcmembership.command.use";
 
     /**
+     * Check for a newer version with {@code /membership version check}.
+     */
+    public static final String VERSION = "mcnaberius.mcmembership.command.version";
+
+    /**
      * Parent of every MCMembership node. Defaults to {@code op}.
      */
     public static final String WILDCARD = "mcnaberius.mcmembership.*";

@@ -4,6 +4,7 @@ main: io.github.mcnaberius.mcmembership.bukkit.MCMembershipPlugin
 api-version: '1.20'
 folia-supported: true
 author: MCNaberius
+website: https://github.com/MCNaberius/mcmembership
 description: A universal plugin for SpigotMC, PaperMC, and Folia
 # MCLibs holds the code MCEngine family plugins share.
 depend: [MCLibs]
@@ -15,8 +16,9 @@ softdepend: [MCAgents, MCMultiverse, MCRealm]
 commands:
   membership:
     description: Open the membership GUI for your membership account.
-    usage: /membership
-    permission: mcnaberius.mcmembership.command.use
+    usage: /membership [version check]
+    # Either node is enough; the GUI and the version check each need their own.
+    permission: mcnaberius.mcmembership.command.use;mcnaberius.mcmembership.command.version
 
 permissions:
   mcnaberius.mcmembership.tool.*:
@@ -37,6 +39,10 @@ permissions:
     children:
       mcnaberius.mcmembership.tool.*: true
       mcnaberius.mcmembership.command.use: true
+      mcnaberius.mcmembership.command.version: true
   mcnaberius.mcmembership.command.use:
     description: Open the membership GUI for your own membership account with /membership.
     default: true
+  mcnaberius.mcmembership.command.version:
+    description: Check for a newer version with /membership version check
+    default: op

@@ -7,10 +7,12 @@ import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
+import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcnaberius.mcmembership.api.account.MembershipAccountSource;
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.bukkit.agents.BukkitMembershipToolPort;
 import io.github.mcnaberius.mcmembership.bukkit.commands.MembershipCommand;
+import io.github.mcnaberius.mcmembership.bukkit.commands.MembershipPermissions;
 import io.github.mcnaberius.mcmembership.bukkit.config.MembershipTypeTextures;
 import io.github.mcnaberius.mcmembership.bukkit.database.MembershipDatabaseFactory;
 import io.github.mcnaberius.mcmembership.bukkit.gui.MembershipGui;
@@ -119,6 +121,7 @@ final class MCMembershipLifecycle {
                     provider, MembershipTypeTextures.parse(plugin.getConfig()), gui, plugin.getLogger());
             membership.setExecutor(command);
             membership.setTabCompleter(command);
+            PluginVersions.enable(plugin, "membership", MembershipPermissions.VERSION);
         }
     }
 
