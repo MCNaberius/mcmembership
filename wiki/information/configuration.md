@@ -10,6 +10,7 @@ Build and publish variables are separate and live in
 | Command | Description |
 | --- | --- |
 | `/membership` | Opens a paged GUI showing every active membership of **your membership account** — your player account. Requires `mcnaberius.mcmembership.command.use`, which every player has by default. One account can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
+| `/membership version check` | Checks for a newer version, see [Version check](#version-check). |
 
 ## Permissions
 
@@ -21,7 +22,15 @@ that is done through the API ([`api.md`](api.md)) — so there is no admin node.
 | Node | Default | Grants |
 | --- | --- | --- |
 | `mcnaberius.mcmembership.command.use` | `true` | `/membership` — open the GUI of your own membership account. Revoke it to hide the GUI from a group. |
+| `mcnaberius.mcmembership.command.version` | `op` | `/membership version check`. |
 | `mcnaberius.mcmembership.*` | `op` | Every node above. |
+
+## Version check
+
+`/membership version check` compares the running version with the newest `v{version}` tag of
+[MCNaberius/mcmembership](https://github.com/MCNaberius/mcmembership) and tells you the result. The plugin does the same
+once after every server start, and writes the result to the server log. A `/reload` does not
+repeat it. The command needs `mcnaberius.mcmembership.command.version`, which operators have by default.
 
 ## config.yml
 

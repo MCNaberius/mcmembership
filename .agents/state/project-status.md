@@ -21,6 +21,7 @@ updated: 2026-12-24
 - `/membership` command and GUI: complete, see [[repository-map]]
 - Read-only MCAgents tools (`GetMyMembershipsTool`, `CheckMyMembershipTool`) with one permission node each: complete, see [[0004-permission-node-per-tool]]
 - Publish and Release GitHub workflows: complete, see [[release-workflows]]
+- `/membership version check` and one check after every server start, through `PluginVersions` of MCLibs.
 
 ## Build and Test Health
 
