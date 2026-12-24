@@ -13,6 +13,7 @@ updated: 2026-12-24
 
 ## Implemented Capabilities
 
+- Skills for plugin developers under `skills/`: complete
 - One API file, `MCMembershipProvider`, registered with `ServicesManager`: complete, see [[0008-one-api-file]]
 - Memberships keyed by account type and UUID, with expiry and an archive store: complete, see [[membership-model]]
 - Storage backends SQLite, MySQL, PostgreSQL, MongoDB and the central server backend: complete, see [[module-boundaries]]

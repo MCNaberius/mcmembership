@@ -29,6 +29,7 @@ updated: 2026-12-24
 | `tools/` | MCAgents AI tools. |
 | `bukkit/` | The plugin on every server: entry point, command, GUI, config. |
 | `platforms/engine/` | `plugin.yml`, `config.yml` and the one distributed jar. |
+| `skills/` | Skills for developers of other plugins, published on the website. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |
 
@@ -66,10 +67,20 @@ updated: 2026-12-24
 
 ## Skills
 
+For changing this repository:
+
+- [Build and Test](.agents/skills/build-and-test/SKILL.md): build, test, find the jar
+- [Add a Provider Function](.agents/skills/add-provider-function/SKILL.md): new function of the API
 - [Add a Database Backend](.agents/skills/add-database-backend/SKILL.md): new `database.type`
 - [Add an AI Tool](.agents/skills/add-ai-tool/SKILL.md): new MCAgents tool
 - [Release a Version](.agents/skills/release-a-version/SKILL.md): cut a `release/{version}` branch
 - [Maintain Agent Docs](.agents/skills/maintain-agent-docs/SKILL.md): keep these docs current
+
+For using the plugin from another one (published, public contract only):
+
+- [mcmembership-check-membership](skills/mcmembership-check-membership/SKILL.md): read memberships
+- [mcmembership-grant-membership](skills/mcmembership-grant-membership/SKILL.md): give or change one
+- [mcmembership-revoke-membership](skills/mcmembership-revoke-membership/SKILL.md): take one away
 
 ## State and History
 
