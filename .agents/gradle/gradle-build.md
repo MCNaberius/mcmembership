@@ -37,7 +37,7 @@ Always use the bundled wrapper, never a system `gradle`. The build provisions it
 
 ## Configuration
 
-`build.gradle` applies `io.github.mcengine.build-logic` 0.3.0 from the Gradle Plugin Portal
+`build.gradle` applies `io.github.mcengine.build-logic` 0.4.1 from the Gradle Plugin Portal
 and sets `mcengineBuild.pluginName` and, for the MCLibs libraries, `packageRepositories`. The plugin supplies group and version, the toolchain,
 UTF-8, the repositories, the server APIs, JUnit, the `plugin.yml` expansion, the jar names,
 publishing and the shaded engine jar. A module's build file

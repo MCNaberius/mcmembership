@@ -16,7 +16,7 @@ updated: 2026-12-24
 ## Tech Stack
 
 - Java 25 toolchain, Gradle wrapper (Groovy DSL), the `io.github.mcengine.build-logic` convention plugin, Shadow for the engine jar.
-- Server API 26.3, `spigot-api`; the MCLibs libraries from GitHub Packages.
+- Server API 26.4, `spigot-api`; the MCLibs libraries from GitHub Packages.
 - Storage: SQLite, MySQL, PostgreSQL, MongoDB, plus a central server backend.
 - JUnit tests in every module.
 

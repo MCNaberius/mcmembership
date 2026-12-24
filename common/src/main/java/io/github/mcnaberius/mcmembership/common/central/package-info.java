@@ -1,5 +1,5 @@
 /**
- * The client side of the central server ({@code MCEngine/server-expressjs}).
+ * The client side of the central server ({@code MCEngine/server-axum}).
  *
  * <p>{@link io.github.mcnaberius.mcmembership.common.central.MCMembershipCentral} is the
  * {@code database.type: central} backend: it implements

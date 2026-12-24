@@ -32,11 +32,11 @@ updated: 2026-12-24
 
 - `project-version=4.0.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-build]].
-- Server APIs, set by the convention plugin: `spigot-api` `26.3-R0.1-SNAPSHOT` for `bukkit`, `folia-api` `26.3.build.5-alpha` for `platforms/engine`.
-- Tests: JUnit `6.1.2`, set by the convention plugin.
-- Shared code from MCLibs `0.1.0` (`compileOnly`, `depend`): see [[module-boundaries]].
-- Runtime libraries in `plugin.yml`: `HikariCP 7.0.2`, `mysql-connector-j 9.7.0`, `postgresql 42.7.11`, `mongodb-driver-sync 5.7.0`.
+- Server APIs, set by the convention plugin: `spigot-api` `26.4-R0.1-SNAPSHOT` for `bukkit`, `folia-api` `26.3.build.31-stable` for `platforms/engine`.
+- Tests: JUnit `6.1.3`, set by the convention plugin.
+- Shared code from MCLibs `0.4.0` (`compileOnly`, `depend`): see [[module-boundaries]].
+- HikariCP and the database drivers come from MCLibs `0.4.0`.
 
 ## Last Change
 
-- [[2026-12-24-provider-api|One API File and Skills]]
+- [[2026-12-24-minecraft-26-4|Minecraft 26.4]]

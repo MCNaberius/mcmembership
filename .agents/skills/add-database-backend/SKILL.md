@@ -45,11 +45,11 @@ only when it has no SQL timestamp type, as `MCMembershipSQLite` does.
 
 ## 2. Declare the driver
 
-* `common/build.gradle`: add the driver as `compileOnly` only when the code names one of
-  its types. A JDBC driver is named by a string and needs no entry.
-* `platforms/engine/src/main/resources/plugin.yml`: add the same coordinates to
-  `libraries:` so the server downloads it. Miss this and the backend fails at runtime with a
-  missing driver while compiling cleanly.
+* MCLibs (`MCEngine/plugin-libs`): a driver its `plugin.yml` does not list yet goes there first,
+  and MCLibs is released. Miss this and the backend fails at runtime with a missing driver while
+  compiling cleanly. Never add a `libraries` block to the `plugin.yml` of this repository.
+* `common/build.gradle`: add the driver as `compileOnly`, at the version MCLibs lists, only when
+  the code names one of its types. A JDBC driver is named by a string and needs no entry.
 
 ## 3. Wire the selection
 

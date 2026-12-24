@@ -6,8 +6,8 @@ optional database services are documented in [`env.md`](env.md).
 ## Prerequisites
 
 * **Java 25** or newer.
-* A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3.x` API line.
-* The [**MCLibs**](https://github.com/MCEngine/plugin-libs) plugin, 0.1.0 or newer.
+* A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3` or `26.4` API line.
+* The [**MCLibs**](https://github.com/MCEngine/plugin-libs) plugin, 0.4.0 or newer.
 * The **MCAgents** plugin, 7.0.0 or newer, optionally. It is declared as `softdepend: [MCAgents, MCMultiverse, MCRealm]`. Installing it registers
   the read-only membership AI tools — see [`../information/ai-tools.md`](../information/ai-tools.md).
 

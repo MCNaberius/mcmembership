@@ -76,7 +76,7 @@ SQLite, MySQL, PostgreSQL, MongoDB and central-server backends selected by `data
 `config.yml`. The three SQL backends share one base,
 `AbstractJdbcMembershipDatabase` in `io.github.mcnaberius.mcmembership.common.database.jdbc`, which runs the
 reads, the archive transaction and the table definitions; each dialect keeps its own upsert. The central backend (`io.github.mcnaberius.mcmembership.common.central`) keeps
-every membership on [`MCEngine/server-expressjs`](https://github.com/MCEngine/server-expressjs)
+every membership on [`MCEngine/server-axum`](https://github.com/MCEngine/server-axum)
 under `/api/mcmembership`, so every server on the network shares them without database
 credentials; it reads the top-level `central_server` block every plugin on the network shares.
 
