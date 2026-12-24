@@ -4,7 +4,7 @@ description: Add an IMembershipDatabase storage backend with its driver, databas
 metadata:
   tags: agents/skill area/storage
   related: "membership-model module-boundaries"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add a Database Backend
@@ -32,8 +32,8 @@ implementing every method of `IMembershipDatabase`:
 
 Every method returns a `CompletableFuture` and must never block the server thread. The
 account key is always the **pair** `(accountType, accountUuid)` — never the account UUID
-alone, because the type namespace is open
-([[membership-model|The Membership Model]]).
+alone, because the type namespace is open: a clan plugin stores under `clan`. Never list the
+known types. A null `endedTime` never expires, and archived rows are kept.
 
 For a SQL store, extend `database/jdbc/AbstractJdbcMembershipDatabase` instead of
 implementing the contract from scratch: pass it a HikariCP `DataSource`, the MCLibs
@@ -64,15 +64,15 @@ Add the section to `platforms/engine/src/main/resources/config.yml`.
 
 ## 5. Verify
 
-* `./gradlew build` passes.
+* `./gradlew build` passes (needs `GITHUB_ACTOR` and `GITHUB_TOKEN`).
 * A test covers the new backend's mapping and expiry handling, in the style of
-  `MCMembershipProviderTest`.
+  `MembershipCacheTest` and `MCMembershipSQLiteSharedAccountsTest`.
 * The plugin still enables with `database.type: sqlite` untouched — the default must not
   change as a side effect.
 
 ## 6. Propagate
 
-In the same commit: [[repository-map|Repository Map]],
+In the same commit: `.agents/architecture/repository-map.md`,
 `wiki/information/architecture.md`,
 `wiki/information/configuration.md`,
 and the database list in `README.md`.

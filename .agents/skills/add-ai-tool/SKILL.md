@@ -4,13 +4,13 @@ description: Add a read-only MCAgents AI tool to the tools module and register i
 metadata:
   tags: agents/skill area/tools
   related: "module-boundaries"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Add an AI Tool
 
-The tools are pure Java and implement the MCLibs `AgentTool`; MCAgents runs them. See
-[[module-boundaries|Module Boundaries]].
+The tools are pure Java and implement the MCLibs `AgentTool`; MCAgents runs them. The `tools`
+module depends on `api` alone: no Bukkit type and no MCAgents type may appear in it.
 
 ## When to Use
 
@@ -27,7 +27,7 @@ The tools are pure Java and implement the MCLibs `AgentTool`; MCAgents runs them
    answers about the caller's own account only.
 2. **Need other data?** If the answer needs more than `MembershipToolPort.memberships`,
    add the method to `MembershipToolPort` and implement it in
-   `bukkit/agents/BukkitMembershipToolPort`, keeping the lookup off the server thread.
+   `bukkit/agents/BukkitMembershipToolPort`, keeping the lookup off the server thread. The port calls `MCMembershipProvider`, never the database.
 3. **Register it.** Add the tool to `MembershipTools.all()`.
 4. **Permission node.** `AbstractMembershipTool` returns `mcnaberius.mcmembership.tool.` plus the
    tool name. Declare it under `permissions:` and as a child of
@@ -37,7 +37,8 @@ The tools are pure Java and implement the MCLibs `AgentTool`; MCAgents runs them
 6. **Docs.** Add the tool to the tool, error and permission tables in
    `wiki/information/ai-tools.md`, to the `tools` row of
    `wiki/information/architecture.md`, and to the `tools/` row
-   of [[repository-map|Repository Map]].
+   of `.agents/architecture/repository-map.md`.
+7. **Verify** with `./gradlew build` (needs `GITHUB_ACTOR` and `GITHUB_TOKEN`).
 
 ## Related
 

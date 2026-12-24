@@ -4,7 +4,7 @@ description: How the agent docs of mcmembership are organized and how to keep th
 metadata:
   tags: agents/skill area/agent-docs
   related: "project-status open-work history-index"
-  updated: "2026-12-22"
+  updated: "2026-12-24"
 ---
 
 # Maintain Agent Docs
@@ -28,11 +28,14 @@ Keep `AGENTS.md` and `.agents/**` accurate after every change to mcmembership.
 | `.agents/gradle/` | Gradle build, tests and publishing. |
 | `.agents/ci/` | GitHub Actions workflows. |
 | `.agents/membership/` | The membership domain model. |
-| `.agents/skills/{skill-name}/SKILL.md` | Procedures, one folder per skill. |
+| `.agents/skills/{skill-name}/SKILL.md` | Procedures for changing this repository, one folder per skill. |
+| `skills/{skill-id}/SKILL.md` | Skills for developers of other plugins, published on the website. |
 | `.agents/state/` | `project-status.md`, `open-work.md`, `known-issues.md`. |
 | `.agents/history/` | `history-index.md` and `{YYYY}/{MM}/{YYYY-MM-DD}-{slug}.md`. |
 | `.agents/decisions/` | `decisions-index.md` and `{NNNN}-{slug}.md`. |
 
+- A skill stands alone: a reader follows it with that file only. Links are optional extras.
+- When a function of `MCMembershipProvider` changes, the `skills/` file that shows it changes in the same commit.
 - File names are lowercase kebab-case and unique across all of `.agents/`.
 - Inside `.agents/`, link with wikilinks by file name, for example `[[project-status]]` or `[[project-status|Project Status]]`. In `AGENTS.md`, use relative Markdown links.
 - Every file starts on line 1 with frontmatter: `name`, then `description`, then optional `tags`, `aliases`, `related` (quoted wikilinks), `updated`, `date`, `status`, `source-paths`. Give exactly one type tag: `agents/entry`, `agents/overview`, `agents/domain`, `agents/skill`, `agents/state`, `agents/history` or `agents/decision`.

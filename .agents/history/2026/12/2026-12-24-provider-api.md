@@ -30,3 +30,8 @@ The owner wants one API class per plugin, package names that hold the repository
 - `MCMembershipProvider` only delegates, see [[0008-one-api-file]]. It is registered with `ServicesManager`.
 - Removed `MCMembershipPlugin.getProvider()`, `getAccountSource()`, and the provider's `pruneExpired()` and `shutdown()`.
 - Added `accountType()`, `accountsReady()` and `accountUuid(UUID)` to the provider.
+
+### Task 2: docs/agent-skill
+
+- Three user skills under `skills/`, their Java examples compiled against the built `api` and `common` jars.
+- Added `add-provider-function` and `build-and-test`. The other repository skills now stand alone.

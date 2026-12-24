@@ -44,6 +44,10 @@ Start here:
 - [`wiki/information/configuration.md`](wiki/information/configuration.md) — commands,
   permissions, and `config.yml`.
 
+## Skills
+
+[`skills/`](skills/) holds one skill per job for developers of other plugins: check, grant and revoke a membership. An AI agent can follow each with that file alone.
+
 ## Working with agents
 
 Agents working in this repository start from [`AGENTS.md`](AGENTS.md).
