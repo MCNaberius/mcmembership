@@ -43,8 +43,7 @@ The universal `MCMembership` jar from `platforms/engine` is the only artifact op
 install. The convention plugin shades every module into it once. A resource that must ship
 goes into `platforms/engine/src/main/resources/`.
 
-The JDBC and Mongo drivers are not shaded; `plugin.yml` lists them under `libraries:` so
-the server downloads them.
+The JDBC and Mongo drivers are not shaded; MCLibs provides them.
 
 ## Releases
 

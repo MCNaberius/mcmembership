@@ -69,11 +69,11 @@ database:
     connection_string: "mongodb://localhost:27017"
     database: "mcmembership"
 
-# Central server (MCEngine/server-expressjs), used when database.type is "central".
+# Central server (MCEngine/server-axum), used when database.type is "central".
 # The same block, with the same shape, in every plugin on the network.
 central_server:
   url: "https://api.server.com"   # base URL, no trailing slash
-  token: ""                       # the central server's SERVER_API_TOKEN
+  token: ""                       # the central server's MCCENTRAL_SERVER_API_KEY
   timeout_seconds: 120            # HTTP request timeout
 
 # Cache maintenance
@@ -112,8 +112,8 @@ OpenRouter model id.
 * **`cache.prune_interval_minutes`** controls how often expired memberships are dropped from
   the in-memory cache. Expiry itself is stored per membership; pruning only affects the
   cache, and an expired membership is never reported as active.
-* The JDBC and MongoDB drivers are declared as server `libraries` in the plugin descriptor
-  and downloaded by the server, so no driver has to be installed by hand.
+* The JDBC and MongoDB drivers come with MCLibs, and the server downloads them, so no driver
+  has to be installed by hand.
 * **The account binding is not configured.** Memberships always belong to the `player`
   account type. The binding is logged once at enable time, and there is no `config.yml` key
   that overrides it.

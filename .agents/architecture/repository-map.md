@@ -57,9 +57,9 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
   The compile surface is the `api` and `common` modules.
 * **Descriptor:** `platforms/engine/src/main/resources/plugin.yml`, expanded at build time
   with `name`, `version`, `group`. It declares `depend: [MCLibs]`, `softdepend: [MCAgents, MCMultiverse,
-  MCRealm]`, `folia-supported: true`, the `membership` command, the
-  `mcnaberius.mcmembership.*` permission nodes, and the JDBC and Mongo drivers under
-  `libraries`.
+  MCRealm]`, `folia-supported: true`, the `membership` command and the
+  `mcnaberius.mcmembership.*` permission nodes. It has no `libraries` block: MCLibs provides
+  the drivers.
 
 ## Config blocks
 

@@ -25,7 +25,7 @@ import static io.github.mcnaberius.mcmembership.common.central.CentralMembership
  * Central-server backed {@link IMembershipDatabase}, used when {@code database.type} is
  * {@code central}.
  *
- * <p>Every membership lives on one central server ({@code MCEngine/server-expressjs}) under
+ * <p>Every membership lives on one central server ({@code MCEngine/server-axum}) under
  * {@code /api/mcmembership}, so every game server on the network sees the same memberships
  * without holding database credentials. The server owns its schema, so {@link #initialize()}
  * has nothing to do.</p>
@@ -40,7 +40,7 @@ public class MCMembershipCentral implements IMembershipDatabase {
      * Constructs the backend.
      *
      * @param baseUrl        The base URL of the central server (a trailing slash is stripped).
-     * @param apiToken       The Bearer token matching the server's {@code SERVER_API_TOKEN}.
+     * @param apiToken       The Bearer token matching the server's {@code MCCENTRAL_SERVER_API_KEY}.
      * @param timeoutSeconds How long one request may take; zero or less falls back to 120 seconds.
      * @throws IllegalArgumentException When the URL is not an HTTP URL.
      */
