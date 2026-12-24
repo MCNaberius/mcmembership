@@ -7,7 +7,6 @@ import io.github.mcnaberius.mcmembership.api.model.Membership;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import java.time.format.DateTimeParseException;
 import java.util.concurrent.CompletionException;
 
 /**
@@ -90,17 +89,15 @@ final class CentralMembershipJson {
      *
      * @param object The object.
      * @param key    The member name.
-     * @return The instant, or {@code null} when absent, null, or unparseable.
+     * @return The instant, or {@code null} when absent or null.
+     * @throws java.time.format.DateTimeParseException When it is not an instant: null would turn a timed membership
+     *                                                 into a permanent one.
      */
     private static Instant instant(JsonObject object, String key) {
         JsonElement value = object.get(key);
-        if (value == null || !value.isJsonPrimitive()) {
+        if (value == null || value.isJsonNull()) {
             return null;
         }
-        try {
-            return Instant.parse(value.getAsString());
-        } catch (DateTimeParseException e) {
-            return null;
-        }
+        return Instant.parse(value.getAsString());
     }
 }

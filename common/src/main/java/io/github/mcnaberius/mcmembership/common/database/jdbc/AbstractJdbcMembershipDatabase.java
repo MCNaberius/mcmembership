@@ -14,8 +14,10 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Optional;
+import java.util.TimeZone;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -113,7 +115,7 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
     protected abstract String upsertSql();
 
     /**
-     * Binds an {@code ended_time} value. Stored as a SQL timestamp by default.
+     * Binds an {@code ended_time} value. Stored as a SQL timestamp in UTC by default.
      *
      * @param statement the statement being bound
      * @param index     the parameter index
@@ -121,11 +123,11 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
      * @throws SQLException when the driver refuses the value
      */
     protected void writeEndedTime(PreparedStatement statement, int index, Instant endedTime) throws SQLException {
-        statement.setTimestamp(index, endedTime != null ? Timestamp.from(endedTime) : null);
+        statement.setTimestamp(index, endedTime != null ? Timestamp.from(endedTime) : null, utc());
     }
 
     /**
-     * Reads a time column. Read as a SQL timestamp by default.
+     * Reads a time column. Read as a SQL timestamp in UTC by default.
      *
      * @param row    the current row
      * @param column the column name
@@ -133,8 +135,13 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
      * @throws SQLException when the driver cannot read the column
      */
     protected Instant readInstant(ResultSet row, String column) throws SQLException {
-        Timestamp value = row.getTimestamp(column);
+        Timestamp value = row.getTimestamp(column, utc());
         return value != null ? value.toInstant() : null;
+    }
+
+    /** Without it, the driver writes and reads the wall clock of this machine. A calendar is not thread safe. */
+    private static Calendar utc() {
+        return Calendar.getInstance(TimeZone.getTimeZone("UTC"));
     }
 
     @Override

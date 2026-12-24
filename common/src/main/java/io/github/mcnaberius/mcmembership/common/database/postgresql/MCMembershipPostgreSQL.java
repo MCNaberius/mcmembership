@@ -2,6 +2,7 @@ package io.github.mcnaberius.mcmembership.common.database.postgresql;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import io.github.mcengine.mclibs.common.MCLibsProvider;
 import io.github.mcengine.mclibs.common.sql.SharedAccounts;
 import io.github.mcnaberius.mcmembership.common.database.jdbc.AbstractJdbcMembershipDatabase;
 
@@ -10,14 +11,14 @@ import io.github.mcnaberius.mcmembership.common.database.jdbc.AbstractJdbcMember
  */
 public class MCMembershipPostgreSQL extends AbstractJdbcMembershipDatabase {
 
-    public MCMembershipPostgreSQL(String host, int port, String database, String username, String password, boolean useSsl) {
-        super(dataSource(host, port, database, username, password, useSsl), SharedAccounts.POSTGRESQL, "TIMESTAMP", "");
+    public MCMembershipPostgreSQL(String host, int port, String database, String username, String password, boolean verifyTls) {
+        super(dataSource(host, port, database, username, password, verifyTls), SharedAccounts.POSTGRESQL, "TIMESTAMPTZ", "");
     }
 
     private static HikariDataSource dataSource(String host, int port, String database, String username,
-                                               String password, boolean useSsl) {
+                                               String password, boolean verifyTls) {
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl(String.format("jdbc:postgresql://%s:%d/%s?ssl=%b", host, port, database, useSsl));
+        config.setJdbcUrl(MCLibsProvider.postgresqlUrl(host, port, database, verifyTls));
         config.setUsername(username);
         config.setPassword(password);
         config.setDriverClassName("org.postgresql.Driver");

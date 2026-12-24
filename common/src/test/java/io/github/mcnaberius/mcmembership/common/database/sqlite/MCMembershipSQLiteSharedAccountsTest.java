@@ -100,7 +100,7 @@ class MCMembershipSQLiteSharedAccountsTest {
     }
 
     @Test
-    void theUpdateTimeIsTheSameInEveryTimeZone() {
+    void theTimesAreTheSameInEveryTimeZone() {
         TimeZone before = TimeZone.getDefault();
         TimeZone.setDefault(TimeZone.getTimeZone("Asia/Bangkok"));
         MCMembershipSQLite bangkok = new MCMembershipSQLite(folder.resolve("bangkok.db").toFile());
@@ -110,12 +110,23 @@ class MCMembershipSQLiteSharedAccountsTest {
             Membership granted = bangkok.addOrUpdateMembership(
                     "player", UUID.randomUUID().toString(), "premium", end).join();
 
-            assertEquals(end, granted.endedTime());
+            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
+            assertEquals(end, bangkok.getMembership("player", granted.accountUuid(), "premium").join().orElseThrow().endedTime());
             assertTrue(Duration.between(granted.updatedAt(), Instant.now()).abs().toMinutes() < 1);
         } finally {
             bangkok.close().join();
             TimeZone.setDefault(before);
         }
+    }
+
+    @Test
+    void anUnreadableEndIsNotPermanent() throws Exception {
+        String uuid = UUID.randomUUID().toString();
+        db.addOrUpdateMembership("player", uuid, "premium", Instant.now()).join();
+        try (Connection c = connect(); Statement stmt = c.createStatement()) {
+            stmt.executeUpdate("UPDATE memberships SET ended_time = 'soon'");
+        }
+        assertThrows(CompletionException.class, () -> db.getActiveMemberships("player", uuid).join());
     }
 
     @Test

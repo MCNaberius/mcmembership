@@ -9,28 +9,25 @@ import java.io.File;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.Instant;
-import java.util.Date;
-import java.util.TimeZone;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 /**
  * SQLite Database implementation for MCMembership.
  * <p>
  * SQLite has no timestamp type, so times are stored as
- * {@code yyyy-MM-dd HH:mm:ss} text: {@code ended_time} in the server's time zone,
- * and {@code updated_at} in UTC because {@code CURRENT_TIMESTAMP} writes it.
+ * {@code yyyy-MM-dd HH:mm:ss} text in UTC, the form {@code CURRENT_TIMESTAMP} writes.
  * </p>
  */
 public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
 
-    private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-    private final SimpleDateFormat utcFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    private static final DateTimeFormatter UTC_TEXT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneOffset.UTC);
 
     public MCMembershipSQLite(File databaseFile) {
         super(dataSource(databaseFile), SharedAccounts.SQLITE, "DATETIME", "");
-        utcFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
     }
 
     private static HikariDataSource dataSource(File databaseFile) {
@@ -53,7 +50,7 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
 
     @Override
     protected void writeEndedTime(PreparedStatement statement, int index, Instant endedTime) throws SQLException {
-        statement.setString(index, endedTime != null ? dateFormat.format(Date.from(endedTime)) : null);
+        statement.setString(index, endedTime != null ? UTC_TEXT.format(endedTime) : null);
     }
 
     @Override
@@ -63,9 +60,10 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
             return null;
         }
         try {
-            return ("updated_at".equals(column) ? utcFormat : dateFormat).parse(value).toInstant();
-        } catch (ParseException e) {
-            return null;
+            return UTC_TEXT.parse(value, Instant::from);
+        } catch (DateTimeParseException e) {
+            // Null would turn a timed membership into a permanent one.
+            throw new SQLException("Unreadable " + column + " in memberships: " + value, e);
         }
     }
 }
