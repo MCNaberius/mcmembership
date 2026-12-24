@@ -47,7 +47,7 @@ Main sources are under `common/src/main/java/io/github/mcnaberius/mcmembership/c
    ```
 
 3. **Document it there only.** The Javadoc says what it does, each parameter and whether it may be `null`, what the future holds and when it fails. The class comment already covers threads.
-4. **Use it.** `MCMembershipPlugin` passes the provider to the command, listener and tool port by constructor. Replace what they called before.
+4. **Use it.** `MCMembershipLifecycle` passes the provider to the command, listener and tool port by constructor. Replace what they called before.
 5. **Test** the class that does the work, under `common/src/test/java/`. `MCMembershipProviderTest` reads the source of the provider and fails on loops, streams, locks and static instances.
 6. **Update the user skill** in the same commit. `skills/mcmembership-*/SKILL.md` hold one job each for developers of other plugins (check, grant, revoke). Add the exact signature to the skill of that job, or add `skills/mcmembership-{verb}-{noun}/SKILL.md` in the same shape. The website publishes these files, so write only what a caller needs, and compile each Java example.
 7. **Update the docs**: `wiki/information/api.md`, and the `common/` row of `.agents/architecture/repository-map.md` for a new class. A changed or removed function breaks other plugins: say so in the history entry.

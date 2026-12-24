@@ -130,8 +130,8 @@ The OpenRouter API key (`token`) and the model per modality MCMembership's AI ag
 * **How `global` is resolved.** At runtime, on every read, from the running MCAgents, so the
   answer follows MCAgents enabling, disabling or reloading. Without MCAgents a `global` value
   resolves blank; an explicit value is still used as written.
-* **Where it is read.** `MCMembershipPlugin` reads the block on enable and exposes
-  `getAgentsSettings()`, `getAgentsModel()` and `getAgentsToken()`. MCMembership sends no AI
+* **Where it is read.** `MCMembershipLifecycle` reads the block on enable, and
+  `MCMembershipProvider` exposes `getAgentsSettings()`, `getAgentsModel()` and `getAgentsToken()`. MCMembership sends no AI
   prompts of its own today — its [AI tools](ai-tools.md) are answered on whatever model the
   calling player uses — so the block is what later agent work reads. The startup log names
   the model (`global (MCAgents)` or the value), never the key. Restart after changing it.

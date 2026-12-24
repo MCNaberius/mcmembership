@@ -36,6 +36,7 @@ updated: 2026-12-24
 ## Key Boundaries
 
 - `MCMembershipProvider` is the whole API and only delegates; the command, listener, AI tools and other plugins call it: [Decision 0008](.agents/decisions/0008-one-api-file.md).
+- `MCMembershipPlugin` holds only what the server calls and hands it to `MCMembershipLifecycle`. Put API in `MCMembershipProvider`, never in the plugin class.
 - Dependencies point one way, from the engine down to `api`: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Shared code comes from MCLibs and is never copied or shaded; MCAgents is never compiled against: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Accounts are keyed by the pair of account type and UUID; the type namespace is open: [The Membership Model](.agents/membership/membership-model.md).
