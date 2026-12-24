@@ -38,7 +38,7 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 | `api/` | `Membership`, `IMembershipDatabase`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
 | `common/` | `MCMembershipProvider` (the one API file, delegates only), `MembershipCache`, `MembershipChanges`, the backends under `database/{sqlite,mysql,postgresql,mongodb}/`, the SQL base `database/jdbc/AbstractJdbcMembershipDatabase`, and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (`CentralMembershipJson` is the wire shape; the transport is the MCLibs `CentralHttpClient`). Published. |
 | `tools/` | Pure-Java AI tools: `MembershipTools` (the list and the category), `AbstractMembershipTool`, `GetMyMembershipsTool`, `CheckMyMembershipTool`, `MembershipToolPort`. Shaded by the engine, not published. |
-| `bukkit/` | `MCMembershipPlugin` (lifecycle and wiring), `MCMembershipPlayerListener` (join warms, quit evicts), `database/MembershipDatabaseFactory` (`database.type` to backend), `commands/` (`MembershipCommand`, `MembershipPermissions`), `gui/`, `agents/BukkitMembershipToolPort`, `config/MembershipTypeTextures`. Published. |
+| `bukkit/` | `MCMembershipLifecycle` (lifecycle and wiring), `MCMembershipPlayerListener` (join warms, quit evicts), `database/MembershipDatabaseFactory` (`database.type` to backend), `commands/` (`MembershipCommand`, `MembershipPermissions`), `gui/`, `agents/BukkitMembershipToolPort`, `config/MembershipTypeTextures`. Published. |
 | `platforms/engine` | `plugin.yml`, `config.yml` and the one distributed jar. |
 | `wiki/` | Human documentation, `wiki/information/`, `wiki/environments/`, release changelogs in `wiki/logs/`. |
 | `.agents/` | The agent docs. |
@@ -50,7 +50,7 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 
 ## Entry points
 
-* **Runtime:** `MCMembershipPlugin` in `bukkit`, the same class on every server: config
+* **Runtime:** `MCMembershipLifecycle` in `bukkit`, the same class on every server: config
   load, database construction, provider creation, account binding, `/membership`
   registration, AI tool registration and cache prune scheduling.
 * **For other plugins:** `MCMembershipProvider`, loaded from Bukkit's `ServicesManager`.

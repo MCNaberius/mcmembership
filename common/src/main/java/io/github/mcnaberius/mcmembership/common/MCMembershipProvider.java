@@ -1,5 +1,8 @@
 package io.github.mcnaberius.mcmembership.common;
 
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcnaberius.mcmembership.api.account.MembershipAccountSource;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
 
@@ -39,17 +42,22 @@ public final class MCMembershipProvider {
 
     private final MembershipAccountSource accounts;
 
+    private final AgentAccess agents;
+
     /**
      * MCMembership builds the only provider. Other plugins load it from the {@code ServicesManager}.
      *
      * @param cache    the active memberships in memory
      * @param changes  grants and revokes
      * @param accounts which account a player's memberships belong to
+     * @param agents   the {@code agents} block of config.yml
      */
-    public MCMembershipProvider(MembershipCache cache, MembershipChanges changes, MembershipAccountSource accounts) {
+    public MCMembershipProvider(MembershipCache cache, MembershipChanges changes, MembershipAccountSource accounts,
+                                AgentAccess agents) {
         this.cache = Objects.requireNonNull(cache, "cache");
         this.changes = Objects.requireNonNull(changes, "changes");
         this.accounts = Objects.requireNonNull(accounts, "accounts");
+        this.agents = Objects.requireNonNull(agents, "agents");
     }
 
     /**
@@ -125,5 +133,34 @@ public final class MCMembershipProvider {
      */
     public void invalidateCache(String accountType, String accountUuid) {
         cache.invalidate(accountType, accountUuid);
+    }
+
+    /**
+     * Gets the {@code agents} block of config.yml as it is written.
+     *
+     * @return The settings; {@code global} values are not resolved.
+     */
+    public AgentsSettings getAgentsSettings() {
+        return agents.settings();
+    }
+
+    /**
+     * Gets the model the agent work of this plugin runs on: {@code agents.text}, or the one of
+     * MCAgents when it is {@code global}.
+     *
+     * @return The model, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsModel() {
+        return agents.model(Modality.TEXT);
+    }
+
+    /**
+     * Gets the OpenRouter API key the agent work of this plugin spends: {@code agents.token}, or the
+     * one of MCAgents when it is {@code global}. Never log or show it.
+     *
+     * @return The key, blank when it is global and MCAgents has none.
+     */
+    public String getAgentsToken() {
+        return agents.token();
     }
 }

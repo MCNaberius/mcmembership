@@ -13,7 +13,7 @@ installed.
 | `api` | `:api` | Yes (`io.github.mcnaberius:mcmembership-api`) | Core interfaces and immutable data models, including the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
 | `common` | `:common` | Yes (`io.github.mcnaberius:mcmembership-common`) | Business logic: the `MCMembershipProvider` (the whole API), the cache behind it, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
 | `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Shaded by the engine. See [AI tools](ai-tools.md). |
-| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:mcmembership-bukkit`) | The plugin itself, the same on every server: the entry point `MCMembershipPlugin`, the player cache listener, and the `/membership` command and GUI. |
+| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:mcmembership-bukkit`) | The plugin itself, the same on every server: `MCMembershipLifecycle`, which the plugin class starts, the player cache listener, and the `/membership` command and GUI. |
 | `platforms/engine` | `:platforms:engine` | No | `plugin.yml`, `config.yml`, and the one `MCMembership` jar that shades every module. |
 
 Dependency direction: `api` ← `common` ← `bukkit` ← `engine`, with `tools`
@@ -45,7 +45,7 @@ A membership is keyed by an account type plus an account UUID. `MembershipAccoun
 | --- | --- | --- |
 | `player` (`AccountTypes.PLAYER`) | The player UUID | Player join / quit |
 
-`MCMembershipPlugin` binds it **once, at enable time**, registers `MCMembershipPlayerListener` over Bukkit's join and quit
+`MCMembershipLifecycle` binds it **once, at enable time**, registers `MCMembershipPlayerListener` over Bukkit's join and quit
 events, and logs the binding. Everything downstream, the `/membership` command included, reads
 the account type from `MCMembershipProvider`. Nothing enumerates account types, so a
 third-party consumer supplying its own source travels the same path as the binding shipped here.
@@ -64,7 +64,7 @@ line is logged and the plugin carries on without the tools. The tools read throu
 
 The `agents` block of `config.yml` names the models and OpenRouter key this plugin's agent work
 runs on. Its `global` values are read from the running MCAgents on every call, and resolve blank
-without it. The plugin exposes the result as `getAgentsModel()` and `getAgentsToken()` — see
+without it. `MCMembershipProvider` exposes the result as `getAgentsModel()` and `getAgentsToken()` — see
 [Configuration](configuration.md).
 
 ## Caching and persistence
