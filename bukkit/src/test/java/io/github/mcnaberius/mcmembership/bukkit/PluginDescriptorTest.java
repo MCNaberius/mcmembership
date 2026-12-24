@@ -1,4 +1,4 @@
-package io.github.mcnaberius.mcmembership.engine;
+package io.github.mcnaberius.mcmembership.bukkit;
 
 import io.github.mcnaberius.mcmembership.bukkit.commands.MembershipPermissions;
 import org.bukkit.configuration.file.YamlConfiguration;

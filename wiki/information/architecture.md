@@ -12,12 +12,11 @@ installed.
 | --- | --- | --- | --- |
 | `api` | `:api` | Yes (`io.github.mcnaberius:mcmembership-api`) | Core interfaces and immutable data models, including the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
 | `common` | `:common` | Yes (`io.github.mcnaberius:mcmembership-common`) | Business logic: the `MCMembershipProvider` (the whole API), the cache behind it, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
-| `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Shaded by the engine. See [AI tools](ai-tools.md). |
-| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:mcmembership-bukkit`) | The plugin itself, the same on every server: `MCMembershipLifecycle`, which the plugin class starts, the player cache listener, and the `/membership` command and GUI. |
-| `platforms/engine` | `:platforms:engine` | No | `plugin.yml`, `config.yml`, and the one `MCMembership` jar that shades every module. |
+| `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Bundled into the server jar. See [AI tools](ai-tools.md). |
+| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:mcmembership-bukkit`) | The plugin itself, the same on every server: `MCMembershipLifecycle`, which the plugin class starts, the player cache listener, and the `/membership` command and GUI. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
 
-Dependency direction: `api` ← `common` ← `bukkit` ← `engine`, with `tools`
-depending on `api` alone and used by `bukkit` (`compileOnly`) and the `engine` (`implementation`).
+Dependency direction: `api` ← `common` ← `bukkit`, with `tools`
+depending on `api` alone and used by `bukkit` (`compileOnly`), which bundles it into the server jar.
 Modules reference each other with Gradle `project(':...')` references, so one build compiles the
 whole project with no intermediate publishing step.
 

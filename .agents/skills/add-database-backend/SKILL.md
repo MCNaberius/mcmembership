@@ -60,7 +60,7 @@ plugin down rather than silently starting without storage.
 
 ## 4. Add the config block
 
-Add the section to `platforms/engine/src/main/resources/config.yml`.
+Add the section to `bukkit/src/main/resources/config.yml`.
 
 ## 5. Verify
 

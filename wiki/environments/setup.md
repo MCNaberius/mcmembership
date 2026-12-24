@@ -26,14 +26,14 @@ Useful variants:
 
 ```bash
 ./gradlew test                          # tests only
-./gradlew :platforms:engine:shadowJar   # just the distributed jar
+./gradlew :bukkit:shadowJar   # just the distributed jar
 ./gradlew clean build                   # full rebuild
 ```
 
 ## The artifact
 
 The single universal plugin jar is produced at
-`platforms/engine/build/libs/MCMembership-<version>.jar`. It runs on SpigotMC, PaperMC, and Folia.
+`build/libs/MCMembership-<version>.jar`. It runs on SpigotMC, PaperMC, and Folia.
 
 ## Install
 
