@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcmembership repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Project Status
@@ -27,7 +27,7 @@ updated: 2026-12-24
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-24 |
+| Build and tests | `./gradlew build` | passed | 2026-12-25 |
 
 ## Versions and Environment
 
@@ -35,9 +35,9 @@ updated: 2026-12-24
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-build]].
 - Server API, set by the convention plugin: `spigot-api` `26.4-R0.1-SNAPSHOT` for `bukkit`.
 - Tests: JUnit `6.1.3`, set by the convention plugin.
-- Shared code from MCLibs `0.5.0` (`compileOnly`, `depend`): see [[module-boundaries]].
-- HikariCP and the database drivers come from MCLibs `0.5.0`.
+- Shared code from MCLibs `0.7.0` (`compileOnly`, `depend`): see [[module-boundaries]].
+- HikariCP and the database drivers come from MCLibs `0.7.0`.
 
 ## Last Change
 
-- [[2026-12-24-run-by-default|Run by Default]]
+- [[2026-12-25-security-audit|Security Audit]]

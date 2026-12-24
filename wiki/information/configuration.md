@@ -78,13 +78,13 @@ database:
 # Central server (MCEngine/server-axum), used when database.type is "central".
 # The same block, with the same shape, in every plugin on the network.
 central_server:
-  url: "https://api.server.com"   # base URL, no trailing slash
-  token: ""                       # the central server's MCCENTRAL_SERVER_API_KEY
+  url: "https://api.server.com"   # base URL, no trailing slash; https, except for this machine
+  token: ""                       # an issued key of the central server, or its master key
   timeout_seconds: 120            # HTTP request timeout
 
 # Cache maintenance
 cache:
-  # How often (in minutes) expired memberships are evicted from the in-memory cache.
+  # How often (in minutes) unused answers are removed from memory.
   prune_interval_minutes: 5
 
 # The OpenRouter API key and the model per modality this plugin's agent work
@@ -115,9 +115,19 @@ OpenRouter model id.
   credentials given in their own section.
 * **`types`** maps a membership type to a base64 head texture for the GUI. Any type without
   an entry falls back to `default`, so titles need no configuration to render.
-* **`cache.prune_interval_minutes`** controls how often expired memberships are dropped from
-  the in-memory cache. Expiry itself is stored per membership; pruning only affects the
-  cache, and an expired membership is never reported as active.
+* **`cache.prune_interval_minutes`** controls how often unused answers are removed from
+  memory. An answer is used for at most 60 seconds, and a join reads again, so a change made
+  on another server shows after a minute at the latest. An expired membership is never
+  reported as active.
+* **`ssl`** of `mysql` and `postgresql`: `false` encrypts the connection when the database
+  server can, `true` also refuses a server without a valid certificate for the host.
+* **`central_server.token`** takes an issued key of the central server (`mcc_...`). This is
+  recommended: one key per game server, scoped to what its plugins need. It signs each
+  request and is never sent itself. The master key (`MCCENTRAL_SERVER_API_KEY`) works too.
+* **`central_server.url`** must start with `https://`, except for a server on this machine.
+  The plugin refuses to start with any other address.
+* End times are stored in UTC, so servers in different time zones agree. An end time that
+  cannot be read is an error, never a permanent membership.
 * The JDBC and MongoDB drivers come with MCLibs, and the server downloads them, so no driver
   has to be installed by hand.
 * **The account binding is not configured.** Memberships always belong to the `player`

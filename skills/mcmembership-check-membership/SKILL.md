@@ -115,7 +115,7 @@ A membership belongs to an account: a type and a UUID. For a player the type is 
 
 4. `io.github.mcnaberius.mcmembership.api.model.Membership(String accountType, String accountUuid, String type, Instant endedTime, Instant updatedAt)` is one row. `endedTime` is `null` for a membership that never expires. Compare types without case.
 
-5. Answers are cached on each server. A grant made through this server's MCMembership is seen at once. After a change from elsewhere, such as another server on the same database, call `invalidateCache(accountType, accountUuid)` and read again. A player's cache is dropped when they quit.
+5. Answers are cached on each server. A grant made through this server's MCMembership is seen at once. A change from elsewhere, such as another server on the same database, is seen after 60 seconds at most. To see it now, call `invalidateCache(accountType, accountUuid)` and read again. A player's cache is dropped when they join and when they quit.
 
 ## Threads
 
