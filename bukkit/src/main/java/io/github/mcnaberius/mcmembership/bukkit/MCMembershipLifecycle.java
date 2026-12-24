@@ -25,6 +25,9 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
@@ -38,6 +41,11 @@ final class MCMembershipLifecycle {
      * The database, closed on disable.
      */
     private IMembershipDatabase database;
+
+    /**
+     * The writes, waited for on disable.
+     */
+    private MembershipChanges changes;
 
     /**
      * Handle to the repeating cache-prune task, cancelled on disable.
@@ -85,10 +93,12 @@ final class MCMembershipLifecycle {
         this.database = created;
         MembershipCache cache = new MembershipCache(created);
 
+        this.changes = new MembershipChanges(created, cache);
+
         // Every membership belongs to the player: a profession change never moves
         // memberships, so join and quit are all the cache has to follow.
         MCMembershipProvider provider = new MCMembershipProvider(
-                cache, new MembershipChanges(created, cache), MembershipAccountSource.players(), agents);
+                cache, this.changes, MembershipAccountSource.players(), agents);
         plugin.getServer().getPluginManager().registerEvents(new MCMembershipPlayerListener(provider), plugin);
         logger.info("Memberships are bound to the player account (account type \"" + provider.accountType() + "\").");
 
@@ -96,9 +106,9 @@ final class MCMembershipLifecycle {
         registerCommand(provider, new MembershipGui(scheduler));
         registerAgentTools(provider);
 
-        // Periodically evict expired memberships from the cache.
+        // Periodically evict old answers from the cache.
         long pruneMillis = Math.max(1L, plugin.getConfig().getLong("cache.prune_interval_minutes", 5L)) * 60_000L;
-        this.pruneTask = scheduler.runAsyncTimer(cache::pruneExpired, pruneMillis, pruneMillis);
+        this.pruneTask = scheduler.runAsyncTimer(cache::prune, pruneMillis, pruneMillis);
 
         plugin.getServer().getServicesManager()
                 .register(MCMembershipProvider.class, provider, plugin, ServicePriority.Normal);
@@ -138,9 +148,20 @@ final class MCMembershipLifecycle {
 
         plugin.getServer().getServicesManager().unregisterAll(plugin);
         if (this.database != null) {
+            if (this.changes != null) {
+                finishChanges();
+            }
             this.database.close().join();
         }
 
         plugin.getLogger().info("MCMembership Plugin has been disabled!");
+    }
+
+    private void finishChanges() {
+        try {
+            this.changes.finish().orTimeout(10, TimeUnit.SECONDS).join();
+        } catch (CompletionException e) {
+            plugin.getLogger().log(Level.WARNING, "A membership change was not saved before the stop", e.getCause());
+        }
     }
 }

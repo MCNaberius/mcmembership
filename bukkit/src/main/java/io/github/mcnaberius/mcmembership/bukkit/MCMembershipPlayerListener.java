@@ -45,7 +45,10 @@ public class MCMembershipPlayerListener implements Listener {
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerJoin(PlayerJoinEvent event) {
-        provider.getAccountMemberships(ACCOUNT_TYPE, event.getPlayer().getUniqueId().toString());
+        String player = event.getPlayer().getUniqueId().toString();
+        // Another server may have changed them since they were read here.
+        provider.invalidateCache(ACCOUNT_TYPE, player);
+        provider.getAccountMemberships(ACCOUNT_TYPE, player);
     }
 
     /**
