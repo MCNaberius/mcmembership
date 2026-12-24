@@ -31,7 +31,7 @@ updated: 2026-12-24
 
 ## Versions and Environment
 
-- `project-version=4.2.0` in `gradle.properties`.
+- `project-version=4.2.1` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-build]].
 - Server API, set by the convention plugin: `spigot-api` `26.4-R0.1-SNAPSHOT` for `bukkit`.
 - Tests: JUnit `6.1.3`, set by the convention plugin.
