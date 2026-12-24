@@ -18,7 +18,7 @@ The tools are pure Java and implement the MCLibs `AgentTool`; MCAgents runs them
 
 ## Steps
 
-1. **Write the tool.** Create `tools/src/main/java/io/github/mcnaberius/tools/{Name}Tool.java`
+1. **Write the tool.** Create `tools/src/main/java/io/github/mcnaberius/mcmembership/tools/{Name}Tool.java`
    extending `AbstractMembershipTool`, modelled on `CheckMyMembershipTool`. Supply
    `getName()` (snake_case), `getDescription()`, `getParametersJsonSchema()` and
    `answer(...)`; override `validate(...)` when an argument is required. The base already

@@ -107,14 +107,14 @@ depend: [MCMembership]        # use softdepend if MCMembership is optional
 ## 2. API Usage
 
 All membership data flows through
-`io.github.mcnaberius.common.MCMembershipProvider`. Unlike a static singleton,
+`io.github.mcnaberius.mcmembership.common.MCMembershipProvider`. Unlike a static singleton,
 the provider is owned by the running plugin and reached through the Bukkit plugin
-manager. The plugin class, `io.github.mcnaberius.bukkit.MCMembershipPlugin`, is the
+manager. The plugin class, `io.github.mcnaberius.mcmembership.bukkit.MCMembershipPlugin`, is the
 same on SpigotMC, PaperMC, and Folia:
 
 ```java
-import io.github.mcnaberius.bukkit.MCMembershipPlugin;
-import io.github.mcnaberius.common.MCMembershipProvider;
+import io.github.mcnaberius.mcmembership.bukkit.MCMembershipPlugin;
+import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
@@ -147,7 +147,7 @@ The constant lives in `io.github.mcengine.mclibs.api.account.AccountTypes`, in t
 hard-coding it, ask the plugin, which bound it once at enable time:
 
 ```java
-import io.github.mcnaberius.api.account.MembershipAccountSource;
+import io.github.mcnaberius.mcmembership.api.account.MembershipAccountSource;
 
 MembershipAccountSource accounts = membership.getAccountSource();
 
@@ -187,7 +187,7 @@ provider.getAccountMemberships(AccountTypes.PLAYER, playerUuid.toString())
 memberships and caches the result:
 
 ```java
-import io.github.mcnaberius.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.Membership;
 import java.util.List;
 
 provider.getAccountMemberships(AccountTypes.PLAYER, playerUuid.toString())
@@ -289,7 +289,7 @@ profession change in MCIdentity keeps the same player, so it needs no handling.
 package com.example.rank;
 
 import io.github.mcengine.mclibs.api.account.AccountTypes;
-import io.github.mcnaberius.common.MCMembershipProvider;
+import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;

@@ -2,7 +2,7 @@ package io.github.mcnaberius.mcmembership.common.central;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import io.github.mcnaberius.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.Membership;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;

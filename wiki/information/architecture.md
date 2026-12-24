@@ -67,7 +67,7 @@ expired entries on a periodic schedule (`cache.prune_interval_minutes`) to keep 
 low. Persistence goes through the `IMembershipDatabase` abstraction, with interchangeable
 SQLite, MySQL, PostgreSQL, MongoDB and central-server backends selected by `database.type` in
 `config.yml`. The three SQL backends share one base,
-`AbstractJdbcMembershipDatabase` in `io.github.mcnaberius.common.database.jdbc`, which runs the
+`AbstractJdbcMembershipDatabase` in `io.github.mcnaberius.mcmembership.common.database.jdbc`, which runs the
 reads, the archive transaction and the table definitions; each dialect keeps its own upsert. The central backend (`io.github.mcnaberius.mcmembership.common.central`) keeps
 every membership on [`MCEngine/server-expressjs`](https://github.com/MCEngine/server-expressjs)
 under `/api/mcmembership`, so every server on the network shares them without database

@@ -3,7 +3,7 @@ package io.github.mcnaberius.mcmembership.common.central;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpServer;
-import io.github.mcnaberius.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.Membership;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
