@@ -40,9 +40,9 @@ public class MCMembershipCentral implements IMembershipDatabase {
      * Constructs the backend.
      *
      * @param baseUrl        The base URL of the central server (a trailing slash is stripped).
-     * @param apiToken       The Bearer token matching the server's {@code MCCENTRAL_SERVER_API_KEY}.
+     * @param apiToken       An issued key of the central server, or its master key.
      * @param timeoutSeconds How long one request may take; zero or less falls back to 120 seconds.
-     * @throws IllegalArgumentException When the URL is not an HTTP URL.
+     * @throws IllegalArgumentException When the URL is not https, except http to this machine.
      */
     public MCMembershipCentral(String baseUrl, String apiToken, int timeoutSeconds) {
         this.http = new CentralHttpClient(baseUrl, apiToken, Duration.ofSeconds(timeoutSeconds > 0 ? timeoutSeconds : 120));

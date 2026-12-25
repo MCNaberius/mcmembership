@@ -68,8 +68,8 @@ without it. `MCMembershipProvider` exposes the result as `getAgentsModel()` and 
 
 ## Caching and persistence
 
-`MembershipCache` holds membership state in a `ConcurrentHashMap`, and the plugin prunes
-expired entries on a periodic schedule (`cache.prune_interval_minutes`) to keep database load
+`MembershipCache` holds each answer for at most 60 seconds, and the plugin removes
+old answers on a periodic schedule (`cache.prune_interval_minutes`) to keep database load
 low. Persistence goes through the `IMembershipDatabase` abstraction, with interchangeable
 SQLite, MySQL, PostgreSQL, MongoDB and central-server backends selected by `database.type` in
 `config.yml`. The three SQL backends share one base,

@@ -9,7 +9,7 @@ application.
 - **Java 25** or newer on the server that runs the plugin.
 - A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3` or `26.4` API line. Deploy the single
   universal `MCMembership` jar; there is no per-platform jar to choose.
-- The [**MCLibs**](https://github.com/MCEngine/plugin-libs) plugin, 0.5.0 or newer. It holds the
+- The [**MCLibs**](https://github.com/MCEngine/plugin-libs) plugin, 0.7.0 or newer. It holds the
   code MCEngine family plugins share, and MCMembership does not load without it.
 - The **MCIdentity** plugin is **not needed**. Memberships belong to the player account
   whether or not it is installed.
@@ -56,7 +56,6 @@ application.
   duplicated logic, distributed as a single universal jar.
 - **Thread safety.** Inventory access always runs on the thread that owns the player (the main
   thread on Spigot and Paper, the region thread on Folia) through the MCLibs scheduler.
-- **Performance.** A `ConcurrentHashMap` based cache with periodic eviction of expired entries
-  keeps database load low.
+- **Performance.** Memberships are kept in memory for up to 60 seconds, which keeps database load low.
 - **Extensibility.** The published `api`, `common`, and `bukkit` libraries expose the
   `MCMembershipProvider` so third party plugins can integrate. See [`api.md`](api.md).

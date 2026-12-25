@@ -74,7 +74,7 @@ dependencies {
     compileOnly 'io.github.mcnaberius:mcmembership-common:4.3.0'   // MCMembershipProvider + data layer
 
     // MCLibs — the AccountTypes constants. Its packages are in MCEngine/plugin-libs.
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.5.0'
+    compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
@@ -170,7 +170,7 @@ provider.getAccountMemberships(AccountTypes.PLAYER, playerUuid.toString())
 ### 2.2 Fetch — list an account's active memberships
 
 `getAccountMemberships` returns only the currently active (non‑expired)
-memberships and caches the result:
+memberships and keeps the result for up to 60 seconds:
 
 ```java
 import io.github.mcnaberius.mcmembership.api.model.Membership;

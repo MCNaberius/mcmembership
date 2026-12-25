@@ -33,8 +33,8 @@ needs the [MCLibs](https://github.com/MCEngine/plugin-libs) plugin.
 - **Memberships as titles.** A membership type can equally be a title — `zombie_slayer`,
   `champion` — earned from an achievement, a quest, or a ranking, so no separate title
   plugin is needed.
-- **Efficient caching.** A `ConcurrentHashMap` based cache with periodic eviction of
-  expired entries keeps database load low.
+- **Efficient caching.** Memberships are kept in memory for up to 60 seconds, which keeps database
+  load low.
 - **Five storage backends.** SQLite (default, local file), MySQL, PostgreSQL, MongoDB, and the
   central server.
 
@@ -43,7 +43,7 @@ needs the [MCLibs](https://github.com/MCEngine/plugin-libs) plugin.
 - **Language:** Java 25
 - **Build system:** Gradle (Groovy DSL), multi-module
 - **Target platforms:** SpigotMC, PaperMC, and Folia on the `26.3` or `26.4` API line
-- **Required plugin:** MCLibs 0.5.0 or newer
+- **Required plugin:** MCLibs 0.7.0 or newer
 - **Optional dependency:** MCAgents, declared `softdepend`, for the read-only AI tools
 
 How the modules fit together is described in [`architecture.md`](architecture.md); what the

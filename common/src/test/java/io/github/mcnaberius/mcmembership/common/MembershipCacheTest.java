@@ -5,7 +5,11 @@ import io.github.mcnaberius.mcmembership.api.model.Membership;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -13,50 +17,77 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies the cache: expired memberships are never reported, and
- * {@link MembershipCache#pruneExpired()} evicts only accounts that hold one.
+ * Verifies the cache: expired memberships are never reported, and old, overtaken or failed
+ * reads are not used again.
  */
 class MembershipCacheTest {
 
     private static final String PLAYER = "player";
 
     @Test
-    @DisplayName("pruneExpired evicts expired accounts but keeps permanent ones cached")
-    void pruneExpiredEvictsOnlyExpired() throws InterruptedException {
+    @DisplayName("An answer older than a minute is read again, so a change of another server shows")
+    void anOldAnswerIsReadAgain() {
         CountingDatabase database = new CountingDatabase();
-        // Account A expires shortly; account B never expires.
-        String expiringUuid = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
-        String permanentUuid = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
-        database.put(expiringUuid, new Membership(PLAYER, expiringUuid, "vip",
-                Instant.now().plusMillis(200), Instant.now()));
-        database.put(permanentUuid, new Membership(PLAYER, permanentUuid, "vip",
-                null, Instant.now()));
+        MovingClock clock = new MovingClock();
+        MembershipCache cache = new MembershipCache(database, clock);
+        String uuid = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+        assertEquals(List.of(), cache.get(PLAYER, uuid).join());
+        database.put(uuid, new Membership(PLAYER, uuid, "vip", null, Instant.now()));
 
-        MembershipCache cache = new MembershipCache(database);
+        clock.now = clock.now.plusSeconds(59);
+        cache.prune();
+        assertEquals(List.of(), cache.get(PLAYER, uuid).join());
+        clock.now = clock.now.plusSeconds(2);
 
-        // Warm both accounts into the cache (one DB read each).
-        cache.get(PLAYER, expiringUuid).join();
-        cache.get(PLAYER, permanentUuid).join();
-        assertEquals(1, database.callCount(expiringUuid));
-        assertEquals(1, database.callCount(permanentUuid));
+        assertEquals(1, cache.get(PLAYER, uuid).join().size());
+        assertEquals(2, database.callCount(uuid));
+    }
 
-        // Second lookups are served from cache — no additional DB reads.
-        cache.get(PLAYER, expiringUuid).join();
-        cache.get(PLAYER, permanentUuid).join();
-        assertEquals(1, database.callCount(expiringUuid));
-        assertEquals(1, database.callCount(permanentUuid));
+    @Test
+    @DisplayName("A read under way while its account is invalidated is not used again")
+    void anOvertakenReadIsForgotten() {
+        List<CompletableFuture<List<Membership>>> reads = new ArrayList<>();
+        MembershipCache cache = new MembershipCache(new CountingDatabase() {
+            @Override
+            public CompletableFuture<List<Membership>> getActiveMemberships(String accountType, String accountUuid) {
+                reads.add(new CompletableFuture<>());
+                return reads.getLast();
+            }
+        });
+        String uuid = "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee";
+        cache.get(PLAYER, uuid);
+        cache.invalidate(PLAYER, uuid);
+        reads.getFirst().complete(List.of());
+        cache.get(PLAYER, uuid);
+        assertEquals(2, reads.size());
 
-        // Let account A's membership lapse, then prune.
-        Thread.sleep(300);
-        cache.pruneExpired();
+        reads.getLast().completeExceptionally(new IllegalStateException("database down"));
+        cache.get(PLAYER, uuid);
+        assertEquals(3, reads.size(), "a failed read is not kept");
+    }
 
-        // Expired account is re-read from the database; permanent one stays cached.
-        cache.get(PLAYER, expiringUuid).join();
-        cache.get(PLAYER, permanentUuid).join();
-        assertEquals(2, database.callCount(expiringUuid));
-        assertEquals(1, database.callCount(permanentUuid));
+    @Test
+    @DisplayName("finish waits for a write under way")
+    void finishWaits() {
+        CompletableFuture<Void> write = new CompletableFuture<>();
+        CountingDatabase database = new CountingDatabase() {
+            @Override
+            public CompletableFuture<Void> archiveMembership(String accountType, String accountUuid, String type) {
+                return write;
+            }
+        };
+        MembershipChanges changes = new MembershipChanges(database, new MembershipCache(database));
+        changes.revoke(PLAYER, "ffffffff-ffff-ffff-ffff-ffffffffffff", "vip");
+
+        CompletableFuture<Void> finished = changes.finish();
+        assertFalse(finished.isDone());
+        write.complete(null);
+        assertTrue(finished.isDone());
+        assertTrue(changes.finish().isDone());
     }
 
     @Test
@@ -150,6 +181,26 @@ class MembershipCacheTest {
         @Override
         public CompletableFuture<Void> archiveMembership(String accountType, String accountUuid, String type) {
             throw new UnsupportedOperationException();
+        }
+    }
+
+    private static final class MovingClock extends Clock {
+
+        private Instant now = Instant.now();
+
+        @Override
+        public Instant instant() {
+            return this.now;
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
         }
     }
 }

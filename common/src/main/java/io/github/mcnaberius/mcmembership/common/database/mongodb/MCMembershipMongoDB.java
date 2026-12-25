@@ -42,7 +42,8 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
     public CompletableFuture<Void> initialize() {
         return CompletableFuture.runAsync(() -> {
             // MongoDB creates collections on demand, but we can ensure indexes
-            membershipsCollection.createIndex(new Document("account_type", 1).append("account_uuid", 1).append("type", 1));
+            membershipsCollection.createIndex(new Document("account_type", 1).append("account_uuid", 1).append("type", 1),
+                    new IndexOptions().unique(true));
             membershipsCollection.createIndex(new Document("account_uuid", 1));
             accountsCollection.createIndex(new Document("account_type", 1).append("account_uuid", 1),
                     new IndexOptions().unique(true));
@@ -65,7 +66,7 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
                     .append("updated_at", Date.from(Instant.now()));
 
             ensureAccount(accountType, accountUuid);
-            membershipsCollection.replaceOne(filter, doc, new ReplaceOptions().upsert(true));
+            MongoUpsert.run(() -> membershipsCollection.replaceOne(filter, doc, new ReplaceOptions().upsert(true)));
             return getMembership(accountType, accountUuid, type).join().orElseThrow();
         });
     }
@@ -96,7 +97,8 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
             Document doc = membershipsCollection.find(filter).first();
             if (doc != null) {
                 doc.append("archived_at", Date.from(Instant.now()));
-                archivedCollection.insertOne(doc);
+                // An upsert, so a revoke that failed after this line can run again.
+                archivedCollection.replaceOne(Filters.eq("_id", doc.get("_id")), doc, new ReplaceOptions().upsert(true));
                 membershipsCollection.deleteOne(filter);
             }
         });
@@ -108,14 +110,14 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
      */
     private void ensureAccount(String accountType, String accountUuid) {
         Date now = Date.from(Instant.now());
-        accountsCollection.updateOne(
+        MongoUpsert.run(() -> accountsCollection.updateOne(
                 filter(accountType, accountUuid),
                 Updates.combine(
                         Updates.setOnInsert("account_type", accountType),
                         Updates.setOnInsert("account_uuid", accountUuid),
                         Updates.setOnInsert("created_at", now),
                         Updates.setOnInsert("updated_at", now)),
-                new UpdateOptions().upsert(true));
+                new UpdateOptions().upsert(true)));
     }
 
     private static Bson filter(String accountType, String accountUuid) {

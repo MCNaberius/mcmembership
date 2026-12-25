@@ -23,6 +23,8 @@ database:
     database: "mcmembership"
     username: "root"
     password: ""
+    # false encrypts when the server can. true also refuses a server without a
+    # valid certificate for the host.
     ssl: false
 
   postgresql:
@@ -31,6 +33,8 @@ database:
     database: "mcmembership"
     username: "postgres"
     password: ""
+    # false encrypts when the server can. true also refuses a server without a
+    # valid certificate for the host.
     ssl: false
 
   mongodb:
@@ -41,15 +45,19 @@ database:
 # "central". Every game server on the network, and every plugin on it, points
 # at the same deployment.
 central_server:
-  # Base URL of the central server (no trailing slash)
+  # Base URL of the central server (no trailing slash). It must use https,
+  # except for a server on this machine.
   url: "https://api.server.com"
-  # Bearer token matching the central server MCCENTRAL_SERVER_API_KEY value
+  # An issued key of the central server ("mcc_..."), recommended: one per game
+  # server, scoped to what its plugins need. It signs each request and is never
+  # sent. The master key (MCCENTRAL_SERVER_API_KEY) works too.
   token: ""
   # HTTP request timeout in seconds
   timeout_seconds: 120
 
 cache:
-  # How often (in minutes) expired memberships are evicted from the in-memory cache.
+  # How often (in minutes) unused answers are removed from memory. An answer is
+  # used for at most one minute, whatever this says.
   prune_interval_minutes: 5
 
 # -----------------------------------------------------------------------------

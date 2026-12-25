@@ -1,7 +1,14 @@
 package io.github.mcnaberius.mcmembership.bukkit;
 
+import io.github.mcnaberius.mcmembership.api.account.MembershipAccountSource;
+import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
+import io.github.mcnaberius.mcmembership.common.MembershipCache;
+import io.github.mcnaberius.mcmembership.common.MembershipChanges;
 import io.github.mcengine.mclibs.api.account.AccountTypes;
+import io.github.mcengine.mclibs.api.agent.AgentAccess;
+import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -11,6 +18,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -18,8 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Tests the player cache listener.
  * <p>
  * Memberships belong to the player, so the listener keys to the player account
- * type and warms and evicts on join and quit. It needs a live server to run its
- * bodies, so the wiring is what is asserted here.
+ * type and warms and evicts on join and quit.
  * </p>
  */
 class MembershipCacheListenerTest {
@@ -46,6 +60,30 @@ class MembershipCacheListenerTest {
         // A consumer keying its own memberships must be able to ask which
         // binding this server uses rather than hard-coding it.
         assertEquals(String.class, MCMembershipProvider.class.getMethod("accountType").getReturnType());
+    }
+
+    @Test
+    @DisplayName("A join reads again, also when an older answer is still in memory")
+    void testJoinReadsAgain() {
+        AtomicInteger reads = new AtomicInteger();
+        IMembershipDatabase database = fake(IMembershipDatabase.class, method -> {
+            reads.incrementAndGet();
+            return CompletableFuture.completedFuture(List.of());
+        });
+        MembershipCache cache = new MembershipCache(database);
+        UUID player = UUID.randomUUID();
+        cache.get(AccountTypes.PLAYER, player.toString()).join();
+
+        new MCMembershipPlayerListener(new MCMembershipProvider(cache, new MembershipChanges(database, cache),
+                MembershipAccountSource.players(), new AgentAccess(new AgentsSettings("", Map.of()), Optional::empty)))
+                .onPlayerJoin(new PlayerJoinEvent(fake(Player.class, method -> player), ""));
+
+        assertEquals(2, reads.get());
+    }
+
+    private static <T> T fake(Class<T> type, Function<Method, Object> answer) {
+        return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
+                (proxy, method, arguments) -> answer.apply(method)));
     }
 
     /**

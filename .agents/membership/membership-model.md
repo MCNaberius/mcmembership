@@ -11,7 +11,7 @@ source-paths:
   - api/
   - common/
   - bukkit/
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # The Membership Model
@@ -68,18 +68,19 @@ membership whose head texture happens to differ. One account holds several types
 
 `endedTime` is an `Instant`, and **null means permanent**. An expired membership is not
 deleted: `archiveMembership` moves it to the archive store and removes it from the active
-one, so history survives. Anything that reports "active" filters by `endedTime`, a cached read included, and
-`MembershipCache.pruneExpired()` drops expired entries from the cache on the schedule
-set by `cache.prune_interval_minutes`.
+one, so history survives. Anything that reports "active" filters by `endedTime`, a cached read included. Time columns
+hold UTC in every backend, and a value that is present but unreadable fails the read:
+null would make a timed membership permanent.
 
 ## The cache
 
-`MembershipCache` holds a `ConcurrentHashMap` of active memberships per account. `MCMembershipProvider` calls it and `MembershipChanges`:
+`MembershipCache` holds the last read per account for at most 60 seconds, so a change of another server shows after that. It keeps the future of the read, so a read overtaken by an invalidation or a failed read is not used again. A join invalidates before it reads. `MCMembershipProvider` calls it and `MembershipChanges`:
 
 * `getAccountMemberships` (`MembershipCache.get`): read through, populate on a miss;
 * `grantMembership` / `revokeMembership` (`MembershipChanges`): write to the database, then invalidate;
 * `invalidateCache(accountType, accountUuid)`: one account;
-* `MembershipCache.pruneExpired()`: periodic eviction, called by the plugin only.
+* `MembershipCache.prune()`: removes old answers every `cache.prune_interval_minutes`, called by the plugin only.
+* `MembershipChanges.finish()`: waits for the writes under way. The plugin calls it before it closes the database, for at most 10 seconds.
 
 Anything that mutates membership state goes through the provider. Writing to an
 `IMembershipDatabase` directly leaves the cache serving stale data to the GUI and to every
