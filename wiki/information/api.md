@@ -73,8 +73,8 @@ dependencies {
     compileOnly 'io.github.mcnaberius:mcmembership-api:4.4.0'      // interfaces & models
     compileOnly 'io.github.mcnaberius:mcmembership-common:4.4.0'   // MCMembershipProvider + data layer
 
-    // MCLibs — the AccountTypes constants. Its packages are in MCEngine/plugin-libs.
-    compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
+    // MCLibs — the AccountTypes constants. Its packages are in MCEngine/mclibs.
+    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'
@@ -133,7 +133,7 @@ UUID**. For a player that pair is:
 | --- | --- |
 | `AccountTypes.PLAYER` (`"player"`) | The **player UUID** |
 
-The constant lives in `io.github.mcengine.mclibs.api.account.AccountTypes`, in the MCLibs `plugin-libs-api` library. Rather than
+The constant lives in `io.github.mcengine.mclibs.api.account.AccountTypes`, in the MCLibs `mclibs-api` library. Rather than
 hard-coding it, ask the provider:
 
 ```java
