@@ -70,8 +70,8 @@ coordinates are group `io.github.mcnaberius`, version `4.0.0`:
 // build.gradle
 dependencies {
     // MCMembership — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcnaberius:mcmembership-api:4.3.0'      // interfaces & models
-    compileOnly 'io.github.mcnaberius:mcmembership-common:4.3.0'   // MCMembershipProvider + data layer
+    compileOnly 'io.github.mcnaberius:mcmembership-api:4.4.0'      // interfaces & models
+    compileOnly 'io.github.mcnaberius:mcmembership-common:4.4.0'   // MCMembershipProvider + data layer
 
     // MCLibs — the AccountTypes constants. Its packages are in MCEngine/plugin-libs.
     compileOnly 'io.github.mcengine:plugin-libs-api:0.7.0'
