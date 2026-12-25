@@ -45,7 +45,7 @@ Dependencies point left only. `tools` depends on `api` alone.
 
 The convention plugin wires the modules: `bukkit` gets `api` and `common` as `api` and
 `tools` as `compileOnly`, and its server jar bundles all four once. `common` and
-`tools` declare their own dependency on `api`. The MCLibs libraries (`plugin-libs-*`) are
+`tools` declare their own dependency on `api`. The MCLibs libraries (`mclibs-*`) are
 `compileOnly` in the modules that use them: the MCLibs plugin provides them. A library the server provides is
 `compileOnly`, and the plugin puts those on the test classpath too.
 

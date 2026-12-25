@@ -43,7 +43,7 @@ updated: 2026-12-24
 
 ## External Integrations
 
-- MCLibs (`MCEngine/plugin-libs`, required) provides the shared code, and MCAgents (optional) the AI, through the MCLibs `AgentService`: [Decision 0007](.agents/decisions/0007-shared-code-from-mclibs.md).
+- MCLibs (`MCEngine/mclibs`, required) provides the shared code, and MCAgents (optional) the AI, through the MCLibs `AgentService`: [Decision 0007](.agents/decisions/0007-shared-code-from-mclibs.md).
 - MCMultiverse and MCRealm share the `accounts` table and are soft dependencies: [The Membership Model](.agents/membership/membership-model.md).
 - MCEngine shared workflows and the `io.github.mcengine.build-logic` Gradle plugin: [Gradle Build and Test](.agents/gradle/gradle-build.md), [Release Workflows](.agents/ci/release-workflows.md).
 

@@ -8,7 +8,7 @@ variables below cover the build and the optional external databases.
 ## Build and publish variables
 
 Every build reads two variables: the MCLibs libraries come from the GitHub Packages of
-`MCEngine/plugin-libs`, and GitHub Packages asks for a login even for public packages. The
+`MCEngine/mclibs`, and GitHub Packages asks for a login even for public packages. The
 token needs the `read:packages` scope, and `write:packages` to **publish** the `api`, `common`,
 and `bukkit` libraries.
 

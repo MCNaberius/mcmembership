@@ -45,7 +45,7 @@ only when it has no SQL timestamp type, as `MCMembershipSQLite` does.
 
 ## 2. Declare the driver
 
-* MCLibs (`MCEngine/plugin-libs`): a driver its `plugin.yml` does not list yet goes there first,
+* MCLibs (`MCEngine/mclibs`): a driver its `plugin.yml` does not list yet goes there first,
   and MCLibs is released. Miss this and the backend fails at runtime with a missing driver while
   compiling cleanly. Never add a `libraries` block to the `plugin.yml` of this repository.
 * `common/build.gradle`: add the driver as `compileOnly`, at the version MCLibs lists, only when

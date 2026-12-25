@@ -3,7 +3,7 @@
 MCMembership is a modular, multi platform Bukkit plugin. One implementation, compiled
 against the plain Spigot API, runs on SpigotMC, PaperMC, and Folia, and is distributed as a
 single universal jar. Code it shares with other MCEngine family plugins, such as scheduling,
-comes from the [MCLibs](https://github.com/MCEngine/plugin-libs) plugin, which must be
+comes from the [MCLibs](https://github.com/MCEngine/mclibs) plugin, which must be
 installed.
 
 ## Modules
