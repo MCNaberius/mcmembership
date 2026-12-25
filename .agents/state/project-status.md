@@ -9,7 +9,7 @@ updated: 2026-12-25
 # Project Status
 
 > [!abstract] Snapshot
-> mcmembership builds MCMembership `4.3.0`, an account-keyed membership plugin with one universal jar for SpigotMC, PaperMC and Folia. It needs the MCLibs plugin.
+> mcmembership builds MCMembership `4.4.0`, an account-keyed membership plugin with one universal jar for SpigotMC, PaperMC and Folia. It needs the MCLibs plugin.
 
 ## Implemented Capabilities
 
