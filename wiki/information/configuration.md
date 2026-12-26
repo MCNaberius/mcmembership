@@ -8,8 +8,9 @@ There are two ways to change a setting:
 * **Ask the AI:** `/membership chat` or `/membership ask <text>`, such as "keep the memberships in MySQL". This needs MCAgents and
   MCAgentsChat, and the node `mcnaberius.mcmembership.command.settings`, which operators have. The AI never gets a password, token or key:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
-* **By hand:** write only the keys you want to change into a new `plugins/MCMembership/config.yml` and restart. The plugin
-  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+* **By command:** `/mclibs settings set MCMembership <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
+  MCMembership` shows every setting. A password, token or key is set with `/mclibs settings secret MCMembership <setting>`: you type it
+  after the command, when you are asked. This needs MCLibs 0.10.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
