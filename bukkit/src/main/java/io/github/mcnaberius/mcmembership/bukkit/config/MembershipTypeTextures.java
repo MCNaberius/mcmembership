@@ -8,7 +8,7 @@ import java.util.Map;
 
 /**
  * The per-membership-type head textures from the {@code types} section of
- * {@code config.yml}:
+ * the settings:
  * <pre>{@code
  * types:
  *   default: <base64>

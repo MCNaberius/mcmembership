@@ -50,7 +50,7 @@ public final class MCMembershipProvider {
      * @param cache    the active memberships in memory
      * @param changes  grants and revokes
      * @param accounts which account a player's memberships belong to
-     * @param agents   the {@code agents} block of config.yml
+     * @param agents   the {@code agents} block of the settings
      */
     public MCMembershipProvider(MembershipCache cache, MembershipChanges changes, MembershipAccountSource accounts,
                                 AgentAccess agents) {
@@ -136,7 +136,7 @@ public final class MCMembershipProvider {
     }
 
     /**
-     * Gets the {@code agents} block of config.yml as it is written.
+     * Gets the {@code agents} block of the settings as it is written.
      *
      * @return The settings; {@code global} values are not resolved.
      */
@@ -155,7 +155,7 @@ public final class MCMembershipProvider {
     }
 
     /**
-     * Gets the OpenRouter API key the agent work of this plugin spends: {@code agents.token}, or the
+     * Gets the API key the agent work of this plugin spends: {@code agents.token}, or the
      * one of MCAgents when it is {@code global}. Never log or show it.
      *
      * @return The key, blank when it is global and MCAgents has none.

@@ -2,11 +2,13 @@ package io.github.mcnaberius.mcmembership.bukkit;
 
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.Modality;
+import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
+import io.github.mcengine.mclibs.bukkit.settings.PluginSettings;
 import io.github.mcengine.mclibs.bukkit.version.PluginVersions;
 import io.github.mcnaberius.mcmembership.api.account.MembershipAccountSource;
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
@@ -63,7 +65,7 @@ final class MCMembershipLifecycle {
     void start() {
         Logger logger = plugin.getLogger();
 
-        plugin.saveDefaultConfig();
+        PluginSettings.load(plugin);
 
         AgentAccess agents = AgentsConfig.access(plugin);
         logger.info("AI agent model: " + (agents.settings().globalModel(Modality.TEXT)
@@ -127,6 +129,7 @@ final class MCMembershipLifecycle {
             membership.setExecutor(command);
             membership.setTabCompleter(command);
             PluginVersions.enable(plugin, "membership", MembershipPermissions.VERSION);
+            AgentCommands.enable(plugin, "membership", "mcnaberius.mcmembership.command");
         }
     }
 
