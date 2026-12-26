@@ -63,6 +63,15 @@ class MCMembershipSQLiteSharedAccountsTest {
     }
 
     @Test
+    void createsTheFolderOfTheFile() {
+        Path file = folder.resolve("plugins/MCMembership/mcmembership.db");
+        MCMembershipSQLite fresh = new MCMembershipSQLite(file.toFile());
+        fresh.initialize().join();
+        fresh.close().join();
+        assertTrue(file.toFile().isFile());
+    }
+
+    @Test
     void grantingRegistersTheAccountOnce() throws Exception {
         String uuid = UUID.randomUUID().toString();
         Instant end = Instant.now().plus(1, ChronoUnit.DAYS);
