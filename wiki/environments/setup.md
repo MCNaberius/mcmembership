@@ -7,8 +7,8 @@ optional database services are documented in [`env.md`](env.md).
 
 * **Java 25** or newer.
 * A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3` or `26.4` API line.
-* The [**MCLibs**](https://github.com/MCEngine/mclibs) plugin, 0.8.0 or newer.
-* The **MCAgents** plugin, 7.0.0 or newer, optionally. It is declared as `softdepend: [MCAgents, MCMultiverse, MCRealm]`. Installing it registers
+* The [**MCLibs**](https://github.com/MCEngine/mclibs) plugin, 0.9.0 or newer.
+* The **MCAgents** plugin, 9.0.0 or newer, optionally. It is declared as `softdepend: [MCAgents, MCMultiverse, MCRealm]`. Installing it registers
   the read-only membership AI tools — see [`../information/ai-tools.md`](../information/ai-tools.md).
 
 The bundled Gradle wrapper provisions its own JDK 25 toolchain, so no system Gradle is
@@ -38,9 +38,9 @@ The single universal plugin jar is produced at
 ## Install
 
 1. Copy `MCMembership-<version>.jar` and the MCLibs jar into the server's `plugins/` folder.
-2. Start the server once. The plugin creates `plugins/MCMembership/config.yml` with the
-   defaults, using SQLite and requiring no external database.
-3. Adjust `config.yml` if another backend or custom head textures are wanted
+2. Start the server once. The plugin runs with the defaults, using SQLite and
+   requiring no external database.
+3. Adjust the settings if another backend or custom head textures are wanted
    ([`../information/configuration.md`](../information/configuration.md)), then restart.
 
 ## Publish the libraries

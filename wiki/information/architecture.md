@@ -13,7 +13,7 @@ installed.
 | `api` | `:api` | Yes (`io.github.mcnaberius:mcmembership-api`) | Core interfaces and immutable data models, including the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
 | `common` | `:common` | Yes (`io.github.mcnaberius:mcmembership-common`) | Business logic: the `MCMembershipProvider` (the whole API), the cache behind it, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
 | `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Bundled into the server jar. See [AI tools](ai-tools.md). |
-| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:mcmembership-bukkit`) | The plugin itself, the same on every server: `MCMembershipLifecycle`, which the plugin class starts, the player cache listener, and the `/membership` command and GUI. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:mcmembership-bukkit`) | The plugin itself, the same on every server: `MCMembershipLifecycle`, which the plugin class starts, the player cache listener, and the `/membership` command and GUI. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 
 Dependency direction: `api` ← `common` ← `bukkit`, with `tools`
 depending on `api` alone and used by `bukkit` (`compileOnly`), which bundles it into the server jar.
@@ -55,13 +55,13 @@ time, so a profession change never moves memberships and leaves nothing in the c
 ## MCAgents integration
 
 MCAgents is optional: `softdepend: [MCAgents, MCMultiverse, MCRealm]` loads it first when it is
-installed. MCAgents 7.0.0 or newer registers itself as the MCLibs `AgentService` with the server.
+installed. MCAgents 9.0.0 or newer registers itself as the MCLibs `AgentService` with the server.
 On enable, MCMembership looks that service up, adds a `membership` tool category and registers
 each tool in the `tools` module. No MCAgents artifact is on the build. Without the service one info
 line is logged and the plugin carries on without the tools. The tools read through
 `BukkitMembershipToolPort`, which uses the same provider as `/membership`.
 
-The `agents` block of `config.yml` names the models and OpenRouter key this plugin's agent work
+The `agents` block of the settings names the models and API key this plugin's agent work
 runs on. Its `global` values are read from the running MCAgents on every call, and resolve blank
 without it. `MCMembershipProvider` exposes the result as `getAgentsModel()` and `getAgentsToken()` — see
 [Configuration](configuration.md).
@@ -72,7 +72,7 @@ without it. `MCMembershipProvider` exposes the result as `getAgentsModel()` and 
 old answers on a periodic schedule (`cache.prune_interval_minutes`) to keep database load
 low. Persistence goes through the `IMembershipDatabase` abstraction, with interchangeable
 SQLite, MySQL, PostgreSQL, MongoDB and central-server backends selected by `database.type` in
-`config.yml`. The three SQL backends share one base,
+`settings.yml`. The three SQL backends share one base,
 `AbstractJdbcMembershipDatabase` in `io.github.mcnaberius.mcmembership.common.database.jdbc`, which runs the
 reads, the archive transaction and the table definitions; each dialect keeps its own upsert. The central backend (`io.github.mcnaberius.mcmembership.common.central`) keeps
 every membership on [`MCEngine/server-axum`](https://github.com/MCEngine/server-axum)

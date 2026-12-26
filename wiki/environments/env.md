@@ -2,7 +2,7 @@
 
 This document describes the environment variables and infrastructure configuration used when
 building, publishing, and running MCMembership. Runtime plugin behavior is configured through
-`config.yml` in the `plugins/MCMembership` folder (see the [`README.md`](../../README.md)); the
+its settings (see [Configuration](../information/configuration.md)); the
 variables below cover the build and the optional external databases.
 
 ## Build and publish variables
@@ -23,7 +23,7 @@ export GITHUB_TOKEN=your_github_token
 ## External database examples
 
 SQLite is the default and needs no external service. The examples below start a database only
-when MySQL, PostgreSQL, or MongoDB is selected as `database.type` in `config.yml`. Replace the
+when MySQL, PostgreSQL, or MongoDB is selected as `database.type` in the settings. Replace the
 placeholder credentials and keep them out of version control.
 
 ```yaml
@@ -57,4 +57,4 @@ services:
 ```
 
 The matching connection details (host, port, database, username, password) are set in the
-`database` section of `config.yml`, not through environment variables.
+`database` section of the settings, not through environment variables.
