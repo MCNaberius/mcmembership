@@ -6,7 +6,7 @@ plain language — "am I still VIP?", "when does my membership run out?".
 
 MCAgents is **optional**. It is declared `softdepend`, so it loads first when it is there,
 and MCMembership runs exactly the same without it. Without MCAgents the server log shows one
-info line and the tools are simply absent. The tools need MCAgents 7.0.0 or newer.
+info line and the tools are simply absent. The tools need MCAgents 9.0.0 or newer.
 
 ## Who can use them
 

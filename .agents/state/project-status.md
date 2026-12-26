@@ -3,7 +3,7 @@ name: Project Status
 description: Current state of the mcmembership repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Project Status
@@ -22,12 +22,13 @@ updated: 2026-12-25
 - Read-only MCAgents tools (`GetMyMembershipsTool`, `CheckMyMembershipTool`) with one permission node each: complete, see [[0004-permission-node-per-tool]]
 - Publish and Release GitHub workflows: complete, see [[release-workflows]]
 - `/membership version check` and one check after every server start, through `PluginVersions` of MCLibs.
+- `/membership ask` and `/membership chat`, and settings in the database of MCLibs: complete, see [[0010-settings-from-mclibs]]
 
 ## Build and Test Health
 
 | Check | Command | Last Result | Verified |
 |-------|---------|-------------|----------|
-| Build and tests | `./gradlew build` | passed | 2026-12-25 |
+| Build and tests | `./gradlew build` | passed | 2026-12-26 |
 
 ## Versions and Environment
 
@@ -35,9 +36,9 @@ updated: 2026-12-25
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-build]].
 - Server API, set by the convention plugin: `spigot-api` `26.4-R0.1-SNAPSHOT` for `bukkit`.
 - Tests: JUnit `6.1.3`, set by the convention plugin.
-- Shared code from MCLibs `0.8.0` (`compileOnly`, `depend`): see [[module-boundaries]].
-- HikariCP and the database drivers come from MCLibs `0.8.0`.
+- Shared code from MCLibs `0.9.0` (`compileOnly`, `depend`): see [[module-boundaries]].
+- HikariCP and the database drivers come from MCLibs `0.9.0`.
 
 ## Last Change
 
-- [[2026-12-25-mclibs-name|MCLibs Name]]
+- [[2026-12-26-settings-and-ask|Settings in the Database, Ask and Chat]]

@@ -4,7 +4,7 @@ description: Add an IMembershipDatabase storage backend with its driver, databas
 metadata:
   tags: agents/skill area/storage
   related: "membership-model module-boundaries"
-  updated: "2026-12-24"
+  updated: "2026-12-26"
 ---
 
 # Add a Database Backend
@@ -60,7 +60,7 @@ plugin down rather than silently starting without storage.
 
 ## 4. Add the config block
 
-Add the section to `bukkit/src/main/resources/config.yml`.
+Add the section to `bukkit/src/main/resources/settings.yml`.
 
 ## 5. Verify
 

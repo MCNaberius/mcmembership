@@ -16,9 +16,9 @@ softdepend: [MCAgents, MCMultiverse, MCRealm]
 commands:
   membership:
     description: Open the membership GUI for your membership account.
-    usage: /membership [version check]
+    usage: /membership [ask|chat|version check]
     # Either node is enough; the GUI and the version check each need their own.
-    permission: mcnaberius.mcmembership.command.use;mcnaberius.mcmembership.command.version
+    permission: mcnaberius.mcmembership.command.use;mcnaberius.mcmembership.command.version;mcnaberius.mcmembership.command.ask;mcnaberius.mcmembership.command.chat
 
 permissions:
   mcnaberius.mcmembership.tool.*:
@@ -40,9 +40,21 @@ permissions:
       mcnaberius.mcmembership.tool.*: true
       mcnaberius.mcmembership.command.use: true
       mcnaberius.mcmembership.command.version: true
+      mcnaberius.mcmembership.command.ask: true
+      mcnaberius.mcmembership.command.chat: true
+      mcnaberius.mcmembership.command.settings: true
   mcnaberius.mcmembership.command.use:
     description: Open the membership GUI for your own membership account with /membership.
     default: true
   mcnaberius.mcmembership.command.version:
     description: Check for a newer version with /membership version check
+    default: op
+  mcnaberius.mcmembership.command.ask:
+    description: Ask the AI about MCMembership with /membership ask. Needs MCAgentsChat.
+    default: true
+  mcnaberius.mcmembership.command.chat:
+    description: Talk to the AI about MCMembership with /membership chat. Needs MCAgentsChat.
+    default: true
+  mcnaberius.mcmembership.command.settings:
+    description: Let the AI read and change the settings of MCMembership for you.
     default: op

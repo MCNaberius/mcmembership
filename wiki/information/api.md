@@ -74,7 +74,7 @@ dependencies {
     compileOnly 'io.github.mcnaberius:mcmembership-common:4.4.1'   // MCMembershipProvider + data layer
 
     // MCLibs — the AccountTypes constants. Its packages are in MCEngine/mclibs.
-    compileOnly 'io.github.mcengine:mclibs-api:0.8.0'
+    compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
 
     // Your own server platform API (example)
     compileOnly 'org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT'

@@ -27,7 +27,7 @@ updated: 2026-12-24
 | `api/` | Published contracts and models. |
 | `common/` | `MCMembershipProvider` (the one API file), cache and writes, database backends, central backend. |
 | `tools/` | MCAgents AI tools. |
-| `bukkit/` | The plugin on every server: entry point, command, GUI, config. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit/` | The plugin on every server: entry point, command, GUI, config. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `skills/` | Skills for developers of other plugins, published on the website. |
 | `.github/workflows/` | `publish.yml` and `release.yml`. |
 | `wiki/`, `README.md` | Human documentation and release changelogs. |

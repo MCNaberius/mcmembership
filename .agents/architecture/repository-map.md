@@ -15,7 +15,7 @@ source-paths:
   - common/
   - tools/
   - bukkit/
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Repository Map
@@ -37,7 +37,7 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 | `api/` | `Membership`, `IMembershipDatabase`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
 | `common/` | `MCMembershipProvider` (the one API file, delegates only), `MembershipCache`, `MembershipChanges`, the backends under `database/{sqlite,mysql,postgresql,mongodb}/`, the SQL base `database/jdbc/AbstractJdbcMembershipDatabase`, and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (`CentralMembershipJson` is the wire shape; the transport is the MCLibs `CentralHttpClient`). Published. |
 | `tools/` | Pure-Java AI tools: `MembershipTools` (the list and the category), `AbstractMembershipTool`, `GetMyMembershipsTool`, `CheckMyMembershipTool`, `MembershipToolPort`. Bundled into the server jar, not published. |
-| `bukkit/` | `MCMembershipLifecycle` (lifecycle and wiring), `MCMembershipPlayerListener` (join warms, quit evicts), `database/MembershipDatabaseFactory` (`database.type` to backend), `commands/` (`MembershipCommand`, `MembershipPermissions`), `gui/`, `agents/BukkitMembershipToolPort`, `config/MembershipTypeTextures`. Published. Holds `plugin.yml` and `config.yml`, and builds the server jar. |
+| `bukkit/` | `MCMembershipLifecycle` (lifecycle and wiring), `MCMembershipPlayerListener` (join warms, quit evicts), `database/MembershipDatabaseFactory` (`database.type` to backend), `commands/` (`MembershipCommand`, `MembershipPermissions`), `gui/`, `agents/BukkitMembershipToolPort`, `config/MembershipTypeTextures`. Published. Holds `plugin.yml` and `settings.yml`, and builds the server jar. |
 | `wiki/` | Human documentation, `wiki/information/`, `wiki/environments/`, release changelogs in `wiki/logs/`. |
 | `.agents/` | The agent docs. |
 | `.claude/CLAUDE.md` | Imports `../AGENTS.md` so Claude Code reads the same entry file. |
@@ -61,7 +61,7 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 
 ## Config blocks
 
-`bukkit/src/main/resources/config.yml` has `types` (head texture per membership type),
+`bukkit/src/main/resources/settings.yml` has `types` (head texture per membership type),
 `database` (`type` plus one section per backend), `central_server`, `cache`
 (`prune_interval_minutes`) and `agents` (one key per modality plus `token`, `global` by
 default). The full reference for humans is

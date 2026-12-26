@@ -1,7 +1,22 @@
 # Configuration
 
-MCMembership is configured through `config.yml` in the `plugins/MCMembership` folder. The
-file shipped inside the universal jar is the default; the values below are those defaults.
+MCMembership has no `config.yml`. MCLibs keeps the settings of every plugin in one database, and all servers that
+share this database have the same settings. Without any setup, MCMembership runs on the defaults below.
+
+There are two ways to change a setting:
+
+* **Ask the AI:** `/membership chat` or `/membership ask <text>`, such as "keep the memberships in MySQL". This needs MCAgents and
+  MCAgentsChat, and the node `mcnaberius.mcmembership.command.settings`, which operators have. The AI never gets a password, token or key:
+  you type it in the chat when you are asked, and it goes straight into the database, encrypted.
+* **By hand:** write only the keys you want to change into a new `plugins/MCMembership/config.yml` and restart. The plugin
+  moves them into the database and renames the file to `config.yml.moved`. An old `config.yml` moves the same way.
+
+A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
+explains how servers share settings, the key file, and settings of one server only.
+
+When MCLibs uses a shared database that MCMembership supports, MCMembership keeps its data there too. Set `database.type` only when MCMembership should use
+another one.
+
 Build and publish variables are separate and live in
 [`../environments/env.md`](../environments/env.md).
 
@@ -11,6 +26,18 @@ Build and publish variables are separate and live in
 | --- | --- |
 | `/membership` | Opens a paged GUI showing every active membership of **your membership account** — your player account. Requires `mcnaberius.mcmembership.command.use`, which every player has by default. One account can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
 | `/membership version check` | Checks for a newer version, see [Version check](#version-check). |
+
+## Ask the AI
+
+| Command | Permission | What it does |
+| --- | --- | --- |
+| `/membership ask <text>` | `mcnaberius.mcmembership.command.ask` | Asks the AI one question or gives it one task. |
+| `/membership chat [text]` | `mcnaberius.mcmembership.command.chat` | Starts a conversation. Write in the chat, and type `exit` to end it. |
+
+These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin that you may use yourself, so an answer
+costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
+the next message. Everyone has both permissions.
+Changing settings also needs `mcnaberius.mcmembership.command.settings`, which operators have.
 
 ## Permissions
 
@@ -32,7 +59,7 @@ that is done through the API ([`api.md`](api.md)) — so there is no admin node.
 once after every server start, and writes the result to the server log. A `/reload` does not
 repeat it. The command needs `mcnaberius.mcmembership.command.version`, which operators have by default.
 
-## config.yml
+## Settings and their defaults
 
 ```yaml
 # Head textures for the /membership GUI, keyed by membership type. Any type
@@ -87,7 +114,7 @@ cache:
   # How often (in minutes) unused answers are removed from memory.
   prune_interval_minutes: 5
 
-# The OpenRouter API key and the model per modality this plugin's agent work
+# The API key and the model per modality this plugin's agent work
 # runs on. 'global' uses MCAgents' own value for the same key.
 agents:
   token: global
@@ -104,8 +131,7 @@ agents:
 
 The nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embeddings`,
 `rerank`, `transcription`, `audio`) ship as `global`. Each is read on its own:
-`global` resolves the same key from MCAgents (7.0.0 or newer), and any other value is an
-OpenRouter model id.
+`global` resolves the same key from MCAgents (9.0.0 or newer), and any other value is a model of OpenRouter, or `{provider}:{model}` for another provider of MCAgents.
 
 ## Notes on the values
 
@@ -131,17 +157,17 @@ OpenRouter model id.
 * The JDBC and MongoDB drivers come with MCLibs, and the server downloads them, so no driver
   has to be installed by hand.
 * **The account binding is not configured.** Memberships always belong to the `player`
-  account type. The binding is logged once at enable time, and there is no `config.yml` key
+  account type. The binding is logged once at enable time, and there is no setting
   that overrides it.
 
 ## The `agents` block
 
-The OpenRouter API key (`token`) and the model per modality MCMembership's AI agent work runs on.
+The API key (`token`) and the model per modality MCMembership's AI agent work runs on.
 
 | Value | Meaning |
 | --- | --- |
-| `global` (the default) | Use what MCAgents is configured with: the same key under `agents` in `plugins/MCAgents/config.yml`, so the whole server shares one key and one model per modality. |
-| anything else | Used as written: an OpenRouter model id such as `openrouter/free` for a modality (lower-cased), or an OpenRouter API key for `token`. |
+| `global` (the default) | Use what MCAgents is configured with: the same key in the settings of MCAgents, so the whole server shares one key and one model per modality. |
+| anything else | Used as written: a model such as `openrouter/free`, or `{provider}:{model}` for another provider of MCAgents, for a modality, or an API key for `token`. |
 
 * **How `global` is resolved.** At runtime, on every read, from the running MCAgents, so the
   answer follows MCAgents enabling, disabling or reloading. Without MCAgents a `global` value

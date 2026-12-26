@@ -20,6 +20,12 @@ from a single shared codebase, shipped as one universal jar. Every membership bi
 - Memberships double as titles, so no separate title plugin is needed.
 - SQLite, MySQL, PostgreSQL, and MongoDB storage backends, or `database.type: central` to keep memberships on the central server shared by the whole network.
 
+## Ask the AI
+
+`/membership ask <text>` asks the AI one question, and `/membership chat` starts a conversation. The AI gets only the tools of MCMembership that you
+may use, so an answer costs few tokens. Operators can change settings this way too. It needs MCAgents and MCAgentsChat. See
+[Ask the AI](wiki/information/configuration.md#ask-the-ai) and [the settings](wiki/information/configuration.md).
+
 ## Quick start
 
 ```bash
@@ -29,8 +35,7 @@ from a single shared codebase, shipped as one universal jar. Every membership bi
 Java 25 is provisioned by the Gradle toolchain. Set `GITHUB_ACTOR` and `GITHUB_TOKEN` first:
 the MCLibs libraries come from GitHub Packages. The universal jar lands in
 `build/libs/`; drop it into a server's `plugins/` folder next to
-[MCLibs](https://github.com/MCEngine/mclibs) 0.8.0 or newer and start the server once to generate
-`plugins/MCMembership/config.yml`.
+[MCLibs](https://github.com/MCEngine/mclibs) 0.9.0 or newer and start the server.
 
 ## Documentation
 
@@ -42,7 +47,7 @@ Start here:
 - [`wiki/information/api.md`](wiki/information/api.md) — integrating another plugin.
 
 - [`wiki/information/configuration.md`](wiki/information/configuration.md) — commands,
-  permissions, and `config.yml`.
+  permissions, and the settings.
 
 ## Skills
 

@@ -13,7 +13,7 @@ source-paths:
   - common/
   - tools/
   - bukkit/
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Module Boundaries
@@ -39,7 +39,7 @@ Dependencies point left only. `tools` depends on `api` alone.
 | `api` | Interfaces and immutable models: `Membership`, `IMembershipDatabase`, `account/MembershipAccountSource`. | Any Bukkit type, any database driver, any logic. It is the surface other plugins compile against. |
 | `common` | `MCMembershipProvider` (the whole API, delegates only), `MembershipCache`, `MembershipChanges`, the four `IMembershipDatabase` backends and the central backend. | Any Bukkit type. It must stay runnable off a server. |
 | `tools` | Pure-Java AI tools, each an MCLibs `AgentTool`. | Any Bukkit type or MCAgents type. |
-| `bukkit` | The shared Bukkit layer: `MCMembershipLifecycle`, which the plugin class starts, `/membership` command and GUI, database selection, config readers, `plugin.yml`, `config.yml` and the server jar. | Paper-only or Folia-only API. It compiles against plain `spigot-api`. |
+| `bukkit` | The shared Bukkit layer: `MCMembershipLifecycle`, which the plugin class starts, `/membership` command and GUI, database selection, config readers, `plugin.yml`, `settings.yml` and the server jar. | Paper-only or Folia-only API. It compiles against plain `spigot-api`. |
 
 ## Compile scopes
 

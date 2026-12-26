@@ -9,11 +9,11 @@ application.
 - **Java 25** or newer on the server that runs the plugin.
 - A **SpigotMC**, **PaperMC**, or **Folia** server on the `26.3` or `26.4` API line. Deploy the single
   universal `MCMembership` jar; there is no per-platform jar to choose.
-- The [**MCLibs**](https://github.com/MCEngine/mclibs) plugin, 0.8.0 or newer. It holds the
+- The [**MCLibs**](https://github.com/MCEngine/mclibs) plugin, 0.9.0 or newer. It holds the
   code MCEngine family plugins share, and MCMembership does not load without it.
 - The **MCIdentity** plugin is **not needed**. Memberships belong to the player account
   whether or not it is installed.
-- The **MCAgents** plugin (`MCPaimon/mcagents`), 7.0.0 or newer, is **optional**, declared as
+- The **MCAgents** plugin (`MCPaimon/mcagents`), 9.0.0 or newer, is **optional**, declared as
   `softdepend: [MCAgents, MCMultiverse, MCRealm]` in `plugin.yml`. When it is installed the read-only membership AI tools register with it; when it is
   not, nothing else changes.
 - The **MCMultiverse** and **MCRealm** plugins are **optional** soft dependencies with no code

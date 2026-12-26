@@ -38,7 +38,7 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
     private final MCMembershipProvider provider;
 
     /**
-     * Per-membership-type head textures from {@code config.yml}.
+     * Per-membership-type head textures from the settings.
      */
     private final MembershipTypeTextures textures;
 

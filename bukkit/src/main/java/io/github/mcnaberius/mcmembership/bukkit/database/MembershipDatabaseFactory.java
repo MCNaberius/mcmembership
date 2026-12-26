@@ -13,7 +13,7 @@ import java.io.File;
 import java.util.logging.Logger;
 
 /**
- * Reads {@code database.type} and its settings from config.yml and constructs
+ * Reads {@code database.type} and its values from the settings and constructs
  * the matching {@link IMembershipDatabase} — SQLite (the default), MySQL,
  * PostgreSQL, MongoDB, or the central server.
  */
@@ -25,7 +25,7 @@ public final class MembershipDatabaseFactory {
     /**
      * Builds the storage backend selected by {@code database.type}.
      *
-     * @param config     the plugin's config.yml
+     * @param config     the settings of the plugin
      * @param dataFolder the plugin's data folder, where the SQLite file lives
      * @param logger     the plugin logger
      * @return the configured database, or {@code null} when the type is unsupported.
