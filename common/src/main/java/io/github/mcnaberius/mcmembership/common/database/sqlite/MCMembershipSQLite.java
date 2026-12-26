@@ -31,6 +31,8 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
     }
 
     private static HikariDataSource dataSource(File databaseFile) {
+        // SQLite creates the file, but not the folder it is in.
+        databaseFile.getAbsoluteFile().getParentFile().mkdirs();
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl("jdbc:sqlite:" + databaseFile.getAbsolutePath());
         config.setDriverClassName("org.sqlite.JDBC");
