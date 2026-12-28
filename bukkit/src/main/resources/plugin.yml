@@ -16,7 +16,8 @@ softdepend: [MCAgents, MCMultiverse, MCRealm]
 commands:
   membership:
     description: Open the membership GUI for your membership account.
-    usage: /membership [ask|chat|version check]
+    # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
+    usage: /membership help
     # Either node is enough; the GUI and the version check each need their own.
     permission: mcnaberius.mcmembership.command.use;mcnaberius.mcmembership.command.version;mcnaberius.mcmembership.command.ask;mcnaberius.mcmembership.command.chat
 

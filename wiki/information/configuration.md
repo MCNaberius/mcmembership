@@ -26,6 +26,7 @@ Build and publish variables are separate and live in
 | Command | Description |
 | --- | --- |
 | `/membership` | Opens a paged GUI showing every active membership of **your membership account** — your player account. Requires `mcnaberius.mcmembership.command.use`, which every player has by default. One account can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
+| `/membership help` | Lists the commands you may use. |
 | `/membership version check` | Checks for a newer version, see [Version check](#version-check). |
 
 ## Ask the AI
