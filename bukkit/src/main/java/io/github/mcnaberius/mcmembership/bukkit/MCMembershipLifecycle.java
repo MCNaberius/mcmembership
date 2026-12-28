@@ -5,6 +5,7 @@ import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
+import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
@@ -22,6 +23,7 @@ import io.github.mcnaberius.mcmembership.bukkit.gui.MembershipGuiListener;
 import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
 import io.github.mcnaberius.mcmembership.common.MembershipCache;
 import io.github.mcnaberius.mcmembership.common.MembershipChanges;
+import io.github.mcnaberius.mcmembership.common.MembershipLogEntries;
 import io.github.mcnaberius.mcmembership.tools.MembershipTools;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.ServicePriority;
@@ -92,10 +94,11 @@ final class MCMembershipLifecycle {
             return;
         }
 
-        this.database = created;
-        MembershipCache cache = new MembershipCache(created);
+        this.database = PluginLogs.of(plugin)
+                .observe(IMembershipDatabase.class, created, MembershipLogEntries::describe);
+        MembershipCache cache = new MembershipCache(this.database);
 
-        this.changes = new MembershipChanges(created, cache);
+        this.changes = new MembershipChanges(this.database, cache);
 
         // Every membership belongs to the player: a profession change never moves
         // memberships, so join and quit are all the cache has to follow.
@@ -130,6 +133,7 @@ final class MCMembershipLifecycle {
             membership.setTabCompleter(command);
             PluginVersions.enable(plugin, "membership", MembershipPermissions.VERSION);
             AgentCommands.enable(plugin, "membership", "mcnaberius.mcmembership.command");
+            PluginLogs.enable(plugin, "membership", "mcnaberius.mcmembership.command");
         }
     }
 

@@ -40,6 +40,7 @@ updated: 2026-12-24
 - Shared code comes from MCLibs and is never copied or shaded; MCAgents is never compiled against: [Module Boundaries](.agents/architecture/module-boundaries.md).
 - Accounts are keyed by the pair of account type and UUID; the type namespace is open: [The Membership Model](.agents/membership/membership-model.md).
 - Only `api`, `common` and `bukkit` are published: [Publishing](.agents/gradle/publishing.md).
+- Every change is written to the log of MCLibs: `MembershipLogEntries` says what a call of `IMembershipDatabase` changed. Give a new storage function that changes something a case there, with a test, and never log a secret, chat text, a place or an item.
 
 ## External Integrations
 
