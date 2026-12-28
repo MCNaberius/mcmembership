@@ -15,6 +15,7 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -66,6 +67,10 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (args.length >= 1 && args[0].equalsIgnoreCase("help")) {
+            help(sender);
+            return true;
+        }
         if (!(sender instanceof Player player)) {
             sender.sendMessage(ChatColor.RED + "Only players can open the membership GUI.");
             return true;
@@ -101,7 +106,18 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        return List.of();
+        return args.length == 1 && "help".startsWith(args[0].toLowerCase(Locale.ROOT)) ? List.of("help") : List.of();
+    }
+
+    /** Lists only what the reader may use. */
+    private static void help(CommandSender sender) {
+        sender.sendMessage(ChatColor.YELLOW + "--- MCMembership ---");
+        if (sender.hasPermission(MembershipPermissions.USE)) {
+            sender.sendMessage(ChatColor.WHITE + "/membership - Show your memberships");
+        }
+        if (sender.hasPermission(MembershipPermissions.VERSION)) {
+            sender.sendMessage(ChatColor.WHITE + "/membership version check - Check for a newer version");
+        }
     }
 
     /**
