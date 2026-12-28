@@ -10,7 +10,7 @@ There are two ways to change a setting:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
 * **By command:** `/mclibs settings set MCMembership <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
   MCMembership` shows every setting. A password, token or key is set with `/mclibs settings secret MCMembership <setting>`: you type it
-  after the command, when you are asked. This needs MCLibs 0.10.0 or newer, which ignores a `config.yml` in the folder of a plugin.
+  after the command, when you are asked. This needs MCLibs 0.14.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
@@ -40,6 +40,21 @@ These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin 
 costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
 the next message. Everyone has both permissions.
 Changing settings also needs `mcnaberius.mcmembership.command.settings`, which operators have.
+
+## Event and audit log
+
+MCMembership writes what happens to the log of MCLibs. `/membership log events` shows it, and `/membership log audit` shows who changed what.
+Both need `mcnaberius.mcmembership.command.log`, which operators have. Whoever has it can also ask the AI, with `/membership ask`.
+
+| Entry | Log | What it says |
+| --- | --- | --- |
+| `membership.given` | audit | A membership was given or its end changed: the membership and when it ends. |
+| `membership.revoked` | audit | A membership was taken away. |
+
+Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
+database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
+addresses, coordinates or items. [The log of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/logs.md)
+explains the filters and how long entries are kept.
 
 ## Permissions
 

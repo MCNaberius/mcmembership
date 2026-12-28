@@ -49,7 +49,8 @@ class PluginDescriptorTest {
         // A node checked in code but missing here gets Bukkit's implicit op
         // default, so an operator can neither see nor grant it.
         assertEquals(MembershipPermissions.USE + ";" + MembershipPermissions.VERSION
-                        + ";mcnaberius.mcmembership.command.ask;mcnaberius.mcmembership.command.chat",
+                        + ";mcnaberius.mcmembership.command.ask;mcnaberius.mcmembership.command.chat"
+                        + ";mcnaberius.mcmembership.command.log",
                 descriptor.getString("commands.membership.permission"));
         assertEquals("op", descriptor.getString("permissions." + MembershipPermissions.VERSION + ".default"));
         assertNode(MembershipPermissions.USE, MembershipPermissions.WILDCARD);

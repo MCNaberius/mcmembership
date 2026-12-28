@@ -19,7 +19,7 @@ commands:
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /membership help
     # Either node is enough; the GUI and the version check each need their own.
-    permission: mcnaberius.mcmembership.command.use;mcnaberius.mcmembership.command.version;mcnaberius.mcmembership.command.ask;mcnaberius.mcmembership.command.chat
+    permission: mcnaberius.mcmembership.command.use;mcnaberius.mcmembership.command.version;mcnaberius.mcmembership.command.ask;mcnaberius.mcmembership.command.chat;mcnaberius.mcmembership.command.log
 
 permissions:
   mcnaberius.mcmembership.tool.*:
@@ -44,6 +44,7 @@ permissions:
       mcnaberius.mcmembership.command.ask: true
       mcnaberius.mcmembership.command.chat: true
       mcnaberius.mcmembership.command.settings: true
+      mcnaberius.mcmembership.command.log: true
   mcnaberius.mcmembership.command.use:
     description: Open the membership GUI for your own membership account with /membership.
     default: true
@@ -58,4 +59,7 @@ permissions:
     default: true
   mcnaberius.mcmembership.command.settings:
     description: Let the AI read and change the settings of MCMembership for you.
+    default: op
+  mcnaberius.mcmembership.command.log:
+    description: Read the event log and the audit log of MCMembership with /membership log, also through the AI.
     default: op

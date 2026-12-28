@@ -23,6 +23,7 @@ updated: 2026-12-28
 - Publish and Release GitHub workflows: complete, see [[release-workflows]]
 - `/membership version check` and one check after every server start, through `PluginVersions` of MCLibs.
 - `/membership ask` and `/membership chat`, and settings in the database of MCLibs: complete, see [[0010-settings-from-mclibs]]
+- `/membership log`, and every change in the event and audit log of MCLibs: complete, see [[2026-12-28-event-and-audit-log]]
 
 ## Build and Test Health
 
@@ -36,9 +37,9 @@ updated: 2026-12-28
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-build]].
 - Server API, set by the convention plugin: `spigot-api` `26.4-R0.1-SNAPSHOT` for `bukkit`.
 - Tests: JUnit `6.1.3`, set by the convention plugin.
-- Shared code from MCLibs `0.9.0` (`compileOnly`, `depend`): see [[module-boundaries]].
-- HikariCP and the database drivers come from MCLibs `0.9.0`.
+- Shared code from MCLibs `0.14.0` (`compileOnly`, `depend`): see [[module-boundaries]].
+- HikariCP and the database drivers come from MCLibs `0.14.0`.
 
 ## Last Change
 
-- [[2026-12-28-command-visibility|Command Visibility]]
+- [[2026-12-28-event-and-audit-log|Event and Audit Log]]
