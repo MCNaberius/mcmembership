@@ -3,13 +3,13 @@ name: Project Status
 description: Current state of the mcmembership repository, including implemented capabilities, build and test health, and versions, as last verified.
 tags:
   - agents/state
-updated: 2026-12-28
+updated: 2027-01-01
 ---
 
 # Project Status
 
 > [!abstract] Snapshot
-> mcmembership builds MCMembership `4.6.0`, an account-keyed membership plugin with one universal jar for SpigotMC, PaperMC and Folia. It needs the MCLibs plugin.
+> mcmembership builds MCMembership `4.7.0`, an account-keyed membership plugin with one universal jar for SpigotMC, PaperMC and Folia. It needs the MCLibs plugin.
 
 ## Implemented Capabilities
 
@@ -33,12 +33,12 @@ updated: 2026-12-28
 
 ## Versions and Environment
 
-- `project-version=4.6.0` in `gradle.properties`.
+- `project-version=4.7.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-build]].
 - Server API, set by the convention plugin: `spigot-api` `26.4-R0.1-SNAPSHOT` for `bukkit`.
 - Tests: JUnit `6.1.3`, set by the convention plugin.
-- Shared code from MCLibs `0.14.0` (`compileOnly`, `depend`): see [[module-boundaries]].
-- HikariCP and the database drivers come from MCLibs `0.14.0`.
+- Shared code from MCLibs `0.15.0` (`compileOnly`, `depend`): see [[module-boundaries]].
+- HikariCP and the database drivers come from MCLibs `0.15.0`.
 
 ## Last Change
 

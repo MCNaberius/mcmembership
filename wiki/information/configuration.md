@@ -10,7 +10,7 @@ There are two ways to change a setting:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
 * **By command:** `/mclibs settings set MCMembership <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
   MCMembership` shows every setting. A password, token or key is set with `/mclibs settings secret MCMembership <setting>`: you type it
-  after the command, when you are asked. This needs MCLibs 0.14.0 or newer, which ignores a `config.yml` in the folder of a plugin.
+  after the command, when you are asked. This needs MCLibs 0.15.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
@@ -130,25 +130,7 @@ central_server:
 cache:
   # How often (in minutes) unused answers are removed from memory.
   prune_interval_minutes: 5
-
-# The API key and the model per modality this plugin's agent work
-# runs on. 'global' uses MCAgents' own value for the same key.
-agents:
-  token: global
-  text: global
-  image: global
-  video: global
-  speech: global
-  decisions: global
-  embeddings: global
-  rerank: global
-  transcription: global
-  audio: global
 ```
-
-The nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embeddings`,
-`rerank`, `transcription`, `audio`) ship as `global`. Each is read on its own:
-`global` resolves the same key from MCAgents (9.0.0 or newer), and any other value is a model of OpenRouter, or `{provider}:{model}` for another provider of MCAgents.
 
 ## Notes on the values
 
@@ -177,23 +159,12 @@ The nine modality keys (`text`, `image`, `video`, `speech`, `decisions`, `embedd
   account type. The binding is logged once at enable time, and there is no setting
   that overrides it.
 
-## The `agents` block
+## AI key and models
 
-The API key (`token`) and the model per modality MCMembership's AI agent work runs on.
-
-| Value | Meaning |
-| --- | --- |
-| `global` (the default) | Use what MCAgents is configured with: the same key in the settings of MCAgents, so the whole server shares one key and one model per modality. |
-| anything else | Used as written: a model such as `openrouter/free`, or `{provider}:{model}` for another provider of MCAgents, for a modality, or an API key for `token`. |
-
-* **How `global` is resolved.** At runtime, on every read, from the running MCAgents, so the
-  answer follows MCAgents enabling, disabling or reloading. Without MCAgents a `global` value
-  resolves blank; an explicit value is still used as written.
-* **Where it is read.** `MCMembershipLifecycle` reads the block on enable, and
-  `MCMembershipProvider` exposes `getAgentsSettings()`, `getAgentsModel()` and `getAgentsToken()`. MCMembership sends no AI
-  prompts of its own today — its [AI tools](ai-tools.md) are answered on whatever model the
-  calling player uses — so the block is what later agent work reads. The startup log names
-  the model (`global (MCAgents)` or the value), never the key. Restart after changing it.
+The AI key and the model for each of the nine kinds of AI work are settings of MCLibs, set once for every
+plugin, such as `/mclibs settings set MCLibs agents.text <model>`. A value left at `global`, the default, means
+what MCAgents uses. `MCMembershipProvider` exposes `getAgentsSettings()`, `getAgentsModel()` and
+`getAgentsToken()`. MCMembership sends no AI prompts of its own today. A change counts after a restart.
 
 Running an external database for MySQL, PostgreSQL, or MongoDB is covered in
 [`../environments/env.md`](../environments/env.md).
