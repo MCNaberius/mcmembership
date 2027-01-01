@@ -67,7 +67,7 @@ final class MCMembershipLifecycle {
     void start() {
         Logger logger = plugin.getLogger();
 
-        PluginSettings.load(plugin);
+        PluginSettings.load(plugin, DefaultSettings.YAML);
 
         AgentAccess agents = AgentsConfig.access(plugin);
         logger.info("AI agent model: " + (agents.settings().globalModel(Modality.TEXT)
