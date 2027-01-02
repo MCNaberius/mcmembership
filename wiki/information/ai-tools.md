@@ -23,7 +23,7 @@ The other tools are for operators.
 
 | Tool | Arguments | Returns |
 |---|---|---|
-| `get_my_memberships` | none | Every active membership on your account, one per line, each with its expiry time (UTC) and the time left, or `permanent (never expires)`. |
+| `get_my_memberships` | none | Every active membership on your account, one per line, each with when it ends in the time zone of the server and the time left, or `permanent`. |
 | `check_my_membership` | `type` (string, required), for example `vip` | Whether your account currently holds that membership type (matched case-insensitively) and, if so, when it expires. If it does not, the answer lists the types you do hold. |
 
 | Tool | Arguments | Does | Confirmed |
@@ -37,17 +37,18 @@ The other tools are for operators.
 | `list_title_holders` | `name` | Lists who holds it. | no |
 | `get_player_memberships` | `player` | Lists the titles of a player. | no |
 | `give_title` | `player`, `title`, `duration?` | Gives an existing title. | yes |
+| `give_new_title` | `player`, `title`, `display_name?`, `duration?` | Gives a title and makes it first when it does not exist. | yes |
 | `revoke_title` | `player`, `title` | Takes it away. | yes |
 
-All tools are listed under the MCAgents category `membership`. `give_title` is also in the category `reward`: another
-plugin may store the call with `{player}` as the player and run it later as the server, to give a title as a reward.
+All tools are listed under the MCAgents category `membership`. `give_title` and `give_new_title` are also in the category `reward`:
+another plugin may store the call with `{player}` as the player and run it later as the server, to give a title as a reward.
 
 Example answer from `get_my_memberships`:
 
 ```
 Active memberships on your player account (2):
-- champion: permanent (never expires)
-- vip: expires 2026-10-31T15:00:00Z (in 6d 3h)
+- champion: permanent
+- vip: until 31 Oct 2026, 22:00 ICT (6 days 3 hours left)
 ```
 
 ## Other answers

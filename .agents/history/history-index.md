@@ -10,6 +10,7 @@ updated: 2027-01-02
 
 ## 2027
 
+- 2027-01-02: [[2027-01-02-readable-end-times|Readable End Times and Give New Title]]
 - 2027-01-02: [[2027-01-02-title-table|Title Table]]
 - 2027-01-01: [[2027-01-01-code-defaults|Code Defaults and Shared Models]]
 
