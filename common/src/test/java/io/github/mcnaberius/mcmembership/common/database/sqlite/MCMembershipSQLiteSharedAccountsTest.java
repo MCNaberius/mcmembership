@@ -206,6 +206,9 @@ class MCMembershipSQLiteSharedAccountsTest {
                     assertThrows(CompletionException.class, refused::join).getCause());
         }
         assertTrue(titles.knownNames().contains("zombie_slayer"));
+        assertEquals("zombie_slayer", titles.findOrCreate("Zombie Slayer", "").join().displayName(), "the old one is kept");
+        assertEquals("Pig Friend!", titles.findOrCreate("Pig Friend!", "").join().displayName());
+        assertTrue(titles.knownNames().contains("pig_friend"));
     }
 
     @Test

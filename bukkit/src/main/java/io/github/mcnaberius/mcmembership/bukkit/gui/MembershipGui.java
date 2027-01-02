@@ -1,5 +1,6 @@
 package io.github.mcnaberius.mcmembership.bukkit.gui;
 
+import io.github.mcnaberius.mcmembership.tools.EndTime;
 import io.github.mcengine.mclibs.bukkit.item.SkullTextures;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 
@@ -11,11 +12,8 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * The paged {@code /membership} GUI: one custom head per active membership of
@@ -41,9 +39,6 @@ public final class MembershipGui {
      * sixth row for navigation when more than one page is required.
      */
     public static final int PAGE_SIZE = (MAX_ROWS - 1) * COLUMNS;
-
-    private static final DateTimeFormatter EXPIRY_FORMAT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'", Locale.ROOT).withZone(ZoneOffset.UTC);
 
     private final PlatformScheduler scheduler;
 
@@ -130,7 +125,7 @@ public final class MembershipGui {
         List<String> lore = new ArrayList<>();
         lore.add(entry.endedTime() == null
                 ? ChatColor.GRAY + "Never expires"
-                : ChatColor.GRAY + "Expires: " + ChatColor.WHITE + EXPIRY_FORMAT.format(entry.endedTime()));
+                : ChatColor.GRAY + "Expires: " + ChatColor.WHITE + EndTime.date(entry.endedTime()));
         return namedItem(SkullTextures.createHead(entry.texture()),
                 ChatColor.GOLD + entry.type(), lore);
     }

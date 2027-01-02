@@ -30,5 +30,8 @@ public interface MembershipActions {
     /** A blank duration never ends. */
     CompletableFuture<String> give(String player, String title, String duration);
 
+    /** Makes the title first when there is none of that name. A blank duration never ends. */
+    CompletableFuture<String> giveNew(String player, String title, String displayName, String duration);
+
     CompletableFuture<String> revoke(String player, String title);
 }

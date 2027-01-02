@@ -91,8 +91,8 @@ class MembershipToolsTest {
         String answer = tool.execute(Map.of(), player()).join();
 
         assertTrue(answer.startsWith("Active memberships on your player account (2):"), answer);
-        assertTrue(answer.contains("- champion: permanent (never expires)"), answer);
-        assertTrue(answer.contains("- vip: expires 2026-10-31T15:00:00Z (in 6d 3h)"), answer);
+        assertTrue(answer.contains("- champion: permanent"), answer);
+        assertTrue(answer.matches("(?s).*- vip: until \\d+ \\w+ 2026, \\d\\d:\\d\\d \\S+ \\(6 days 3 hours left\\).*"), answer);
         assertFalse(answer.contains("old"), answer);
     }
 
@@ -104,7 +104,7 @@ class MembershipToolsTest {
 
         String yes = tool.execute(Map.of("type", "vip"), player()).join();
         assertTrue(yes.startsWith("Yes."), yes);
-        assertTrue(yes.contains("(in 2h 0m)"), yes);
+        assertTrue(yes.contains("(2 hours left)"), yes);
 
         String no = tool.execute(Map.of("type", "mvp"), player()).join();
         assertTrue(no.startsWith("No."), no);

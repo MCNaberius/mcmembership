@@ -183,6 +183,17 @@ public final class MCMembershipProvider {
     }
 
     /**
+     * Finds a title, and makes it when there is none of that name.
+     *
+     * @param name        a name; anything but a-z and 0-9 becomes {@code _}
+     * @param displayName what players read when it is made; blank for the name as given
+     * @return the title; the future fails with an {@link IllegalArgumentException} that says why it was refused
+     */
+    public CompletableFuture<Title> findOrCreateTitle(String name, String displayName) {
+        return this.titles.findOrCreate(name, displayName);
+    }
+
+    /**
      * Renames a title. Its holders keep it.
      *
      * @param name    the title
