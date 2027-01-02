@@ -212,6 +212,22 @@ class MCMembershipSQLiteSharedAccountsTest {
     }
 
     @Test
+    void aTitleIsFoundAsPeopleWriteIt() {
+        Titles titles = new Titles(db, new MembershipCache(db));
+        titles.create("zombie_slayer", "Zombie Slayer", null).join();
+        titles.create("pig1", "Pig Friend!", null).join();
+        titles.create("first", "Twin", null).join();
+        titles.create("second", "Twin", null).join();
+
+        for (String written : List.of("zombie_slayer", "Zombie Slayer", " zombie-slayer ")) {
+            assertEquals("zombie_slayer", titles.require(written).join().name(), written);
+        }
+        assertEquals("pig1", titles.require("pig friend!").join().name());
+        assertTrue(titles.find("Twin").join().isEmpty(), "two titles are called that");
+        assertTrue(titles.find("").join().isEmpty());
+    }
+
+    @Test
     void aTermIsReadOrRefused() {
         assertEquals(Instant.EPOCH.plus(Duration.ofHours(36)), MembershipTerm.end("1d12h", Instant.EPOCH));
         assertNull(MembershipTerm.end("permanent", Instant.EPOCH));

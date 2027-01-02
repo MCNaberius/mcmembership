@@ -163,7 +163,7 @@ public final class MCMembershipProvider {
     }
 
     /**
-     * @param name a title name, in any case
+     * @param name a title name or display name, such as {@code zombie_slayer} or {@code Zombie Slayer}
      * @return a future with the title, empty when there is none of that name
      */
     public CompletableFuture<Optional<Title>> findTitle(String name) {

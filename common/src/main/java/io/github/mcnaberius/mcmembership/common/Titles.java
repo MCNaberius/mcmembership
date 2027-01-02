@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 /**
@@ -58,12 +59,23 @@ public final class Titles {
     }
 
     /**
-     * @param name a title name, in any case
+     * Finds a title as people and the AI write it: {@code zombie_slayer} is also found as {@code Zombie Slayer}.
+     *
+     * @param name a title name in any case, with anything but a-z and 0-9 read as {@code _}, or the display name
+     *             when one title alone has it
      * @return the title, or empty when there is none of that name
      */
     public CompletableFuture<Optional<Title>> find(String name) {
-        String wanted = normalized(name);
-        return list().thenApply(titles -> titles.stream().filter(title -> title.name().equals(wanted)).findFirst());
+        String exact = normalized(name);
+        String written = written(name);
+        return list().thenApply(titles -> only(titles, title -> title.name().equals(exact))
+                .or(() -> only(titles, title -> title.name().equals(written)))
+                .or(() -> only(titles, title -> normalized(title.displayName()).equals(exact))));
+    }
+
+    private static Optional<Title> only(List<Title> titles, Predicate<Title> wanted) {
+        List<Title> found = titles.stream().filter(wanted).toList();
+        return found.size() == 1 ? Optional.of(found.getFirst()) : Optional.empty();
     }
 
     /**
@@ -103,16 +115,14 @@ public final class Titles {
      * @return the title of that name, made when there was none
      */
     public CompletableFuture<Title> findOrCreate(String name, String displayName) {
-        String wanted = normalized(name).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
-        return find(normalized(name)).thenCompose(exact -> exact.isPresent()
-                ? CompletableFuture.completedFuture(exact.get())
-                : find(wanted).thenCompose(title -> title.isPresent()
-                        ? CompletableFuture.completedFuture(title.get())
-                        : create(wanted, displayName == null || displayName.isBlank() ? name : displayName, null)
-                                // Another player or server may have made it just now.
-                                .exceptionallyCompose(failure -> find(wanted).thenApply(made -> made.orElseThrow(() ->
-                                        new CompletionException(failure instanceof CompletionException
-                                                ? failure.getCause() : failure))))));
+        String wanted = written(name);
+        return find(name).thenCompose(title -> title.isPresent()
+                ? CompletableFuture.completedFuture(title.get())
+                : create(wanted, displayName == null || displayName.isBlank() ? name : displayName, null)
+                        // Another player or server may have made it just now.
+                        .exceptionallyCompose(failure -> find(wanted).thenApply(made -> made.orElseThrow(() ->
+                                new CompletionException(failure instanceof CompletionException
+                                        ? failure.getCause() : failure)))));
     }
 
     /**
@@ -186,6 +196,11 @@ public final class Titles {
 
     private static String normalized(String name) {
         return name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** {@code Zombie Slayer} as a title name: {@code zombie_slayer}. */
+    private static String written(String name) {
+        return normalized(name).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
     }
 
     private static String checkedName(String name) {

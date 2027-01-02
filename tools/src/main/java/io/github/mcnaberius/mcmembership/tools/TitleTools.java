@@ -12,7 +12,7 @@ import java.util.function.Function;
 /** The tools for titles and for the memberships of any player. */
 final class TitleTools {
 
-    private static final String TITLE = "The title name, as list_titles shows it.";
+    private static final String TITLE = "The title name, as list_titles shows it, such as zombie_slayer.";
 
     private static final String PLAYER = "The player name or UUID.";
 

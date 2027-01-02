@@ -34,7 +34,7 @@ Build and publish variables are separate and live in
 
 A membership is one **title** an account holds, such as `vip` or `zombie_slayer`. A title has a name (`a-z`, `0-9`,
 `_`, at most 50), a display name that players read, and a head texture. No title exists until you make one, and only an
-existing title can be given. Renaming a title keeps its holders. The commands below are for operators; each has its own
+existing title can be given. Where a title is asked for, `zombie_slayer` and `Zombie Slayer` are the same. Renaming a title keeps its holders. The commands below are for operators; each has its own
 node, `mcnaberius.mcmembership.command.` plus the word in the last column. The console can use them too.
 
 | Command | What it does | Node ending |
