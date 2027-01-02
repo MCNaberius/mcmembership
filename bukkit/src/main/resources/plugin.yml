@@ -37,6 +37,7 @@ permissions:
       mcnaberius.mcmembership.tool.list_title_holders: true
       mcnaberius.mcmembership.tool.get_player_memberships: true
       mcnaberius.mcmembership.tool.give_title: true
+      mcnaberius.mcmembership.tool.give_new_title: true
       mcnaberius.mcmembership.tool.revoke_title: true
   mcnaberius.mcmembership.tool.get_my_memberships:
     description: Let the AI list your memberships.
@@ -70,6 +71,9 @@ permissions:
     default: op
   mcnaberius.mcmembership.tool.give_title:
     description: Let the AI give a player a title, also as a reward another plugin stores.
+    default: op
+  mcnaberius.mcmembership.tool.give_new_title:
+    description: Let the AI give a player a title and make it when it is missing, also as a reward another plugin stores.
     default: op
   mcnaberius.mcmembership.tool.revoke_title:
     description: Let the AI take a title away from a player.

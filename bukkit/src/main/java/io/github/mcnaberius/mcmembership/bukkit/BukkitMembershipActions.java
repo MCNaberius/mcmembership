@@ -4,6 +4,7 @@ import io.github.mcnaberius.mcmembership.api.model.Membership;
 import io.github.mcnaberius.mcmembership.api.model.Title;
 import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
 import io.github.mcnaberius.mcmembership.common.MembershipTerm;
+import io.github.mcnaberius.mcmembership.tools.EndTime;
 import io.github.mcnaberius.mcmembership.tools.MembershipActions;
 
 import org.bukkit.OfflinePlayer;
@@ -108,6 +109,16 @@ public final class BukkitMembershipActions implements MembershipActions {
     }
 
     @Override
+    public CompletableFuture<String> giveNew(String player, String title, String displayName, String duration) {
+        // The player and the duration first: a refused call must not leave a new title behind.
+        return CompletableFuture.completedFuture(null)
+                .thenApply(ignored -> MembershipTerm.end(duration, Instant.now()))
+                .thenCompose(end -> account(player))
+                .thenCompose(account -> provider.findOrCreateTitle(title, displayName))
+                .thenCompose(made -> give(player, made.name(), duration));
+    }
+
+    @Override
     public CompletableFuture<String> revoke(String player, String title) {
         return account(player)
                 .thenCompose(account -> provider.revokeMembership(provider.accountType(), account.toString(), title))
@@ -149,6 +160,6 @@ public final class BukkitMembershipActions implements MembershipActions {
     }
 
     private static String end(Instant ended) {
-        return ended == null ? "permanent" : "until " + ended;
+        return EndTime.describe(ended, Instant.now());
     }
 }

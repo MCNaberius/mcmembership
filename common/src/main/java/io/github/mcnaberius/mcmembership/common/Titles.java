@@ -13,6 +13,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.function.UnaryOperator;
 
 /**
@@ -93,6 +94,25 @@ public final class Titles {
                 return list().thenApply(titles -> title);
             });
         });
+    }
+
+    /**
+     * @param name        a title name; anything but a-z and 0-9 becomes {@code _}, so {@code Zombie Slayer} is
+     *                    {@code zombie_slayer}
+     * @param displayName what players read when it is made; blank for the name as given
+     * @return the title of that name, made when there was none
+     */
+    public CompletableFuture<Title> findOrCreate(String name, String displayName) {
+        String wanted = normalized(name).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+        return find(normalized(name)).thenCompose(exact -> exact.isPresent()
+                ? CompletableFuture.completedFuture(exact.get())
+                : find(wanted).thenCompose(title -> title.isPresent()
+                        ? CompletableFuture.completedFuture(title.get())
+                        : create(wanted, displayName == null || displayName.isBlank() ? name : displayName, null)
+                                // Another player or server may have made it just now.
+                                .exceptionallyCompose(failure -> find(wanted).thenApply(made -> made.orElseThrow(() ->
+                                        new CompletionException(failure instanceof CompletionException
+                                                ? failure.getCause() : failure))))));
     }
 
     /**

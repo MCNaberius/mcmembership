@@ -53,6 +53,14 @@ final class TitleTools {
                                 text(arguments, "duration")),
                         required("player", PLAYER), required("title", TITLE),
                         optional("duration", "Such as 30d, 12h or 1d12h. Never ends when left out.")),
+                tool("give_new_title", "Gives a player a title, and makes the title first when it does not exist. Use it "
+                                + "as the reward when list_titles is not available or does not show the title.",
+                        List.of(MembershipTools.CATEGORY_ID, AgentTool.REWARD_CATEGORY), true,
+                        arguments -> actions.giveNew(text(arguments, "player"), text(arguments, "title"),
+                                text(arguments, "display_name"), text(arguments, "duration")),
+                        required("player", PLAYER), required("title", "The title, such as zombie_slayer."),
+                        optional("display_name", "What players read, such as Zombie Slayer. Only for a title it makes."),
+                        optional("duration", "Such as 30d, 12h or 1d12h. Never ends when left out.")),
                 tool("revoke_title", "Takes a title away from a player.", true,
                         arguments -> actions.revoke(text(arguments, "player"), text(arguments, "title")),
                         required("player", PLAYER), required("title", TITLE)));

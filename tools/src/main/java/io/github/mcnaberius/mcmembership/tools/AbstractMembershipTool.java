@@ -5,9 +5,7 @@ import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
 
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
-import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -124,34 +122,10 @@ abstract class AbstractMembershipTool implements AgentTool {
     }
 
     /**
-     * Describes when a membership ends.
-     *
      * @param membership the membership
-     * @return for example {@code "expires 2026-11-01T00:00:00Z (in 6d 3h)"} or {@code "permanent (never expires)"}
+     * @return when it ends, for a person
      */
     final String expiry(Membership membership) {
-        Instant ended = membership.endedTime();
-        if (ended == null) {
-            return "permanent (never expires)";
-        }
-        return "expires " + DateTimeFormatter.ISO_INSTANT.format(ended)
-                + " (in " + remaining(Duration.between(clock.instant(), ended)) + ")";
-    }
-
-    /**
-     * Formats a remaining duration as its two largest units.
-     */
-    static String remaining(Duration left) {
-        long minutes = Math.max(0L, left.toMinutes());
-        long days = minutes / (60 * 24);
-        long hours = (minutes / 60) % 24;
-        long mins = minutes % 60;
-        if (days > 0) {
-            return days + "d " + hours + "h";
-        }
-        if (hours > 0) {
-            return hours + "h " + mins + "m";
-        }
-        return Math.max(1L, mins) + "m";
+        return EndTime.describe(membership.endedTime(), clock.instant());
     }
 }
