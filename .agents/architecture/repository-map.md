@@ -34,10 +34,10 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 
 | Path | What it holds |
 |---|---|
-| `api/` | `Membership`, `IMembershipDatabase`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
-| `common/` | `MCMembershipProvider` (the one API file, delegates only), `MembershipCache`, `MembershipChanges`, the backends under `database/{sqlite,mysql,postgresql,mongodb}/`, the SQL base `database/jdbc/AbstractJdbcMembershipDatabase`, and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (`CentralMembershipJson` is the wire shape; the transport is the MCLibs `CentralHttpClient`). Published. |
-| `tools/` | Pure-Java AI tools: `MembershipTools` (the list and the category), `AbstractMembershipTool`, `GetMyMembershipsTool`, `CheckMyMembershipTool`, `MembershipToolPort`. Bundled into the server jar, not published. |
-| `bukkit/` | `MCMembershipLifecycle` (lifecycle and wiring), `MCMembershipPlayerListener` (join warms, quit evicts), `database/MembershipDatabaseFactory` (`database.type` to backend), `commands/` (`MembershipCommand`, `MembershipPermissions`), `gui/`, `agents/BukkitMembershipToolPort`, `config/MembershipTypeTextures`. Published. Holds `plugin.yml`, and builds the server jar. |
+| `api/` | `Membership`, `Title`, `IMembershipDatabase`, and `account/MembershipAccountSource` (which account a player's memberships belong to). Published. |
+| `common/` | `MCMembershipProvider` (the one API file, delegates only), `MembershipCache`, `MembershipChanges`, `Titles` (title rules), `MembershipTerm` (durations), the backends under `database/{sqlite,mysql,postgresql,mongodb}/`, the SQL base `database/jdbc/AbstractJdbcMembershipDatabase`, and the central-server backend `MCMembershipCentral` in `io.github.mcnaberius.mcmembership.common.central` (`CentralMembershipJson` is the wire shape; the transport is the MCLibs `CentralHttpClient`). Published. |
+| `tools/` | Pure-Java AI tools: `MembershipTools` (the list and the category), `AbstractMembershipTool`, `GetMyMembershipsTool`, `CheckMyMembershipTool`, `MembershipToolPort`, `TitleTools`, `ActionTool`, `MembershipActions` (what the title commands and tools do). Bundled into the server jar, not published. |
+| `bukkit/` | `MCMembershipLifecycle` (lifecycle and wiring), `MCMembershipPlayerListener` (join warms, quit evicts), `database/MembershipDatabaseFactory` (`database.type` to backend), `BukkitMembershipActions`, `commands/` (`MembershipCommand`, `TitleCommands`, `MembershipPermissions`), `gui/`, `agents/BukkitMembershipToolPort`. Published. Holds `plugin.yml`, and builds the server jar. |
 | `wiki/` | Human documentation, `wiki/information/`, `wiki/environments/`, release changelogs in `wiki/logs/`. |
 | `.agents/` | The agent docs. |
 | `.claude/CLAUDE.md` | Imports `../AGENTS.md` so Claude Code reads the same entry file. |
@@ -61,7 +61,7 @@ default branch `master`, remote `MCNaberius/mcmembership`. The version lives onl
 
 ## Config blocks
 
-`DefaultSettings` in `bukkit` has `types` (head texture per membership type),
+`DefaultSettings` in `bukkit` has `default_texture` (head of a title without one),
 `database` (`type` plus one section per backend), `central_server`, `cache`
 (`prune_interval_minutes`). The AI key and models are shared settings of MCLibs. The full reference for humans is
 `wiki/information/configuration.md`.

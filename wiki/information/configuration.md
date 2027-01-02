@@ -26,8 +26,31 @@ Build and publish variables are separate and live in
 | Command | Description |
 | --- | --- |
 | `/membership` | Opens a paged GUI showing every active membership of **your membership account** — your player account. Requires `mcnaberius.mcmembership.command.use`, which every player has by default. One account can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
+| `/membership titles` | Lists every title. Everyone may. |
 | `/membership help` | Lists the commands you may use. |
 | `/membership version check` | Checks for a newer version, see [Version check](#version-check). |
+
+## Titles
+
+A membership is one **title** an account holds, such as `vip` or `zombie_slayer`. A title has a name (`a-z`, `0-9`,
+`_`, at most 50), a display name that players read, and a head texture. No title exists until you make one, and only an
+existing title can be given. Renaming a title keeps its holders. The commands below are for operators; each has its own
+node, `mcnaberius.mcmembership.command.` plus the word in the last column. The console can use them too.
+
+| Command | What it does | Node ending |
+| --- | --- | --- |
+| `/membership title create <name> [display name]` | Makes a title. | `title.create` |
+| `/membership title rename <title> <new name>` | Renames it. | `title.rename` |
+| `/membership title display <title> <display name>` | Changes what players read. | `title.display` |
+| `/membership title texture <title> <base64\|default>` | Changes the head. | `title.texture` |
+| `/membership title delete <title>` | Deletes a title nobody holds. Revoke it from its holders first. | `title.delete` |
+| `/membership title holders <title>` | Lists who holds it, at most 50. | `title.holders` |
+| `/membership list <player>` | Lists the titles of a player. | `list` |
+| `/membership grant <player> <title> [duration]` | Gives a title. A duration is such as `30d`, `12h`, `1d12h` or `permanent`, which is also the default. Giving a held one sets the new end. | `grant` |
+| `/membership revoke <player> <title>` | Takes it away. | `revoke` |
+
+`<player>` is the name or UUID of a player who has been on the server. The AI has a tool for each of these, see
+[AI tools](ai-tools.md).
 
 ## Ask the AI
 
@@ -50,6 +73,10 @@ Both need `mcnaberius.mcmembership.command.log`, which operators have. Whoever h
 | --- | --- | --- |
 | `membership.given` | audit | A membership was given or its end changed: the membership and when it ends. |
 | `membership.revoked` | audit | A membership was taken away. |
+| `membership.expired` | audit | A membership ended and was archived. |
+| `title.created`, `title.deleted` | audit | A title was made or deleted. |
+| `title.renamed` | audit | A title got another name, with the old one. |
+| `title.updated` | audit | The display name or the texture of a title changed. |
 
 Every use of a command, every menu a player opens, every use of an AI tool, each changed setting, failed and slow
 database calls, warnings, the start and the stop are written too. The log never holds chat, passwords, tokens, keys,
@@ -59,15 +86,16 @@ explains the filters and how long entries are kept.
 ## Permissions
 
 Every node is declared in `plugin.yml` with a default, so it can be granted or revoked with
-any permissions plugin. `/membership` only ever reads the sender's own memberships, and
-MCMembership has no command that grants, revokes, or reads another account's memberships —
-that is done through the API ([`api.md`](api.md)) — so there is no admin node.
+any permissions plugin. Players have `command.use` and `command.titles`; every command that names another player or
+changes a title is for operators. The nodes of the title commands are in [Titles](#titles), those of the AI tools in
+[AI tools](ai-tools.md).
 
 | Node | Default | Grants |
 | --- | --- | --- |
 | `mcnaberius.mcmembership.command.use` | `true` | `/membership` — open the GUI of your own membership account. Revoke it to hide the GUI from a group. |
+| `mcnaberius.mcmembership.command.titles` | `true` | `/membership titles`. |
 | `mcnaberius.mcmembership.command.version` | `op` | `/membership version check`. |
-| `mcnaberius.mcmembership.*` | `op` | Every node above. |
+| `mcnaberius.mcmembership.*` | `op` | Every node above, and the title commands. |
 
 ## Version check
 
@@ -79,13 +107,11 @@ repeat it. The command needs `mcnaberius.mcmembership.command.version`, which op
 ## Settings and their defaults
 
 ```yaml
-# Head textures for the /membership GUI, keyed by membership type. Any type
-# without an entry here (including titles such as zombie_slayer or champion)
-# falls back to the "default" texture.
-types:
-  default: <base64 head texture>
-  vip: <base64 head texture>
-  mvp: <base64 head texture>
+# Titles are not settings. Each is made with /membership title create or the create_title
+# tool, and keeps its own name and head texture in the database.
+
+# The head texture (base64) of a title that has none, in the /membership GUI.
+default_texture: <base64 head texture>
 
 # Database configuration
 database:
@@ -138,10 +164,9 @@ cache:
   the plugin logs `Unsupported database type: …` and shuts down rather than starting
   without storage. SQLite needs no external service; the other three connect with the
   credentials given in their own section.
-* **`types`** maps a membership type to a base64 head texture for the GUI. Any type without
-  an entry falls back to `default`, so titles need no configuration to render.
+* **`default_texture`** is the head of a title without a texture of its own.
 * **`cache.prune_interval_minutes`** controls how often unused answers are removed from
-  memory. An answer is used for at most 60 seconds, and a join reads again, so a change made
+  memory and ended memberships are archived. An answer is used for at most 60 seconds, and a join reads again, so a change made
   on another server shows after a minute at the latest. An expired membership is never
   reported as active.
 * **`ssl`** of `mysql` and `postgresql`: `false` encrypts the connection when the database

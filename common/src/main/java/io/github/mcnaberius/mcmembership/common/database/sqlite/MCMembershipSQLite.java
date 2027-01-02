@@ -44,9 +44,9 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
 
     @Override
     protected String upsertSql() {
-        return "INSERT INTO memberships (account_type, account_uuid, type, ended_time, updated_at) " +
+        return "INSERT INTO memberships (account_type, account_uuid, title_id, ended_time, updated_at) " +
                "VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP) " +
-               "ON CONFLICT(account_type, account_uuid, type) " +
+               "ON CONFLICT(account_type, account_uuid, title_id) " +
                "DO UPDATE SET ended_time = excluded.ended_time, updated_at = CURRENT_TIMESTAMP";
     }
 

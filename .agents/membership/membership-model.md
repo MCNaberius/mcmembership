@@ -11,7 +11,7 @@ source-paths:
   - api/
   - common/
   - bukkit/
-updated: 2026-12-25
+updated: 2027-01-02
 ---
 
 # The Membership Model
@@ -20,7 +20,7 @@ Memberships are keyed by an account type and UUID pair, expire by `endedTime`, a
 
 ## A membership is keyed by a pair
 
-`(accountType, accountUuid)` identifies the **account**; adding the membership `type`
+`(accountType, accountUuid)` identifies the **account**; adding the `titleId`
 identifies the membership. The account type is a free-form string, so the namespace is open
 by design: the MCLibs constant `AccountTypes.PLAYER` (`"player"`) is the type this plugin ships, and a clan plugin storing under `"clan"` keyed by the clan
 UUID is an intended use, not an abuse.
@@ -57,20 +57,19 @@ Callers read `accountType()` and `accountUuid()` from `MCMembershipProvider` rat
 hard-coding `"player"`. `MembershipCommand` interpolates it into its own messages rather than branching on
 it.
 
-## Membership types are also titles
+## Titles
 
-A membership `type` is a free-form string too. `vip` and `mvp` are subscriptions;
-`zombie_slayer` and `champion` are titles earned from an achievement, a quest, or a
-ranking. The system does not distinguish them, and must not start to A title is a
-membership whose head texture happens to differ. One account holds several types at once.
+A title is a row of `membership_titles` (`Title`): a stable `id`, a unique snake_case `name` that may be renamed, a
+display name, a texture and a creation time. A membership row holds the `title_id`; reads join the name as
+`Membership.type`. Nothing is seeded and no setting makes a title. `Titles` holds the rules: only an existing title is
+given, and a held title is not deleted.
 
 ## Expiry
 
-`endedTime` is an `Instant`, and **null means permanent**. An expired membership is not
-deleted: `archiveMembership` moves it to the archive store and removes it from the active
-one, so history survives. Anything that reports "active" filters by `endedTime`, a cached read included. Time columns
-hold UTC in every backend, and a value that is present but unreadable fails the read:
-null would make a timed membership permanent.
+`endedTime` is an `Instant`, and **null means permanent**. `MembershipChanges.expire`, run with the cache prune, moves
+ended rows to the archive (`expireMemberships`), which logs `membership.expired` once even with several servers. Until
+then anything that reports "active" filters by `endedTime`, a cached read included. Time columns hold UTC in every
+backend, and a value that is present but unreadable fails the read: null would make a timed membership permanent.
 
 ## The cache
 
@@ -79,6 +78,7 @@ null would make a timed membership permanent.
 * `getAccountMemberships` (`MembershipCache.get`): read through, populate on a miss;
 * `grantMembership` / `revokeMembership` (`MembershipChanges`): write to the database, then invalidate;
 * `invalidateCache(accountType, accountUuid)`: one account;
+* renaming, changing or deleting a title clears the cache, because memberships carry the name;
 * `MembershipCache.prune()`: removes old answers every `cache.prune_interval_minutes`, called by the plugin only.
 * `MembershipChanges.finish()`: waits for the writes under way. The plugin calls it before it closes the database, for at most 10 seconds.
 
@@ -95,7 +95,7 @@ scheduler abstraction exists at all.
 
 ## The GUI is a view
 
-`/membership` renders the sender's own player account's memberships, one custom head per type, sizing
+`/membership` renders the sender's own player account's memberships, one custom head per title, sizing
 the window to the page. It reads state and never becomes a second source of it. Facts for
 humans: `wiki/information/configuration.md`
 and `wiki/information/api.md`.

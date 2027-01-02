@@ -3,6 +3,8 @@ package io.github.mcnaberius.mcmembership.common.central;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.Title;
+import io.github.mcnaberius.mcmembership.api.model.Title;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -32,6 +34,7 @@ final class CentralMembershipJson {
         return new Membership(
                 string(json, "account_type"),
                 string(json, "account_uuid"),
+                string(json, "title_id"),
                 string(json, "type"),
                 instant(json, "ended_time"),
                 updated != null ? updated : Instant.now());
@@ -99,5 +102,31 @@ final class CentralMembershipJson {
             return null;
         }
         return Instant.parse(value.getAsString());
+    }
+
+    /**
+     * Reads a title.
+     *
+     * @param object The row.
+     * @return The title.
+     */
+    static Title title(JsonObject object) {
+        String texture = string(object, "texture");
+        return new Title(string(object, "id"), string(object, "name"), string(object, "display_name"),
+                texture.isEmpty() ? null : texture, instant(object, "created_at"));
+    }
+
+    /**
+     * The fields of a title that can change.
+     *
+     * @param title The title.
+     * @return The body; a missing texture is sent as null.
+     */
+    static JsonObject body(Title title) {
+        JsonObject body = new JsonObject();
+        body.addProperty("name", title.name());
+        body.addProperty("display_name", title.displayName());
+        body.addProperty("texture", title.texture());
+        return body;
     }
 }

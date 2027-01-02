@@ -56,7 +56,7 @@ libraries come from the GitHub Packages of `MCEngine/mclibs`. `./gradlew publish
   `MCMembershipCentralTest` (the central backend against a local HTTP stub),
   `MCMembershipSQLiteSharedAccountsTest` (the shared `accounts` table and the archive).
 * `tools`: `MembershipToolsTest`, `ToolPermissionTest`.
-* `bukkit`: `MembershipTypeTexturesTest`, `MembershipCacheListenerTest`,
+* `bukkit`: `MembershipCacheListenerTest`, `CommandVisibilityTest`, `HelpVisibilityTest`,
   `PluginDescriptorTest` (main class, dependencies and permission nodes of
   `plugin.yml`).
 

@@ -2,6 +2,7 @@ package io.github.mcnaberius.mcmembership.tools;
 
 import io.github.mcengine.mclibs.api.agent.AgentTool;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -14,7 +15,8 @@ public final class MembershipTools {
 
     /** What the category's tools do, written for the AI model. */
     public static final String CATEGORY_DESCRIPTION =
-            "The calling player's own memberships, ranks and titles, and when they expire.";
+            "Titles and memberships: the caller's own, and listing, creating, renaming, deleting, giving and "
+                    + "revoking titles. A title exists only when list_titles shows it; it is never a setting.";
 
     private MembershipTools() {
     }
@@ -22,10 +24,13 @@ public final class MembershipTools {
     /**
      * Creates the tools.
      *
-     * @param port the plugin-side data access
+     * @param port    the plugin-side data access
+     * @param actions what the title tools do
      * @return the tools
      */
-    public static List<AgentTool> all(MembershipToolPort port) {
-        return List.of(new GetMyMembershipsTool(port), new CheckMyMembershipTool(port));
+    public static List<AgentTool> all(MembershipToolPort port, MembershipActions actions) {
+        List<AgentTool> tools = new ArrayList<>(List.of(new GetMyMembershipsTool(port), new CheckMyMembershipTool(port)));
+        tools.addAll(TitleTools.all(actions));
+        return List.copyOf(tools);
     }
 }

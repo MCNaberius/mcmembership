@@ -71,6 +71,11 @@ public final class MembershipCache {
         this.cache.remove(key(accountType, accountUuid));
     }
 
+    /** Drops every account, after a title changed. */
+    public void clear() {
+        this.cache.clear();
+    }
+
     /**
      * Evicts the answers that are too old to be used. Run it off the main thread.
      */

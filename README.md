@@ -13,11 +13,11 @@ from a single shared codebase, shipped as one universal jar. Every membership bi
 - Open account types, so another plugin can give its own entities memberships.
 - Granting, revoking, and querying memberships, with optional expiry and archival.
 - One API class, `MCMembershipProvider`, for other plugins, loaded from Bukkit's `ServicesManager`.
-- `/membership` — a paged GUI of your account's memberships, one head per type, guarded by
+- `/membership` — a paged GUI of your account's memberships, one head per title, guarded by
   `mcnaberius.mcmembership.command.use` (default `true`) — see
   [Configuration](wiki/information/configuration.md#permissions).
-- Optional read-only [MCAgents AI tools](wiki/information/ai-tools.md) so players can ask about their own memberships.
-- Memberships double as titles, so no separate title plugin is needed.
+- Optional [MCAgents AI tools](wiki/information/ai-tools.md): players ask about their own memberships, operators manage titles.
+- Titles with commands to make, rename, give and take them, see [Titles](wiki/information/configuration.md#titles).
 - SQLite, MySQL, PostgreSQL, and MongoDB storage backends, or `database.type: central` to keep memberships on the central server shared by the whole network.
 
 ## Ask the AI
@@ -35,7 +35,7 @@ may use, so an answer costs few tokens. Operators can change settings this way t
 Java 25 is provisioned by the Gradle toolchain. Set `GITHUB_ACTOR` and `GITHUB_TOKEN` first:
 the MCLibs libraries come from GitHub Packages. The universal jar lands in
 `build/libs/`; drop it into a server's `plugins/` folder next to
-[MCLibs](https://github.com/MCEngine/mclibs) 0.15.0 or newer and start the server.
+[MCLibs](https://github.com/MCEngine/mclibs) 0.16.0 or newer and start the server.
 
 ## Documentation
 
@@ -51,7 +51,7 @@ Start here:
 
 ## Skills
 
-[`skills/`](skills/) holds one skill per job for developers of other plugins: check, grant and revoke a membership. An AI agent can follow each with that file alone.
+[`skills/`](skills/) holds one skill per job for developers of other plugins: check, grant and revoke a membership and manage titles. An AI agent can follow each with that file alone.
 
 ## Working with agents
 

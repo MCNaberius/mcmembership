@@ -3,12 +3,12 @@ name: mcmembership-grant-membership
 description: Lets another plugin give a player, clan or guild a timed or permanent membership of MCMembership, or change when it expires. Use it for shops, rewards and achievements that hand out ranks or titles.
 metadata:
   tags: agents/skill plugin/mcmembership
-  updated: "2026-12-24"
+  updated: "2027-01-02"
 ---
 
 # Grant a Membership of MCMembership
 
-Gives an account a membership, such as 30 days of `vip` or a permanent title.
+Gives an account a title, such as 30 days of `vip`. The title must exist; see the skill that manages titles.
 
 ## When to Use
 
@@ -43,8 +43,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcnaberius:mcmembership-api:4.7.0'
-    compileOnly 'io.github.mcnaberius:mcmembership-common:4.7.0'
+    compileOnly 'io.github.mcnaberius:mcmembership-api:5.0.0'
+    compileOnly 'io.github.mcnaberius:mcmembership-common:5.0.0'
 }
 ```
 
@@ -93,20 +93,20 @@ public final class MembershipGrants {
 }
 ```
 
-2. Call it and handle failure. The future fails when the database refuses the write. Do not tell the player they received the membership, and refund any price:
+2. Call it and handle failure. The future fails when no title has that name (`IllegalArgumentException`) or the database refuses the write. Do not tell the player they received the membership, and refund any price:
 
 ```java
 new MembershipGrants().grant(player.getUniqueId(), "vip", Duration.ofDays(30))
         .whenComplete((stored, failure) -> { /* stored is true only when it is saved */ });
 ```
 
-3. The function is `CompletableFuture<Membership> grantMembership(String accountType, String accountUuid, String type, Instant endedTime)` of `io.github.mcnaberius.mcmembership.common.MCMembershipProvider`. The future holds the saved `io.github.mcnaberius.mcmembership.api.model.Membership(String accountType, String accountUuid, String type, Instant endedTime, Instant updatedAt)`.
+3. The function is `CompletableFuture<Membership> grantMembership(String accountType, String accountUuid, String type, Instant endedTime)` of `io.github.mcnaberius.mcmembership.common.MCMembershipProvider`. The future holds the saved `io.github.mcnaberius.mcmembership.api.model.Membership(String accountType, String accountUuid, String titleId, String type, Instant endedTime, Instant updatedAt)`.
 
-A membership belongs to an account: a type and a UUID. For a player the type is `accountType()`, which is `player`, and the UUID is what `accountUuid(playerUuid)` answers. A clan or guild plugin uses its own type, such as `clan`, with the clan's UUID. A type is lower-case snake_case of at most 50 characters. The UUID is passed as text and must be a real UUID.
+A membership belongs to an account: a type and a UUID. For a player the type is `accountType()`, which is `player`, and the UUID is what `accountUuid(playerUuid)` answers. A clan or guild plugin uses its own type, such as `clan`, with the clan's UUID. `type` is the name of a title that exists. The UUID is passed as text and must be a real UUID.
 
 4. A grant of a type the account already holds replaces the expiry. It does not add time. To extend, read the current `endedTime` first and pass the later instant. Read it with `getAccountMemberships(accountType, accountUuid)`, which answers a `CompletableFuture<List<Membership>>`.
 
-5. Use lower-case types such as `vip`. Different databases compare case differently.
+5. Title names are matched without case.
 
 ## Threads
 
@@ -118,6 +118,6 @@ Every function may be called on any thread, a game thread included, and none blo
 
 ## Verification
 
-1. Call `grant` for an online player. The future answers `true`.
+1. Make the title with `/membership title create vip`, then call `grant` for an online player. The future answers `true`.
 2. The player runs `/membership` and sees the type and its expiry.
 3. Grant the same type with another duration. `/membership` shows the new expiry once, not two rows.

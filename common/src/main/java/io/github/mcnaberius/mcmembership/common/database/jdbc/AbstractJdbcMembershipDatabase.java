@@ -5,6 +5,7 @@ import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.common.sql.SharedAccounts;
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.Title;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -39,16 +40,20 @@ import java.util.concurrent.CompletableFuture;
  */
 public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatabase {
 
-    private static final String SELECT_ONE =
-            "SELECT * FROM memberships WHERE account_type = ? AND account_uuid = ? AND type = ?";
-    private static final String SELECT_ACCOUNT =
-            "SELECT * FROM memberships WHERE account_type = ? AND account_uuid = ?";
-    private static final String ARCHIVE_ONE =
-            "INSERT INTO archived_memberships (account_type, account_uuid, type, ended_time) "
-                    + "SELECT account_type, account_uuid, type, ended_time FROM memberships "
-                    + "WHERE account_type = ? AND account_uuid = ? AND type = ?";
-    private static final String DELETE_ONE =
-            "DELETE FROM memberships WHERE account_type = ? AND account_uuid = ? AND type = ?";
+    private static final String SELECT =
+            "SELECT m.account_type, m.account_uuid, m.title_id, t.name AS type, m.ended_time, m.updated_at "
+                    + "FROM memberships m JOIN membership_titles t ON t.id = m.title_id WHERE ";
+    private static final String KEY = "account_type = ? AND account_uuid = ? AND title_id = ?";
+    private static final String SELECT_ONE = SELECT + "m.account_type = ? AND m.account_uuid = ? AND m.title_id = ?";
+    private static final String SELECT_ACCOUNT = SELECT + "m.account_type = ? AND m.account_uuid = ?";
+    private static final String SELECT_HOLDERS =
+            SELECT + "m.title_id = ? AND (m.ended_time IS NULL OR m.ended_time > ?) ORDER BY m.account_uuid";
+    private static final String ARCHIVE =
+            "INSERT INTO archived_memberships (account_type, account_uuid, title_id, ended_time) "
+                    + "SELECT account_type, account_uuid, title_id, ended_time FROM memberships WHERE ";
+    private static final String ENDED = " AND ended_time IS NOT NULL AND ended_time <= ?";
+    /** How many ended memberships one call archives. The rest waits for the next one. */
+    private static final int EXPIRE_BATCH = 500;
 
     private final HikariDataSource dataSource;
 
@@ -77,14 +82,20 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
                     + "account_uuid " + accounts.uuidColumn() + " NOT NULL, ";
             try (Connection conn = dataSource.getConnection(); Statement stmt = conn.createStatement()) {
                 accounts.createTable(conn);
+                stmt.execute("CREATE TABLE IF NOT EXISTS membership_titles ("
+                        + "id VARCHAR(36) NOT NULL PRIMARY KEY, "
+                        + "name VARCHAR(50) NOT NULL UNIQUE, "
+                        + "display_name VARCHAR(64) NOT NULL, "
+                        + "texture TEXT, "
+                        + "created_at " + timeType + " NOT NULL)");
                 stmt.execute("CREATE TABLE IF NOT EXISTS memberships (" + accountColumns
-                        + "type VARCHAR(150) NOT NULL, "
+                        + "title_id VARCHAR(36) NOT NULL, "
                         + "ended_time " + timeType + " DEFAULT NULL, "
                         + "updated_at " + timeType + " NOT NULL DEFAULT CURRENT_TIMESTAMP" + updatedAtSuffix + ", "
-                        + "PRIMARY KEY (account_type, account_uuid, type), "
+                        + "PRIMARY KEY (account_type, account_uuid, title_id), "
                         + SharedAccounts.FOREIGN_KEY + ")");
                 stmt.execute("CREATE TABLE IF NOT EXISTS archived_memberships (" + accountColumns
-                        + "type VARCHAR(150) NOT NULL, "
+                        + "title_id VARCHAR(36) NOT NULL, "
                         + "ended_time " + timeType + " DEFAULT NULL, "
                         + "archived_at " + timeType + " DEFAULT CURRENT_TIMESTAMP, "
                         + SharedAccounts.FOREIGN_KEY + ")");
@@ -108,7 +119,7 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
     /**
      * The dialect's insert-or-update statement for one membership. Its four
      * parameters are, in order, {@code account_type}, {@code account_uuid},
-     * {@code type}, and {@code ended_time}.
+     * {@code title_id}, and {@code ended_time}.
      *
      * @return the upsert SQL
      */
@@ -150,86 +161,233 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
     }
 
     @Override
-    public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, String type, Instant endedTime) {
-        return CompletableFuture.supplyAsync(() -> {
-            try (Connection conn = dataSource.getConnection()) {
-                Account account = account(accountType, accountUuid);
-                accounts.ensure(conn, account);
-                try (PreparedStatement ps = conn.prepareStatement(upsertSql())) {
-                    bindKey(ps, account, type);
-                    writeEndedTime(ps, 4, endedTime);
-                    ps.executeUpdate();
-                }
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
+    public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, Title title,
+                                                               Instant endedTime) {
+        return supply(conn -> {
+            Account account = account(accountType, accountUuid);
+            accounts.ensure(conn, account);
+            try (PreparedStatement ps = conn.prepareStatement(upsertSql())) {
+                bindKey(ps, account, title.id());
+                writeEndedTime(ps, 4, endedTime);
+                ps.executeUpdate();
             }
-            return getMembership(accountType, accountUuid, type).join().orElseThrow();
+            return read(conn, account, title.id()).orElseThrow();
         });
     }
 
     @Override
-    public CompletableFuture<Optional<Membership>> getMembership(String accountType, String accountUuid, String type) {
-        return CompletableFuture.supplyAsync(() -> {
-            try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(SELECT_ONE)) {
-                bindKey(ps, account(accountType, accountUuid), type);
-                try (ResultSet rs = ps.executeQuery()) {
-                    return rs.next() ? Optional.of(readMembership(rs)) : Optional.<Membership>empty();
-                }
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        });
+    public CompletableFuture<Optional<Membership>> getMembership(String accountType, String accountUuid, String titleId) {
+        return supply(conn -> read(conn, account(accountType, accountUuid), titleId));
     }
 
     @Override
     public CompletableFuture<List<Membership>> getActiveMemberships(String accountType, String accountUuid) {
-        return CompletableFuture.supplyAsync(() -> {
-            List<Membership> memberships = new ArrayList<>();
-            try (Connection conn = dataSource.getConnection(); PreparedStatement ps = conn.prepareStatement(SELECT_ACCOUNT)) {
+        return supply(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(SELECT_ACCOUNT)) {
                 bindAccount(ps, account(accountType, accountUuid));
-                try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        memberships.add(readMembership(rs));
+                return readAll(ps);
+            }
+        });
+    }
+
+    @Override
+    public CompletableFuture<List<Membership>> getHolders(Title title, int limit) {
+        return supply(conn -> {
+            try (PreparedStatement ps = conn.prepareStatement(SELECT_HOLDERS)) {
+                ps.setString(1, title.id());
+                writeEndedTime(ps, 2, Instant.now());
+                ps.setMaxRows(limit);
+                return readAll(ps);
+            }
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> archiveMembership(String accountType, String accountUuid, Title title) {
+        return supply(conn -> inTransaction(conn, () -> archive(conn, account(accountType, accountUuid), title.id(), null)));
+    }
+
+    @Override
+    public CompletableFuture<List<Membership>> expireMemberships(Instant now) {
+        return supply(conn -> {
+            List<Membership> ended;
+            try (PreparedStatement ps = conn.prepareStatement(
+                    SELECT + "m.ended_time IS NOT NULL AND m.ended_time <= ?")) {
+                writeEndedTime(ps, 1, now);
+                ps.setMaxRows(EXPIRE_BATCH);
+                ended = readAll(ps);
+            }
+            List<Membership> archived = new ArrayList<>();
+            for (Membership membership : ended) {
+                Account account = account(membership.accountType(), membership.accountUuid());
+                if (inTransaction(conn, () -> archive(conn, account, membership.titleId(), now))) {
+                    archived.add(membership);
+                }
+            }
+            return archived;
+        });
+    }
+
+    @Override
+    public CompletableFuture<List<Title>> getTitles() {
+        return supply(conn -> {
+            List<Title> titles = new ArrayList<>();
+            try (PreparedStatement ps = conn.prepareStatement("SELECT * FROM membership_titles ORDER BY name");
+                 ResultSet row = ps.executeQuery()) {
+                while (row.next()) {
+                    titles.add(new Title(row.getString("id"), row.getString("name"), row.getString("display_name"),
+                            row.getString("texture"), readInstant(row, "created_at")));
+                }
+            }
+            return titles;
+        });
+    }
+
+    @Override
+    public CompletableFuture<Boolean> createTitle(Title title) {
+        return supply(conn -> unlessNameTaken(conn, title, () -> {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "INSERT INTO membership_titles (id, name, display_name, texture, created_at) VALUES (?, ?, ?, ?, ?)")) {
+                ps.setString(1, title.id());
+                ps.setString(2, title.name());
+                ps.setString(3, title.displayName());
+                ps.setString(4, title.texture());
+                writeEndedTime(ps, 5, title.createdAt());
+                return ps.executeUpdate() == 1;
+            }
+        }));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> updateTitle(Title before, Title after) {
+        return supply(conn -> unlessNameTaken(conn, after, () -> {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE membership_titles SET name = ?, display_name = ?, texture = ? WHERE id = ?")) {
+                ps.setString(1, after.name());
+                ps.setString(2, after.displayName());
+                ps.setString(3, after.texture());
+                ps.setString(4, after.id());
+                return ps.executeUpdate() == 1;
+            }
+        }));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> deleteTitle(Title title) {
+        return supply(conn -> inTransaction(conn, () -> {
+            try (PreparedStatement held = conn.prepareStatement(SELECT_HOLDERS)) {
+                held.setString(1, title.id());
+                writeEndedTime(held, 2, Instant.now());
+                held.setMaxRows(1);
+                if (!readAll(held).isEmpty()) {
+                    return false;
+                }
+            }
+            for (String sql : List.of(ARCHIVE + "title_id = ?", "DELETE FROM memberships WHERE title_id = ?")) {
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setString(1, title.id());
+                    ps.executeUpdate();
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement("DELETE FROM membership_titles WHERE id = ?")) {
+                ps.setString(1, title.id());
+                return ps.executeUpdate() == 1;
+            }
+        }));
+    }
+
+    /**
+     * Copies one membership to {@code archived_memberships} and deletes it. With {@code endedBy}, only one
+     * that ended by then.
+     *
+     * @return whether this call deleted it
+     */
+    private boolean archive(Connection conn, Account account, String titleId, Instant endedBy) throws SQLException {
+        String where = KEY + (endedBy == null ? "" : ENDED);
+        int deleted = 0;
+        for (String sql : List.of(ARCHIVE + where, "DELETE FROM memberships WHERE " + where)) {
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                bindKey(ps, account, titleId);
+                if (endedBy != null) {
+                    writeEndedTime(ps, 4, endedBy);
+                }
+                deleted = ps.executeUpdate();
+            }
+        }
+        return deleted == 1;
+    }
+
+    private Optional<Membership> read(Connection conn, Account account, String titleId) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(SELECT_ONE)) {
+            bindKey(ps, account, titleId);
+            return readAll(ps).stream().findFirst();
+        }
+    }
+
+    private List<Membership> readAll(PreparedStatement ps) throws SQLException {
+        List<Membership> memberships = new ArrayList<>();
+        try (ResultSet row = ps.executeQuery()) {
+            while (row.next()) {
+                memberships.add(readMembership(row));
+            }
+        }
+        return memberships;
+    }
+
+    /** The unique index refuses a taken name, and each driver says so in its own way. */
+    private static boolean unlessNameTaken(Connection conn, Title title, Work<Boolean> write) throws SQLException {
+        try {
+            return write.run();
+        } catch (SQLException e) {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT 1 FROM membership_titles WHERE name = ? AND id <> ?")) {
+                ps.setString(1, title.name());
+                ps.setString(2, title.id());
+                try (ResultSet row = ps.executeQuery()) {
+                    if (row.next()) {
+                        return false;
                     }
                 }
-                return memberships;
+            }
+            throw e;
+        }
+    }
+
+    /** Commits when the work answers true, and rolls back otherwise. */
+    private static boolean inTransaction(Connection conn, Work<Boolean> work) throws SQLException {
+        conn.setAutoCommit(false);
+        try {
+            boolean done = work.run();
+            if (done) {
+                conn.commit();
+            } else {
+                conn.rollback();
+            }
+            return done;
+        } catch (SQLException e) {
+            conn.rollback();
+            throw e;
+        } finally {
+            conn.setAutoCommit(true);
+        }
+    }
+
+    private <T> CompletableFuture<T> supply(Query<T> query) {
+        return CompletableFuture.supplyAsync(() -> {
+            try (Connection conn = dataSource.getConnection()) {
+                return query.run(conn);
             } catch (SQLException e) {
                 throw new RuntimeException(e);
             }
         });
     }
 
-    /**
-     * Moves one membership into {@code archived_memberships} in a single
-     * transaction: copy its row, then delete it. A membership that does not
-     * exist is left alone.
-     */
-    @Override
-    public CompletableFuture<Void> archiveMembership(String accountType, String accountUuid, String type) {
-        return CompletableFuture.runAsync(() -> {
-            Account account = account(accountType, accountUuid);
-            try (Connection conn = dataSource.getConnection()) {
-                conn.setAutoCommit(false);
-                try {
-                    try (PreparedStatement archive = conn.prepareStatement(ARCHIVE_ONE)) {
-                        bindKey(archive, account, type);
-                        archive.executeUpdate();
-                    }
-                    try (PreparedStatement delete = conn.prepareStatement(DELETE_ONE)) {
-                        bindKey(delete, account, type);
-                        delete.executeUpdate();
-                    }
-                    conn.commit();
-                } catch (SQLException ex) {
-                    conn.rollback();
-                    throw ex;
-                } finally {
-                    conn.setAutoCommit(true);
-                }
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        });
+    private interface Query<T> {
+        T run(Connection conn) throws SQLException;
+    }
+
+    private interface Work<T> {
+        T run() throws SQLException;
     }
 
     private static Account account(String accountType, String accountUuid) {
@@ -247,9 +405,9 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
     /**
      * Binds the three-part membership key to parameters 1–3.
      */
-    private void bindKey(PreparedStatement statement, Account account, String type) throws SQLException {
+    private void bindKey(PreparedStatement statement, Account account, String titleId) throws SQLException {
         bindAccount(statement, account);
-        statement.setString(3, type);
+        statement.setString(3, titleId);
     }
 
     /**
@@ -261,6 +419,7 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
         return new Membership(
                 row.getString("account_type"),
                 row.getString("account_uuid"),
+                row.getString("title_id"),
                 row.getString("type"),
                 readInstant(row, "ended_time"),
                 updated != null ? updated : Instant.now());

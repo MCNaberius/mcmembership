@@ -51,7 +51,7 @@ class MembershipToolsTest {
     }
 
     private static Membership membership(String type, Instant ended) {
-        return new Membership("player", "id", type, ended, NOW);
+        return new Membership("player", "id", "id", type, ended, NOW);
     }
 
     private static FakePort portWith(Membership... memberships) {
@@ -137,11 +137,11 @@ class MembershipToolsTest {
     @DisplayName("Every parameter schema is valid JSON describing an object")
     void testSchemasAreValidJson() {
         FakePort port = portWith();
-        for (AgentTool tool : MembershipTools.all(port)) {
+        for (AgentTool tool : MembershipTools.all(port, null)) {
             String schema = tool.getParametersJsonSchema();
             assertDoesNotThrow(() -> new JsonChecker(schema).check(), tool.getName() + ": " + schema);
             assertTrue(schema.replace(" ", "").startsWith("{\"type\":\"object\""), schema);
-            assertEquals(List.of(MembershipTools.CATEGORY_ID), tool.getCategories());
+            assertEquals(MembershipTools.CATEGORY_ID, tool.getCategories().getFirst());
             assertTrue(tool.getName().matches("[a-z]+(_[a-z]+)*"), "name must be snake_case");
         }
     }

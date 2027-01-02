@@ -1,8 +1,8 @@
 # AI Tools (MCAgents)
 
 When [MCAgents](https://github.com/MCPaimon/mcagents) is installed, MCMembership registers
-two read-only AI tools with it, so a player can ask the AI about their own memberships in
-plain language — "am I still VIP?", "when does my membership run out?".
+AI tools with it. A player can ask about their own memberships — "am I still VIP?" — and an operator can manage titles
+in plain language — "make a title vip and give it to Steve for 30 days".
 
 MCAgents is **optional**. It is declared `softdepend`, so it loads first when it is there,
 and MCMembership runs exactly the same without it. Without MCAgents the server log shows one
@@ -10,18 +10,14 @@ info line and the tools are simply absent. The tools need MCAgents 9.0.0 or newe
 
 ## Who can use them
 
-Normal players. No permission or OP status is needed, because the tools only read, and only
-ever report the **calling player's own** account. Neither tool takes a player or account
-argument, so one player cannot look up another player's memberships.
-
-The caller must be an online, in-game player. A call from the console, the server, or any
-other non-player caller is refused with:
+Every player may use `get_my_memberships`, `check_my_membership` and `list_titles`. The first two only ever report the
+**calling player's own** account and take no player argument; they are refused to a caller who is not an online player:
 
 ```
 Error: Membership tools are only available to an in-game player.
 ```
 
-"Your account" means the same account `/membership` shows: your player account.
+The other tools are for operators.
 
 ## The tools
 
@@ -30,7 +26,21 @@ Error: Membership tools are only available to an in-game player.
 | `get_my_memberships` | none | Every active membership on your account, one per line, each with its expiry time (UTC) and the time left, or `permanent (never expires)`. |
 | `check_my_membership` | `type` (string, required), for example `vip` | Whether your account currently holds that membership type (matched case-insensitively) and, if so, when it expires. If it does not, the answer lists the types you do hold. |
 
-Both tools are listed under the MCAgents category `membership`.
+| Tool | Arguments | Does | Confirmed |
+|---|---|---|---|
+| `list_titles` | none | Lists every title. | no |
+| `create_title` | `name`, `display_name?`, `texture?` | Makes a title. | yes |
+| `rename_title` | `name`, `new_name` | Renames it; holders keep it. | yes |
+| `set_title_display_name` | `name`, `display_name` | Changes what players read. | yes |
+| `set_title_texture` | `name`, `texture?` | Changes the head. | yes |
+| `delete_title` | `name` | Deletes a title nobody holds. | yes |
+| `list_title_holders` | `name` | Lists who holds it. | no |
+| `get_player_memberships` | `player` | Lists the titles of a player. | no |
+| `give_title` | `player`, `title`, `duration?` | Gives an existing title. | yes |
+| `revoke_title` | `player`, `title` | Takes it away. | yes |
+
+All tools are listed under the MCAgents category `membership`. `give_title` is also in the category `reward`: another
+plugin may store the call with `{player}` as the player and run it later as the server, to give a title as a reward.
 
 Example answer from `get_my_memberships`:
 
@@ -49,7 +59,7 @@ Active memberships on your player account (2):
 | The membership lookup failed | `Error: Could not load your memberships. Try again later.` |
 | `check_my_membership` called without `type` | `Error: Missing 'type'. ...` |
 
-Expired memberships are never reported, even if the cache has not pruned them yet.
+Expired memberships are never reported, even if they are not archived yet.
 
 ## How it is built
 
@@ -67,7 +77,7 @@ restricted.
 
 | Tool | Node | Default |
 |---|---|---|
-| `get_my_memberships` | `mcnaberius.mcmembership.tool.get_my_memberships` | `true` |
-| `check_my_membership` | `mcnaberius.mcmembership.tool.check_my_membership` | `true` |
+| `get_my_memberships`, `check_my_membership`, `list_titles` | `mcnaberius.mcmembership.tool.` plus the name | `true` |
+| every other tool | `mcnaberius.mcmembership.tool.` plus the name | `op` |
 
-`mcnaberius.mcmembership.tool.*` grants every tool with a `true` default; deny one node to hide that tool from a player.
+`mcnaberius.mcmembership.tool.*` (default `op`) grants every tool.

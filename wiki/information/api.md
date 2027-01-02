@@ -60,7 +60,7 @@ repositories {
 }
 ```
 
-### 1.2 Declare the dependencies (`compileOnly`, version `4.0.0`)
+### 1.2 Declare the dependencies (`compileOnly`, version `5.0.0`)
 
 MCMembership is present on the server at runtime, so you compile against it but
 do **not** bundle/shade it — use the `compileOnly` configuration. The published
@@ -70,8 +70,8 @@ coordinates are group `io.github.mcnaberius`, version `4.0.0`:
 // build.gradle
 dependencies {
     // MCMembership — provided by the server at runtime, so compileOnly only.
-    compileOnly 'io.github.mcnaberius:mcmembership-api:4.7.0'      // interfaces & models
-    compileOnly 'io.github.mcnaberius:mcmembership-common:4.7.0'   // MCMembershipProvider + data layer
+    compileOnly 'io.github.mcnaberius:mcmembership-api:5.0.0'      // interfaces & models
+    compileOnly 'io.github.mcnaberius:mcmembership-common:5.0.0'   // MCMembershipProvider + data layer
 
     // MCLibs — the AccountTypes constants. Its packages are in MCEngine/mclibs.
     compileOnly 'io.github.mcengine:mclibs-api:0.9.0'
@@ -185,13 +185,14 @@ provider.getAccountMemberships(AccountTypes.PLAYER, playerUuid.toString())
         });
 ```
 
-The `Membership` record carries `accountType`, `accountUuid`, `type`,
+The `Membership` record carries `accountType`, `accountUuid`, `titleId`, `type` (the name of the title),
 `endedTime` (nullable — `null` means the membership never expires), and
 `updatedAt`.
 
 ### 2.3 Grant / extend — persist a membership
 
-`grantMembership` inserts or updates a membership and invalidates the cache. Pass
+`grantMembership` gives an **existing** title and invalidates the cache; it fails with an `IllegalArgumentException` when
+no title has that name. Make one with `createTitle(name, displayName, texture)`, and read them with `listTitles()`. Pass
 `null` for the expiry to make it permanent:
 
 ```java
@@ -214,7 +215,7 @@ cache:
 
 ```java
 provider.revokeMembership(AccountTypes.PLAYER, playerUuid.toString(), "vip")
-        .thenRun(() -> { /* the VIP membership has been revoked and archived */ });
+        .thenAccept(revoked -> { /* false when the account did not hold it */ });
 ```
 
 <details>
@@ -250,7 +251,15 @@ provider.revokeMembership(AccountTypes.PLAYER, playerUuid.toString(), "vip")
     - `accountType`: The account type.
     - `accountUuid`: The account UUID.
     - `type`: The membership type.
-- **Return Type**: `CompletableFuture<Void>`
+- **Return Type**: `CompletableFuture<Boolean>`, `false` when the account did not hold it
+</details>
+
+<details>
+<summary><code>listTitles()</code>, <code>findTitle</code>, <code>createTitle</code>, <code>renameTitle</code>, <code>setTitleDisplayName</code>, <code>setTitleTexture</code>, <code>deleteTitle</code>, <code>titleHolders</code></summary>
+
+- **Description**: Reads and changes the titles. A refusal, such as a taken name or a title somebody holds, fails the
+  future with an `IllegalArgumentException` that says why. `knownTitleNames()` answers the names of the last read at once.
+- **Return Type**: futures of `List<Title>`, `Optional<Title>`, `Title` and `List<Membership>`
 </details>
 
 <details>
@@ -400,6 +409,7 @@ public class ClanPerkService {
     }
 
     /** 30 days of the "premium" clan upgrade, bound to THIS clan only. */
+    /** The titles "premium", "founder_guild" and "war_pass" must exist, see createTitle. */
     public void grantPremium(UUID clanUuid) {
         Instant expiresAt = Instant.now().plus(30, ChronoUnit.DAYS);
         provider.grantMembership(ACCOUNT_TYPE_CLAN, clanUuid.toString(), "premium", expiresAt);

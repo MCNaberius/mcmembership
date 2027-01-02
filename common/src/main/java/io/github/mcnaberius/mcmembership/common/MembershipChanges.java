@@ -4,6 +4,7 @@ import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -18,15 +19,19 @@ public final class MembershipChanges {
 
     private final MembershipCache cache;
 
+    private final Titles titles;
+
     private final Set<CompletableFuture<?>> running = ConcurrentHashMap.newKeySet();
 
     /**
      * @param database where memberships are kept
      * @param cache    the cache to keep in step
+     * @param titles   what can be given
      */
-    public MembershipChanges(IMembershipDatabase database, MembershipCache cache) {
+    public MembershipChanges(IMembershipDatabase database, MembershipCache cache, Titles titles) {
         this.database = Objects.requireNonNull(database, "database");
         this.cache = Objects.requireNonNull(cache, "cache");
+        this.titles = Objects.requireNonNull(titles, "titles");
     }
 
     /**
@@ -34,15 +39,17 @@ public final class MembershipChanges {
      *
      * @param accountType the account type
      * @param accountUuid the account UUID
-     * @param type        the membership type
+     * @param title       the name of an existing title
      * @param endedTime   when it expires, or null if permanent
      * @return a future with the saved membership
      */
-    public CompletableFuture<Membership> grant(String accountType, String accountUuid, String type, Instant endedTime) {
-        return track(this.database.addOrUpdateMembership(accountType, accountUuid, type, endedTime).thenApply(membership -> {
-            this.cache.invalidate(accountType, accountUuid);
-            return membership;
-        }));
+    public CompletableFuture<Membership> grant(String accountType, String accountUuid, String title, Instant endedTime) {
+        return track(this.titles.require(title)
+                .thenCompose(found -> this.database.addOrUpdateMembership(accountType, accountUuid, found, endedTime))
+                .thenApply(membership -> {
+                    this.cache.invalidate(accountType, accountUuid);
+                    return membership;
+                }));
     }
 
     /**
@@ -50,12 +57,28 @@ public final class MembershipChanges {
      *
      * @param accountType the account type
      * @param accountUuid the account UUID
-     * @param type        the membership type
-     * @return a future that completes once it is archived
+     * @param title       the name of the title
+     * @return a future with false when the account did not hold it
      */
-    public CompletableFuture<Void> revoke(String accountType, String accountUuid, String type) {
-        return track(this.database.archiveMembership(accountType, accountUuid, type)
-                .thenRun(() -> this.cache.invalidate(accountType, accountUuid)));
+    public CompletableFuture<Boolean> revoke(String accountType, String accountUuid, String title) {
+        return track(this.titles.require(title)
+                .thenCompose(found -> this.database.archiveMembership(accountType, accountUuid, found))
+                .thenApply(revoked -> {
+                    this.cache.invalidate(accountType, accountUuid);
+                    return revoked;
+                }));
+    }
+
+    /**
+     * Archives the memberships that have ended.
+     *
+     * @return a future with what this call archived
+     */
+    public CompletableFuture<List<Membership>> expire() {
+        return track(this.database.expireMemberships(Instant.now()).thenApply(ended -> {
+            ended.forEach(membership -> this.cache.invalidate(membership.accountType(), membership.accountUuid()));
+            return ended;
+        }));
     }
 
     /**

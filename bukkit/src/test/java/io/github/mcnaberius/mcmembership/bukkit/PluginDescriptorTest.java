@@ -50,7 +50,11 @@ class PluginDescriptorTest {
         // default, so an operator can neither see nor grant it.
         assertEquals(MembershipPermissions.USE + ";" + MembershipPermissions.VERSION
                         + ";mcnaberius.mcmembership.command.ask;mcnaberius.mcmembership.command.chat"
-                        + ";mcnaberius.mcmembership.command.log",
+                        + ";mcnaberius.mcmembership.command.log;" + String.join(";", MembershipPermissions.TITLES,
+                        MembershipPermissions.TITLE_CREATE, MembershipPermissions.TITLE_RENAME,
+                        MembershipPermissions.TITLE_DISPLAY, MembershipPermissions.TITLE_TEXTURE,
+                        MembershipPermissions.TITLE_DELETE, MembershipPermissions.TITLE_HOLDERS,
+                        MembershipPermissions.LIST, MembershipPermissions.GRANT, MembershipPermissions.REVOKE),
                 descriptor.getString("commands.membership.permission"));
         assertEquals("op", descriptor.getString("permissions." + MembershipPermissions.VERSION + ".default"));
         assertNode(MembershipPermissions.USE, MembershipPermissions.WILDCARD);
@@ -58,7 +62,11 @@ class PluginDescriptorTest {
         assertNode("mcnaberius.mcmembership.command.chat", MembershipPermissions.WILDCARD);
         assertNode("mcnaberius.mcmembership.tool.get_my_memberships", "mcnaberius.mcmembership.tool.*");
         assertNode("mcnaberius.mcmembership.tool.check_my_membership", "mcnaberius.mcmembership.tool.*");
-        assertNode("mcnaberius.mcmembership.tool.*", MembershipPermissions.WILDCARD);
+        assertNode(MembershipPermissions.TITLES, MembershipPermissions.WILDCARD);
+        // The operator nodes: a wildcard with default true would hand them to everyone.
+        assertEquals("op", descriptor.getString("permissions.mcnaberius.mcmembership.tool.*.default"));
+        assertEquals("op", descriptor.getString("permissions.mcnaberius.mcmembership.tool.give_title.default"));
+        assertEquals("op", descriptor.getString("permissions." + MembershipPermissions.GRANT + ".default"));
     }
 
     private void assertNode(String node, String parent) {

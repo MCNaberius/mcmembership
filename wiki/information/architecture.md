@@ -12,7 +12,7 @@ installed.
 | --- | --- | --- | --- |
 | `api` | `:api` | Yes (`io.github.mcnaberius:mcmembership-api`) | Core interfaces and immutable data models, including the `MembershipAccountSource` contract that names which account a player's memberships belong to. The integration surface for other plugins. |
 | `common` | `:common` | Yes (`io.github.mcnaberius:mcmembership-common`) | Business logic: the `MCMembershipProvider` (the whole API), the cache behind it, and the `IMembershipDatabase` backends (SQLite, MySQL, PostgreSQL, MongoDB, and the central server). |
-| `tools` | `:tools` | No | Read-only MCAgents AI tools (`get_my_memberships`, `check_my_membership`), pure Java. Bundled into the server jar. See [AI tools](ai-tools.md). |
+| `tools` | `:tools` | No | MCAgents AI tools for your memberships and for titles, pure Java. Bundled into the server jar. See [AI tools](ai-tools.md). |
 | `bukkit` | `:bukkit` | Yes (`io.github.mcnaberius:mcmembership-bukkit`) | The plugin itself, the same on every server: `MCMembershipLifecycle`, which the plugin class starts, the player cache listener, and the `/membership` command and GUI. Holds `plugin.yml`, and builds the server jar. |
 
 Dependency direction: `api` ← `common` ← `bukkit`, with `tools`
@@ -84,7 +84,8 @@ credentials; it reads the top-level `central_server` block every plugin on the n
 | Table | Key | Account columns |
 |---|---|---|
 | `accounts` | `(account_type, account_uuid)` | shared with MCMultiverse, MCRealm and every other account-keyed plugin |
-| `memberships` | `(account_type, account_uuid, type)` | foreign key to `accounts` |
+| `membership_titles` | `id`; `name` unique | none |
+| `memberships` | `(account_type, account_uuid, title_id)` | foreign key to `accounts` |
 | `archived_memberships` | none | foreign key to `accounts` |
 
 The account columns use the shared table's types on every dialect:
@@ -108,7 +109,7 @@ MCMembership never creates `account_property`, which belongs to MCMultiverse and
 ## Membership GUI
 
 The `/membership` command builds a paged inventory of the sender's own account, one custom head
-per membership type. It is guarded by `mcnaberius.mcmembership.command.use` (default `true`),
+per title held. It is guarded by `mcnaberius.mcmembership.command.use` (default `true`),
 named once in `commands/MembershipPermissions` and checked by the handler as well as declared
 on the command in `plugin.yml`. The
 inventory height is derived from the memberships on the current page: one content row for every

@@ -5,6 +5,8 @@ import io.github.mcengine.mclibs.common.log.PluginLog;
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import org.junit.jupiter.api.Test;
 
+import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.Title;
 import java.lang.reflect.Proxy;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -25,14 +27,28 @@ class MembershipLogEntriesTest {
 
     @Test
     void changesAreWrittenAndReadsAreNot() {
-        storage.addOrUpdateMembership("player", PLAYER.toString(), "vip", Instant.EPOCH);
-        storage.archiveMembership("player", PLAYER.toString(), "vip");
-        answer = List.of();
+        Title vip = new Title("t1", "vip", "VIP", null, Instant.EPOCH);
+        Title gold = new Title("t1", "gold", "VIP", null, Instant.EPOCH);
+        storage.createTitle(vip);
+        storage.updateTitle(vip, gold);
+        storage.addOrUpdateMembership("player", PLAYER.toString(), vip, Instant.EPOCH);
+        storage.archiveMembership("player", PLAYER.toString(), vip);
+        storage.deleteTitle(gold);
+        answer = List.of(new Membership("player", PLAYER.toString(), "t1", "vip", Instant.EPOCH, Instant.EPOCH));
+        storage.expireMemberships(Instant.EPOCH);
         storage.getActiveMemberships("player", PLAYER.toString());
+        // A write that found nothing to change is not one.
+        answer = false;
+        storage.createTitle(vip);
 
         assertEquals(String.join("\n",
-            "membership.given player {membership=vip, ends=1970-01-01T00:00:00Z, result=done}",
-            "membership.revoked player {membership=vip, result=done}"), String.join("\n", written));
+            "title.created {title=vip, title_id=t1, result=done}",
+            "title.renamed {title=gold, title_id=t1, from=vip, result=done}",
+            "membership.given player {membership=vip, title_id=t1, ends=1970-01-01T00:00:00Z, result=done}",
+            "membership.revoked player {membership=vip, title_id=t1, result=done}",
+            "title.deleted {title=gold, title_id=t1, result=done}",
+            "membership.expired player {membership=vip, title_id=t1, ends=1970-01-01T00:00:00Z, result=done}"),
+            String.join("\n", written));
     }
 
     /** A storage that answers every call with {@link #answer}. */
