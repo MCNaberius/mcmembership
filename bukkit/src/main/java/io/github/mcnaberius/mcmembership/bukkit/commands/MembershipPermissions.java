@@ -22,6 +22,36 @@ public final class MembershipPermissions {
      */
     public static final String VERSION = "mcnaberius.mcmembership.command.version";
 
+    /** {@code /membership titles}. Defaults to {@code true}. */
+    public static final String TITLES = "mcnaberius.mcmembership.command.titles";
+
+    /** {@code /membership title create}, and the rest below, default to {@code op}. */
+    public static final String TITLE_CREATE = "mcnaberius.mcmembership.command.title.create";
+
+    /** {@code /membership title rename}. */
+    public static final String TITLE_RENAME = "mcnaberius.mcmembership.command.title.rename";
+
+    /** {@code /membership title display}. */
+    public static final String TITLE_DISPLAY = "mcnaberius.mcmembership.command.title.display";
+
+    /** {@code /membership title texture}. */
+    public static final String TITLE_TEXTURE = "mcnaberius.mcmembership.command.title.texture";
+
+    /** {@code /membership title delete}. */
+    public static final String TITLE_DELETE = "mcnaberius.mcmembership.command.title.delete";
+
+    /** {@code /membership title holders}. */
+    public static final String TITLE_HOLDERS = "mcnaberius.mcmembership.command.title.holders";
+
+    /** {@code /membership list}: the titles of any player. */
+    public static final String LIST = "mcnaberius.mcmembership.command.list";
+
+    /** {@code /membership grant}. */
+    public static final String GRANT = "mcnaberius.mcmembership.command.grant";
+
+    /** {@code /membership revoke}. */
+    public static final String REVOKE = "mcnaberius.mcmembership.command.revoke";
+
     /**
      * Parent of every MCMembership node. Defaults to {@code op}.
      */

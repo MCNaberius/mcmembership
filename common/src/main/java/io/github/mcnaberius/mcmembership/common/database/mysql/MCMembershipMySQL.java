@@ -48,7 +48,7 @@ public class MCMembershipMySQL extends AbstractJdbcMembershipDatabase {
 
     @Override
     protected String upsertSql() {
-        return "INSERT INTO memberships (account_type, account_uuid, type, ended_time) " +
+        return "INSERT INTO memberships (account_type, account_uuid, title_id, ended_time) " +
                "VALUES (?, ?, ?, ?) " +
                "ON DUPLICATE KEY UPDATE ended_time = VALUES(ended_time)";
     }

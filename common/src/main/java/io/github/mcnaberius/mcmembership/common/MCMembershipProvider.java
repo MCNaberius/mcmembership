@@ -5,6 +5,7 @@ import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcnaberius.mcmembership.api.account.MembershipAccountSource;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.Title;
 
 import java.time.Instant;
 import java.util.List;
@@ -29,6 +30,12 @@ import java.util.concurrent.CompletableFuture;
  * failure completes the future with an exception. No argument may be
  * {@code null} unless its description says so.
  * <p>
+ * A membership is one title an account holds. Titles are made with
+ * {@link #createTitle}; only an existing one can be granted, and renaming one
+ * keeps its holders. A function that refuses what was asked, such as an unknown
+ * or taken title name, fails its future with an {@link IllegalArgumentException}
+ * whose text says why.
+ * <p>
  * A membership is keyed by an account type and an account UUID. The type is
  * free text in lower-case snake_case, at most 50 characters, and the UUID must
  * parse as a UUID, so a clan or guild plugin keeps its own memberships here
@@ -44,6 +51,8 @@ public final class MCMembershipProvider {
 
     private final AgentAccess agents;
 
+    private final Titles titles;
+
     /**
      * MCMembership builds the only provider. Other plugins load it from the {@code ServicesManager}.
      *
@@ -51,13 +60,15 @@ public final class MCMembershipProvider {
      * @param changes  grants and revokes
      * @param accounts which account a player's memberships belong to
      * @param agents   the {@code agents} block of the settings
+     * @param titles   the titles
      */
     public MCMembershipProvider(MembershipCache cache, MembershipChanges changes, MembershipAccountSource accounts,
-                                AgentAccess agents) {
+                                AgentAccess agents, Titles titles) {
         this.cache = Objects.requireNonNull(cache, "cache");
         this.changes = Objects.requireNonNull(changes, "changes");
         this.accounts = Objects.requireNonNull(accounts, "accounts");
         this.agents = Objects.requireNonNull(agents, "agents");
+        this.titles = Objects.requireNonNull(titles, "titles");
     }
 
     /**
@@ -99,13 +110,14 @@ public final class MCMembershipProvider {
     }
 
     /**
-     * Grants a membership, or replaces the expiry of one the account already has.
+     * Gives an account a title, or replaces the expiry when it holds it already.
      *
      * @param accountType the account type
      * @param accountUuid the account UUID as text
-     * @param type        the membership type, such as {@code vip}
+     * @param type        the name of an existing title, such as {@code vip}
      * @param endedTime   when it expires, or {@code null} when it never does
-     * @return a future with the saved membership. It fails when the database refuses the write
+     * @return a future with the saved membership. It fails when there is no title
+     *         of that name or the database refuses the write
      */
     public CompletableFuture<Membership> grantMembership(String accountType, String accountUuid, String type,
                                                          Instant endedTime) {
@@ -117,11 +129,105 @@ public final class MCMembershipProvider {
      *
      * @param accountType the account type
      * @param accountUuid the account UUID as text
-     * @param type        the membership type
-     * @return a future that completes once it is archived. It fails when the database refuses the write
+     * @param type        the title name
+     * @return a future with {@code true} once it is archived, {@code false} when the
+     *         account did not hold it. It fails when there is no title of that name
+     *         or the database refuses the write
      */
-    public CompletableFuture<Void> revokeMembership(String accountType, String accountUuid, String type) {
+    public CompletableFuture<Boolean> revokeMembership(String accountType, String accountUuid, String type) {
         return changes.revoke(accountType, accountUuid, type);
+    }
+
+    /**
+     * Archives every membership that has ended. MCMembership does this itself on
+     * a timer.
+     *
+     * @return a future with what this call archived
+     */
+    public CompletableFuture<List<Membership>> expireMemberships() {
+        return changes.expire();
+    }
+
+    /**
+     * @return a future with every title, by name
+     */
+    public CompletableFuture<List<Title>> listTitles() {
+        return titles.list();
+    }
+
+    /**
+     * @return the title names as they were last read, answered from memory
+     */
+    public List<String> knownTitleNames() {
+        return titles.knownNames();
+    }
+
+    /**
+     * @param name a title name, in any case
+     * @return a future with the title, empty when there is none of that name
+     */
+    public CompletableFuture<Optional<Title>> findTitle(String name) {
+        return titles.find(name);
+    }
+
+    /**
+     * Makes a title.
+     *
+     * @param name        1 to 50 of {@code a-z}, {@code 0-9} and {@code _}
+     * @param displayName what players read, at most 64 characters; {@code null} or blank for the name
+     * @param texture     the base64 head texture; {@code null} or blank for the default one
+     * @return a future with the title. It fails when the name is taken
+     */
+    public CompletableFuture<Title> createTitle(String name, String displayName, String texture) {
+        return titles.create(name, displayName, texture);
+    }
+
+    /**
+     * Renames a title. Its holders keep it.
+     *
+     * @param name    the title
+     * @param newName the name it gets
+     * @return a future with the changed title
+     */
+    public CompletableFuture<Title> renameTitle(String name, String newName) {
+        return titles.rename(name, newName);
+    }
+
+    /**
+     * @param name        the title
+     * @param displayName what players read, at most 64 characters
+     * @return a future with the changed title
+     */
+    public CompletableFuture<Title> setTitleDisplayName(String name, String displayName) {
+        return titles.setDisplayName(name, displayName);
+    }
+
+    /**
+     * @param name    the title
+     * @param texture the base64 head texture; {@code null} or blank for the default one
+     * @return a future with the changed title
+     */
+    public CompletableFuture<Title> setTitleTexture(String name, String texture) {
+        return titles.setTexture(name, texture);
+    }
+
+    /**
+     * Deletes a title nobody holds.
+     *
+     * @param name the title
+     * @return a future with the deleted title. It fails when somebody holds it
+     */
+    public CompletableFuture<Title> deleteTitle(String name) {
+        return titles.delete(name);
+    }
+
+    /**
+     * @param name  the title
+     * @param limit the most memberships to answer
+     * @return a future with the memberships of the title that have not ended
+     */
+    public CompletableFuture<List<Membership>> titleHolders(String name, int limit) {
+        return titles.holders(name, limit);
     }
 
     /**

@@ -1,7 +1,7 @@
 package io.github.mcnaberius.mcmembership.bukkit.commands;
 
 import io.github.mcnaberius.mcmembership.api.model.Membership;
-import io.github.mcnaberius.mcmembership.bukkit.config.MembershipTypeTextures;
+import io.github.mcnaberius.mcmembership.api.model.Title;
 import io.github.mcnaberius.mcmembership.bukkit.gui.MembershipEntry;
 import io.github.mcnaberius.mcmembership.bukkit.gui.MembershipGui;
 import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
@@ -16,9 +16,13 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * {@code /membership} — opens the paged membership GUI for the sender's own
@@ -28,20 +32,20 @@ import java.util.logging.Logger;
  * That account is the player's own. The command asks the {@link MCMembershipProvider} rather than deciding, then
  * loads that account's active memberships asynchronously before opening the GUI
  * on the player's thread. Every membership type renders as a custom head,
- * textured through the {@code types} config section (with the {@code default}
- * texture as fallback).
+ * named and textured by its title. A title without a texture gets the {@code default_texture}
+ * setting.
  * <p>
- * The command takes no arguments, so tab completion offers nothing rather than
- * Bukkit's default list of online player names.
+ * The subcommands are those of {@link TitleCommands}. Tab completion never falls back to Bukkit's
+ * default list of online player names.
  */
 public class MembershipCommand implements CommandExecutor, TabCompleter {
 
     private final MCMembershipProvider provider;
 
-    /**
-     * Per-membership-type head textures from the settings.
-     */
-    private final MembershipTypeTextures textures;
+    /** The head of a title that has none. */
+    private final String defaultTexture;
+
+    private final TitleCommands titles;
 
     private final MembershipGui gui;
 
@@ -53,14 +57,16 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
     /**
      * Constructs the command.
      * @param provider The membership provider.
-     * @param textures The per-type head textures.
+     * @param defaultTexture The head of a title that has none.
+     * @param titles The title subcommands.
      * @param gui Shows the memberships.
      * @param logger The plugin logger for error reporting.
      */
-    public MembershipCommand(MCMembershipProvider provider, MembershipTypeTextures textures,
+    public MembershipCommand(MCMembershipProvider provider, String defaultTexture, TitleCommands titles,
                              MembershipGui gui, Logger logger) {
         this.provider = provider;
-        this.textures = textures;
+        this.defaultTexture = defaultTexture;
+        this.titles = titles;
         this.gui = gui;
         this.logger = logger;
     }
@@ -69,6 +75,9 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length >= 1 && args[0].equalsIgnoreCase("help")) {
             help(sender);
+            return true;
+        }
+        if (titles.run(sender, args)) {
             return true;
         }
         if (!(sender instanceof Player player)) {
@@ -106,11 +115,18 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        return args.length == 1 && "help".startsWith(args[0].toLowerCase(Locale.ROOT)) ? List.of("help") : List.of();
+        if (args.length == 0) {
+            return List.of();
+        }
+        String typed = args[args.length - 1].toLowerCase(Locale.ROOT);
+        Stream<String> words = titles.suggest(sender, args);
+        return (args.length == 1 ? Stream.concat(words, Stream.of("help")) : words)
+                .filter(word -> word.toLowerCase(Locale.ROOT).startsWith(typed))
+                .toList();
     }
 
     /** Lists only what the reader may use. */
-    private static void help(CommandSender sender) {
+    private void help(CommandSender sender) {
         sender.sendMessage(ChatColor.YELLOW + "--- MCMembership ---");
         if (sender.hasPermission(MembershipPermissions.USE)) {
             sender.sendMessage(ChatColor.WHITE + "/membership - Show your memberships");
@@ -118,6 +134,7 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
         if (sender.hasPermission(MembershipPermissions.VERSION)) {
             sender.sendMessage(ChatColor.WHITE + "/membership version check - Check for a newer version");
         }
+        titles.help(sender).forEach(line -> sender.sendMessage(ChatColor.WHITE + line));
     }
 
     /**
@@ -125,13 +142,16 @@ public class MembershipCommand implements CommandExecutor, TabCompleter {
      */
     private void openFor(Player player, UUID accountUuid) {
         provider.getAccountMemberships(provider.accountType(), accountUuid.toString())
-                .thenAccept(memberships -> {
+                .thenAcceptBoth(provider.listTitles(), (memberships, all) -> {
+                    Map<String, Title> byId = all.stream().collect(Collectors.toMap(Title::id, Function.identity()));
                     List<MembershipEntry> entries = new ArrayList<>(memberships.size());
                     for (Membership membership : memberships) {
-                        entries.add(new MembershipEntry(
-                                membership.type(),
-                                membership.endedTime(),
-                                textures.textureFor(membership.type())));
+                        Title title = byId.get(membership.titleId());
+                        // Deleted since the memberships were read.
+                        if (title != null) {
+                            entries.add(new MembershipEntry(title.displayName(), membership.endedTime(),
+                                    title.texture() != null ? title.texture() : defaultTexture));
+                        }
                     }
                     gui.open(player, entries, 0);
                 })

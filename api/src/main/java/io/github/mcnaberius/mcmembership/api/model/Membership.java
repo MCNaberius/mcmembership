@@ -3,11 +3,12 @@ package io.github.mcnaberius.mcmembership.api.model;
 import java.time.Instant;
 
 /**
- * Represents a membership record in the database.
+ * One title an account holds. {@code type} is the name of the title as it is now.
  */
 public record Membership(
     String accountType,
     String accountUuid,
+    String titleId,
     String type,
     Instant endedTime,
     Instant updatedAt

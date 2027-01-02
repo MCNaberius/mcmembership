@@ -16,7 +16,8 @@ import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.bukkit.agents.BukkitMembershipToolPort;
 import io.github.mcnaberius.mcmembership.bukkit.commands.MembershipCommand;
 import io.github.mcnaberius.mcmembership.bukkit.commands.MembershipPermissions;
-import io.github.mcnaberius.mcmembership.bukkit.config.MembershipTypeTextures;
+import io.github.mcnaberius.mcmembership.common.Titles;
+import io.github.mcnaberius.mcmembership.bukkit.commands.TitleCommands;
 import io.github.mcnaberius.mcmembership.bukkit.database.MembershipDatabaseFactory;
 import io.github.mcnaberius.mcmembership.bukkit.gui.MembershipGui;
 import io.github.mcnaberius.mcmembership.bukkit.gui.MembershipGuiListener;
@@ -29,6 +30,7 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.List;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -98,22 +100,35 @@ final class MCMembershipLifecycle {
                 .observe(IMembershipDatabase.class, created, MembershipLogEntries::describe);
         MembershipCache cache = new MembershipCache(this.database);
 
-        this.changes = new MembershipChanges(this.database, cache);
+        Titles titles = new Titles(this.database, cache);
+        this.changes = new MembershipChanges(this.database, cache, titles);
 
         // Every membership belongs to the player: a profession change never moves
         // memberships, so join and quit are all the cache has to follow.
         MCMembershipProvider provider = new MCMembershipProvider(
-                cache, this.changes, MembershipAccountSource.players(), agents);
+                cache, this.changes, MembershipAccountSource.players(), agents, titles);
         plugin.getServer().getPluginManager().registerEvents(new MCMembershipPlayerListener(provider), plugin);
         logger.info("Memberships are bound to the player account (account type \"" + provider.accountType() + "\").");
 
         PlatformScheduler scheduler = PlatformSchedulers.create(plugin);
-        registerCommand(provider, new MembershipGui(scheduler));
-        registerAgentTools(provider);
+        BukkitMembershipActions actions = new BukkitMembershipActions(plugin.getServer(), provider);
+        registerCommand(provider, actions, new MembershipGui(scheduler));
+        registerAgentTools(provider, actions);
+        // Tab completion offers the titles of the last read.
+        provider.listTitles().exceptionally(failure -> {
+            logger.log(Level.WARNING, "Could not read the titles", failure);
+            return List.of();
+        });
 
-        // Periodically evict old answers from the cache.
+        // Periodically evict old answers from the cache and archive what has ended.
         long pruneMillis = Math.max(1L, plugin.getConfig().getLong("cache.prune_interval_minutes", 5L)) * 60_000L;
-        this.pruneTask = scheduler.runAsyncTimer(cache::prune, pruneMillis, pruneMillis);
+        this.pruneTask = scheduler.runAsyncTimer(() -> {
+            cache.prune();
+            provider.expireMemberships().exceptionally(failure -> {
+                logger.log(Level.WARNING, "Could not archive the ended memberships", failure);
+                return List.of();
+            });
+        }, pruneMillis, pruneMillis);
 
         plugin.getServer().getServicesManager()
                 .register(MCMembershipProvider.class, provider, plugin, ServicePriority.Normal);
@@ -123,12 +138,13 @@ final class MCMembershipLifecycle {
     /**
      * Wires {@code /membership} and the clicks inside its GUI.
      */
-    private void registerCommand(MCMembershipProvider provider, MembershipGui gui) {
+    private void registerCommand(MCMembershipProvider provider, BukkitMembershipActions actions, MembershipGui gui) {
         plugin.getServer().getPluginManager().registerEvents(new MembershipGuiListener(gui), plugin);
         PluginCommand membership = plugin.getCommand("membership");
         if (membership != null) {
             MembershipCommand command = new MembershipCommand(
-                    provider, MembershipTypeTextures.parse(plugin.getConfig()), gui, plugin.getLogger());
+                    provider, plugin.getConfig().getString("default_texture"),
+                    new TitleCommands(actions, provider::knownTitleNames, plugin.getLogger()), gui, plugin.getLogger());
             membership.setExecutor(command);
             membership.setTabCompleter(command);
             PluginVersions.enable(plugin, "membership", MembershipPermissions.VERSION);
@@ -138,13 +154,13 @@ final class MCMembershipLifecycle {
     }
 
     /**
-     * Hands the read-only membership tools to MCAgents, when it is running.
+     * Hands the membership tools to MCAgents, when it is running.
      */
-    private void registerAgentTools(MCMembershipProvider provider) {
+    private void registerAgentTools(MCMembershipProvider provider, BukkitMembershipActions actions) {
         AgentServices.find(plugin).ifPresent(service ->
                 service.registerCategory(MembershipTools.CATEGORY_ID, MembershipTools.CATEGORY_DESCRIPTION));
         AgentServices.register(plugin,
-                MembershipTools.all(new BukkitMembershipToolPort(plugin, provider)));
+                MembershipTools.all(new BukkitMembershipToolPort(plugin, provider), actions));
     }
 
     /** Stops the plugin, also after a refused or failed start. */

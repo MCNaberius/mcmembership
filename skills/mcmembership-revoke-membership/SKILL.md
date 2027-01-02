@@ -3,7 +3,7 @@ name: mcmembership-revoke-membership
 description: Lets another plugin take a membership of MCMembership away from a player, clan or guild before it expires. Use it for refunds, punishments and disbanded clans.
 metadata:
   tags: agents/skill plugin/mcmembership
-  updated: "2026-12-24"
+  updated: "2027-01-02"
 ---
 
 # Revoke a Membership of MCMembership
@@ -42,8 +42,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcnaberius:mcmembership-api:4.7.0'
-    compileOnly 'io.github.mcnaberius:mcmembership-common:4.7.0'
+    compileOnly 'io.github.mcnaberius:mcmembership-api:5.0.0'
+    compileOnly 'io.github.mcnaberius:mcmembership-common:5.0.0'
 }
 ```
 
@@ -66,7 +66,7 @@ import org.bukkit.Bukkit;
 /** Takes memberships away. */
 public final class MembershipRevokes {
 
-    /** @return true once archived, false without MCMembership */
+    /** @return true once archived, false when not held or without MCMembership */
     public CompletableFuture<Boolean> revoke(UUID playerUuid, String type) {
         MCMembershipProvider mcmembership = api();
         if (mcmembership == null || !mcmembership.accountsReady()) {
@@ -74,8 +74,7 @@ public final class MembershipRevokes {
         }
         return mcmembership.accountUuid(playerUuid).thenCompose(account -> account.isEmpty()
                 ? CompletableFuture.completedFuture(false)
-                : mcmembership.revokeMembership(mcmembership.accountType(), account.get().toString(), type)
-                        .thenApply(done -> true));
+                : mcmembership.revokeMembership(mcmembership.accountType(), account.get().toString(), type));
     }
 
     /** The API of MCMembership, or null on a server without it. Looked up at every call. */
@@ -93,11 +92,12 @@ new MembershipRevokes().revoke(player.getUniqueId(), "vip")
         .whenComplete((archived, failure) -> { /* log a failure and try again later */ });
 ```
 
-3. The function is `CompletableFuture<Void> revokeMembership(String accountType, String accountUuid, String type)` of `io.github.mcnaberius.mcmembership.common.MCMembershipProvider`.
+3. The function is `CompletableFuture<Boolean> revokeMembership(String accountType, String accountUuid, String type)` of `io.github.mcnaberius.mcmembership.common.MCMembershipProvider`.
 
-A membership belongs to an account: a type and a UUID. For a player the type is `accountType()`, which is `player`, and the UUID is what `accountUuid(playerUuid)` answers. A clan or guild plugin uses its own type, such as `clan`, with the clan's UUID. A type is lower-case snake_case of at most 50 characters. The UUID is passed as text and must be a real UUID.
+A membership belongs to an account: a type and a UUID. For a player the type is `accountType()`, which is `player`, and the UUID is what `accountUuid(playerUuid)` answers. A clan or guild plugin uses its own type, such as `clan`, with the clan's UUID. `type` is the name of a title that exists. The UUID is passed as text and must be a real UUID.
 
-4. Pass the type exactly as it was granted. The future does not say whether the account held it. When that matters, read first with `CompletableFuture<List<Membership>> getAccountMemberships(String accountType, String accountUuid)`.
+4. The future answers `false` when the account did not hold the title. It fails with an `IllegalArgumentException` when no
+title has that name.
 
 ## Threads
 

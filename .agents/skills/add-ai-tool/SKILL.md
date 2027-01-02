@@ -1,6 +1,6 @@
 ---
 name: add-ai-tool
-description: Add a read-only MCAgents AI tool to the tools module and register it with its permission node.
+description: Add an MCAgents AI tool to the tools module and register it with its permission node.
 metadata:
   tags: agents/skill area/tools
   related: "module-boundaries"
@@ -14,7 +14,7 @@ module depends on `api` alone: no Bukkit type and no MCAgents type may appear in
 
 ## When to Use
 
-- Adding a read-only MCAgents tool to the `tools` module.
+- Adding an MCAgents tool to the `tools` module. A title or operator action is a method of `MembershipActions` plus a row in `TitleTools.all()`, with its node `default: op` and `true` for confirmation when it changes data. The steps below are for a tool about the caller's own account.
 
 ## Steps
 

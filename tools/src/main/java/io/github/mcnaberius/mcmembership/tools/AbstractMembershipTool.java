@@ -19,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * Shared caller check, lookup and wording for the membership tools.
  * <p>
- * Every tool here is read-only and answers about the caller's own account only,
+ * These tools are read-only and answer about the caller's own account only,
  * so no OP or permission check applies — but the caller must be an online
  * player, and anything else fails closed with {@link #NOT_A_PLAYER}. No tool
  * takes a player or account argument, so one player can never read another's

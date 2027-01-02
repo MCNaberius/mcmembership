@@ -2,6 +2,7 @@ package io.github.mcnaberius.mcmembership.common;
 
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.Title;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +37,7 @@ class MembershipCacheTest {
         MembershipCache cache = new MembershipCache(database, clock);
         String uuid = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
         assertEquals(List.of(), cache.get(PLAYER, uuid).join());
-        database.put(uuid, new Membership(PLAYER, uuid, "vip", null, Instant.now()));
+        database.put(uuid, new Membership(PLAYER, uuid, "id", "vip", null, Instant.now()));
 
         clock.now = clock.now.plusSeconds(59);
         cache.prune();
@@ -73,19 +74,20 @@ class MembershipCacheTest {
     @Test
     @DisplayName("finish waits for a write under way")
     void finishWaits() {
-        CompletableFuture<Void> write = new CompletableFuture<>();
+        CompletableFuture<Boolean> write = new CompletableFuture<>();
         CountingDatabase database = new CountingDatabase() {
             @Override
-            public CompletableFuture<Void> archiveMembership(String accountType, String accountUuid, String type) {
+            public CompletableFuture<Boolean> archiveMembership(String accountType, String accountUuid, Title title) {
                 return write;
             }
         };
-        MembershipChanges changes = new MembershipChanges(database, new MembershipCache(database));
+        MembershipChanges changes = new MembershipChanges(database, new MembershipCache(database),
+                new Titles(database, new MembershipCache(database)));
         changes.revoke(PLAYER, "ffffffff-ffff-ffff-ffff-ffffffffffff", "vip");
 
         CompletableFuture<Void> finished = changes.finish();
         assertFalse(finished.isDone());
-        write.complete(null);
+        write.complete(true);
         assertTrue(finished.isDone());
         assertTrue(changes.finish().isDone());
     }
@@ -95,7 +97,7 @@ class MembershipCacheTest {
     void cachedMembershipExpires() throws InterruptedException {
         CountingDatabase database = new CountingDatabase();
         String uuid = "cccccccc-cccc-cccc-cccc-cccccccccccc";
-        database.put(uuid, new Membership(PLAYER, uuid, "vip", Instant.now().plusMillis(1000), Instant.now()));
+        database.put(uuid, new Membership(PLAYER, uuid, "id", "vip", Instant.now().plusMillis(1000), Instant.now()));
         MembershipCache cache = new MembershipCache(database);
         assertEquals(1, cache.get(PLAYER, uuid).join().size());
 
@@ -111,19 +113,19 @@ class MembershipCacheTest {
         CountingDatabase database = new CountingDatabase() {
             @Override
             public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid,
-                                                                       String type, Instant endedTime) {
-                return CompletableFuture.completedFuture(
-                        new Membership(accountType, accountUuid, type, endedTime, Instant.now()));
+                                                                       Title title, Instant endedTime) {
+                return CompletableFuture.completedFuture(new Membership(
+                        accountType, accountUuid, title.id(), title.name(), endedTime, Instant.now()));
             }
 
             @Override
-            public CompletableFuture<Void> archiveMembership(String accountType, String accountUuid, String type) {
-                return CompletableFuture.completedFuture(null);
+            public CompletableFuture<Boolean> archiveMembership(String accountType, String accountUuid, Title title) {
+                return CompletableFuture.completedFuture(true);
             }
         };
         String uuid = "dddddddd-dddd-dddd-dddd-dddddddddddd";
         MembershipCache cache = new MembershipCache(database);
-        MembershipChanges changes = new MembershipChanges(database, cache);
+        MembershipChanges changes = new MembershipChanges(database, cache, new Titles(database, cache));
 
         cache.get(PLAYER, uuid).join();
         changes.grant(PLAYER, uuid, "vip", null).join();
@@ -169,17 +171,47 @@ class MembershipCacheTest {
         }
 
         @Override
-        public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, String type, Instant endedTime) {
+        public CompletableFuture<List<Title>> getTitles() {
+            return CompletableFuture.completedFuture(List.of(new Title("id", "vip", "VIP", null, Instant.EPOCH)));
+        }
+
+        @Override
+        public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, Title title, Instant endedTime) {
             throw new UnsupportedOperationException();
         }
 
         @Override
-        public CompletableFuture<Optional<Membership>> getMembership(String accountType, String accountUuid, String type) {
+        public CompletableFuture<Optional<Membership>> getMembership(String accountType, String accountUuid, String titleId) {
             throw new UnsupportedOperationException();
         }
 
         @Override
-        public CompletableFuture<Void> archiveMembership(String accountType, String accountUuid, String type) {
+        public CompletableFuture<Boolean> archiveMembership(String accountType, String accountUuid, Title title) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public CompletableFuture<List<Membership>> expireMemberships(Instant now) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public CompletableFuture<Boolean> createTitle(Title title) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public CompletableFuture<Boolean> updateTitle(Title before, Title after) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public CompletableFuture<Boolean> deleteTitle(Title title) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public CompletableFuture<List<Membership>> getHolders(Title title, int limit) {
             throw new UnsupportedOperationException();
         }
     }

@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpServer;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.Title;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +21,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,6 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MCMembershipCentralTest {
 
     private static final String UUID = "6f1c0d3e-2a4b-4c5d-8e9f-001122334455";
+
+    private static final Title VIP = new Title("t1", "vip", "VIP", null, Instant.EPOCH);
 
     /** The stub central server. */
     private HttpServer server;
@@ -73,7 +77,7 @@ class MCMembershipCentralTest {
     }
 
     private static String row(String type, String ended) {
-        return "{\"account_type\":\"player\",\"account_uuid\":\"" + UUID + "\",\"type\":\"" + type
+        return "{\"account_type\":\"player\",\"account_uuid\":\"" + UUID + "\",\"title_id\":\"t1\",\"type\":\"" + type
                 + "\",\"ended_time\":" + (ended == null ? "null" : "\"" + ended + "\"")
                 + ",\"updated_at\":\"2026-10-27T00:00:00.000Z\"}";
     }
@@ -84,7 +88,7 @@ class MCMembershipCentralTest {
         status = 200;
         reply = "{\"membership\":" + row("vip", "2026-12-01T00:00:00.000Z") + "}";
 
-        Membership saved = database().addOrUpdateMembership("player", UUID, "vip", Instant.parse("2026-12-01T00:00:00Z")).join();
+        Membership saved = database().addOrUpdateMembership("player", UUID, VIP, Instant.parse("2026-12-01T00:00:00Z")).join();
 
         assertEquals("PUT", method.get());
         assertEquals("/api/mcmembership/memberships", target.get());
@@ -100,7 +104,7 @@ class MCMembershipCentralTest {
         status = 200;
         reply = "{\"membership\":" + row("vip", null) + "}";
 
-        Membership saved = database().addOrUpdateMembership("player", UUID, "vip", null).join();
+        Membership saved = database().addOrUpdateMembership("player", UUID, VIP, null).join();
 
         assertTrue(JsonParser.parseString(body.get()).getAsJsonObject().get("ended_time").isJsonNull());
         assertNull(saved.endedTime());
@@ -122,11 +126,27 @@ class MCMembershipCentralTest {
     }
 
     @Test
+    @DisplayName("Titles are read, and a taken name answers false")
+    void titles() {
+        status = 200;
+        reply = "{\"titles\":[{\"id\":\"t1\",\"name\":\"vip\",\"display_name\":\"VIP\",\"texture\":null,"
+                + "\"created_at\":\"1970-01-01T00:00:00.000Z\"}]}";
+        assertEquals(List.of(VIP), database().getTitles().join());
+
+        status = 409;
+        reply = "{\"error\":{\"code\":\"title_name_taken\"}}";
+        assertFalse(database().createTitle(VIP).join());
+        assertEquals("/api/mcmembership/titles", target.get());
+        assertFalse(database().updateTitle(VIP, VIP).join());
+        assertEquals("/api/mcmembership/titles/t1", target.get());
+    }
+
+    @Test
     @DisplayName("Archive posts the key and a refused request fails")
     void archiveAndRefusal() {
         status = 200;
         reply = "{\"archived\":true}";
-        database().archiveMembership("player", UUID, "vip").join();
+        database().archiveMembership("player", UUID, VIP).join();
         assertEquals("POST", method.get());
         assertEquals("/api/mcmembership/memberships/archive", target.get());
 

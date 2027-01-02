@@ -3,7 +3,7 @@ name: mcmembership-check-membership
 description: Lets another plugin ask whether a player, clan or guild holds a membership of MCMembership, such as vip, and when it expires. Use it when your plugin gates a perk, rank or title on a membership.
 metadata:
   tags: agents/skill plugin/mcmembership
-  updated: "2026-12-24"
+  updated: "2027-01-02"
 ---
 
 # Check a Membership of MCMembership
@@ -43,8 +43,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcnaberius:mcmembership-api:4.7.0'
-    compileOnly 'io.github.mcnaberius:mcmembership-common:4.7.0'
+    compileOnly 'io.github.mcnaberius:mcmembership-api:5.0.0'
+    compileOnly 'io.github.mcnaberius:mcmembership-common:5.0.0'
 }
 ```
 
@@ -111,9 +111,9 @@ new Memberships().has(player.getUniqueId(), "vip")
 | `CompletableFuture<List<Membership>> getAccountMemberships(String accountType, String accountUuid)` | The memberships that have not expired |
 | `void invalidateCache(String accountType, String accountUuid)` | Forgets the cached answer for one account |
 
-A membership belongs to an account: a type and a UUID. For a player the type is `accountType()`, which is `player`, and the UUID is what `accountUuid(playerUuid)` answers. A clan or guild plugin uses its own type, such as `clan`, with the clan's UUID. A type is lower-case snake_case of at most 50 characters. The UUID is passed as text and must be a real UUID.
+A membership belongs to an account: a type and a UUID. For a player the type is `accountType()`, which is `player`, and the UUID is what `accountUuid(playerUuid)` answers. A clan or guild plugin uses its own type, such as `clan`, with the clan's UUID. `type` is the name of a title that exists. The UUID is passed as text and must be a real UUID.
 
-4. `io.github.mcnaberius.mcmembership.api.model.Membership(String accountType, String accountUuid, String type, Instant endedTime, Instant updatedAt)` is one row. `endedTime` is `null` for a membership that never expires. Compare types without case.
+4. `io.github.mcnaberius.mcmembership.api.model.Membership(String accountType, String accountUuid, String titleId, String type, Instant endedTime, Instant updatedAt)` is one row. `endedTime` is `null` for a membership that never expires. Compare types without case.
 
 5. Answers are cached on each server. A grant made through this server's MCMembership is seen at once. A change from elsewhere, such as another server on the same database, is seen after 60 seconds at most. To see it now, call `invalidateCache(accountType, accountUuid)` and read again. A player's cache is dropped when they join and when they quit.
 

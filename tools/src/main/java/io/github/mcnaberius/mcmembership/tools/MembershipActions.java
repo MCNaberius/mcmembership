@@ -1,0 +1,34 @@
+package io.github.mcnaberius.mcmembership.tools;
+
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * What the title commands and tools do, each answering the text for the person who asked. A refusal
+ * fails the future with an {@link IllegalArgumentException} that says why. A player is a name or a
+ * UUID.
+ */
+public interface MembershipActions {
+
+    /** @return every title */
+    CompletableFuture<String> titles();
+
+    CompletableFuture<String> createTitle(String name, String displayName, String texture);
+
+    CompletableFuture<String> renameTitle(String name, String newName);
+
+    CompletableFuture<String> setDisplayName(String name, String displayName);
+
+    /** A blank texture is the default one. */
+    CompletableFuture<String> setTexture(String name, String texture);
+
+    CompletableFuture<String> deleteTitle(String name);
+
+    CompletableFuture<String> holders(String name);
+
+    CompletableFuture<String> memberships(String player);
+
+    /** A blank duration never ends. */
+    CompletableFuture<String> give(String player, String title, String duration);
+
+    CompletableFuture<String> revoke(String player, String title);
+}
