@@ -6,6 +6,8 @@ import io.github.mcengine.mclibs.bukkit.agent.AgentCommands;
 import io.github.mcengine.mclibs.bukkit.agent.AgentServices;
 import io.github.mcengine.mclibs.bukkit.agent.AgentsConfig;
 import io.github.mcengine.mclibs.bukkit.log.PluginLogs;
+import io.github.mcengine.mclibs.bukkit.message.Messages;
+import io.github.mcengine.mclibs.bukkit.message.PlayerAlerts;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformScheduler;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformSchedulers;
 import io.github.mcengine.mclibs.bukkit.scheduler.PlatformTask;
@@ -36,6 +38,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.bukkit.ChatColor;
 
 /**
  * MCMembership's start and stop on SpigotMC, PaperMC and Folia.
@@ -102,12 +105,15 @@ final class MCMembershipLifecycle {
         MembershipCache cache = new MembershipCache(this.database);
 
         Titles titles = new Titles(this.database, cache);
-        this.changes = new MembershipChanges(this.database, cache, titles);
+        MembershipAccountSource accounts = MembershipAccountSource.players();
+        this.changes = new MembershipChanges(this.database, cache, titles,
+                new MembershipAlerts(accounts.accountType(),
+                        new PlayerAlerts(plugin, Messages.of(ChatColor.GOLD, "MCMembership"))));
 
         // Every membership belongs to the player: a profession change never moves
         // memberships, so join and quit are all the cache has to follow.
         MCMembershipProvider provider = new MCMembershipProvider(
-                cache, this.changes, MembershipAccountSource.players(), agents, titles,
+                cache, this.changes, accounts, agents, titles,
                 new MembershipHistory(this.database, titles));
         plugin.getServer().getPluginManager().registerEvents(new MCMembershipPlayerListener(provider), plugin);
         logger.info("Memberships are bound to the player account (account type \"" + provider.accountType() + "\").");

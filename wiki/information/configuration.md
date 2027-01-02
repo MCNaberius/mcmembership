@@ -10,7 +10,7 @@ There are two ways to change a setting:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
 * **By command:** `/mclibs settings set MCMembership <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
   MCMembership` shows every setting. A password, token or key is set with `/mclibs settings secret MCMembership <setting>`: you type it
-  after the command, when you are asked. This needs MCLibs 0.18.0 or newer, which ignores a `config.yml` in the folder of a plugin.
+  after the command, when you are asked. This needs MCLibs 0.20.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
@@ -72,6 +72,18 @@ These need MCAgents and MCAgentsChat. The AI gets only the tools of this plugin 
 costs few tokens. It asks before it changes something, as your `/agents mode` says. Wait for an answer before you send
 the next message. Everyone has both permissions.
 Changing settings also needs `mcnaberius.mcmembership.command.settings`, which operators have.
+
+## Chat alerts
+
+MCMembership tells players in the chat what happened to them. Each alert is a setting that you can turn off, with
+`/mclibs settings set MCMembership alerts.<name> false` or by asking the AI. It counts at once.
+
+| Setting | The player is told |
+| --- | --- |
+| `alerts.title_received` | They got a title, or it got another end. |
+| `alerts.title_ended` | A title was taken away or has ended. |
+
+Only a player who is online is told. A title that ends is noticed within a few minutes, see `cache.prune_interval_minutes`.
 
 ## Event and audit log
 
@@ -160,6 +172,11 @@ central_server:
   url: "https://api.server.com"   # base URL, no trailing slash; https, except for this machine
   token: ""                       # an issued key of the central server, or its master key
   timeout_seconds: 120            # HTTP request timeout
+
+# What players are told in the chat, see Chat alerts.
+alerts:
+  title_received: true
+  title_ended: true
 
 # Cache maintenance
 cache:

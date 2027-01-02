@@ -9,7 +9,7 @@ updated: 2027-01-02
 # Project Status
 
 > [!abstract] Snapshot
-> mcmembership builds MCMembership `5.2.0`, an account-keyed membership plugin with one universal jar for SpigotMC, PaperMC and Folia. It needs the MCLibs plugin.
+> mcmembership builds MCMembership `5.3.0`, an account-keyed membership plugin with one universal jar for SpigotMC, PaperMC and Folia. It needs the MCLibs plugin.
 
 ## Implemented Capabilities
 
@@ -35,14 +35,14 @@ updated: 2027-01-02
 
 ## Versions and Environment
 
-- `project-version=5.2.0` in `gradle.properties`.
+- `project-version=5.3.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-build]].
 - Server API, set by the convention plugin: `spigot-api` `26.4-R0.1-SNAPSHOT` for `bukkit`.
 - Tests: JUnit `6.1.3`, set by the convention plugin.
-- Shared code from MCLibs `0.18.0` (`compileOnly`, `depend`): see [[module-boundaries]].
-- HikariCP and the database drivers come from MCLibs `0.18.0`.
+- Shared code from MCLibs `0.20.0` (`compileOnly`, `depend`): see [[module-boundaries]].
+- HikariCP and the database drivers come from MCLibs `0.20.0`.
 
 ## Last Change
 
+- [[2027-01-02-membership-alert|Title Alerts]]
 - [[2027-01-02-membership-history|Membership History]]
-- [[2027-01-02-title-lookup|Title Lookup as People Write It]]

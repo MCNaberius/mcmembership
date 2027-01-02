@@ -43,8 +43,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcnaberius:mcmembership-api:5.2.0'
-    compileOnly 'io.github.mcnaberius:mcmembership-common:5.2.0'
+    compileOnly 'io.github.mcnaberius:mcmembership-api:5.3.0'
+    compileOnly 'io.github.mcnaberius:mcmembership-common:5.3.0'
 }
 ```
 

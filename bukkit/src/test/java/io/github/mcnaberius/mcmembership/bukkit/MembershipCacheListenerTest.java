@@ -10,6 +10,7 @@ import io.github.mcnaberius.mcmembership.common.Titles;
 import io.github.mcengine.mclibs.api.account.AccountTypes;
 import io.github.mcengine.mclibs.api.agent.AgentAccess;
 import io.github.mcengine.mclibs.api.agent.AgentsSettings;
+import io.github.mcnaberius.mcmembership.common.MembershipListener;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -76,7 +77,8 @@ class MembershipCacheListenerTest {
         UUID player = UUID.randomUUID();
         cache.get(AccountTypes.PLAYER, player.toString()).join();
 
-        new MCMembershipPlayerListener(new MCMembershipProvider(cache, new MembershipChanges(database, cache, new Titles(database, cache)),
+        new MCMembershipPlayerListener(new MCMembershipProvider(cache, new MembershipChanges(database, cache, new Titles(database, cache),
+                MembershipListener.NONE),
                 MembershipAccountSource.players(), new AgentAccess(new AgentsSettings("", Map.of()), Optional::empty),
                 new Titles(database, cache), new MembershipHistory(database, new Titles(database, cache))))
                 .onPlayerJoin(new PlayerJoinEvent(fake(Player.class, method -> player), ""));
