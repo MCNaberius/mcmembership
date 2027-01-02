@@ -12,6 +12,7 @@ import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
 import io.github.mcnaberius.mcmembership.common.MembershipCache;
 import io.github.mcnaberius.mcmembership.common.MembershipHistory;
 import io.github.mcnaberius.mcmembership.common.MembershipChanges;
+import io.github.mcnaberius.mcmembership.common.MembershipListener;
 import io.github.mcnaberius.mcmembership.common.Titles;
 import io.github.mcnaberius.mcmembership.tools.MembershipToolPort;
 import io.github.mcnaberius.mcmembership.tools.MembershipTools;
@@ -54,7 +55,7 @@ class TitleRewardTest {
         when(server.getPlayerExact("Steve")).thenReturn(player);
         MembershipCache cache = new MembershipCache(database);
         Titles titles = new Titles(database, cache);
-        MCMembershipProvider provider = new MCMembershipProvider(cache, new MembershipChanges(database, cache, titles),
+        MCMembershipProvider provider = new MCMembershipProvider(cache, new MembershipChanges(database, cache, titles, MembershipListener.NONE),
                 accounts, new AgentAccess(new AgentsSettings("", Map.of()), Optional::empty), titles, new MembershipHistory(database, titles));
         AgentTool tool = MembershipTools.all(mock(MembershipToolPort.class), new BukkitMembershipActions(server, provider))
                 .stream().filter(found -> found.getName().equals("give_title")).findFirst().orElseThrow();

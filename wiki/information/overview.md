@@ -32,6 +32,8 @@ needs the [MCLibs](https://github.com/MCEngine/mclibs) plugin.
   See [`configuration.md`](configuration.md).
 - **Titles.** A membership is a title an account holds, `vip` as much as `zombie_slayer`. Titles are made and renamed
   in game or by the AI, and another plugin can give one as a reward.
+- **Chat alerts.** A player reads in the chat when they got a title and when one was taken away or ended. Each can
+  be turned off.
 - **Efficient caching.** Memberships are kept in memory for up to 60 seconds, which keeps database
   load low.
 - **Five storage backends.** SQLite (default, local file), MySQL, PostgreSQL, MongoDB, and the
@@ -42,7 +44,7 @@ needs the [MCLibs](https://github.com/MCEngine/mclibs) plugin.
 - **Language:** Java 25
 - **Build system:** Gradle (Groovy DSL), multi-module
 - **Target platforms:** SpigotMC, PaperMC, and Folia on the `26.3` or `26.4` API line
-- **Required plugin:** MCLibs 0.18.0 or newer
+- **Required plugin:** MCLibs 0.20.0 or newer
 - **Optional dependency:** MCAgents, declared `softdepend`, for the AI tools
 
 How the modules fit together is described in [`architecture.md`](architecture.md); what the

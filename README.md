@@ -35,7 +35,7 @@ may use, so an answer costs few tokens. Operators can change settings this way t
 Java 25 is provisioned by the Gradle toolchain. Set `GITHUB_ACTOR` and `GITHUB_TOKEN` first:
 the MCLibs libraries come from GitHub Packages. The universal jar lands in
 `build/libs/`; drop it into a server's `plugins/` folder next to
-[MCLibs](https://github.com/MCEngine/mclibs) 0.18.0 or newer and start the server.
+[MCLibs](https://github.com/MCEngine/mclibs) 0.20.0 or newer and start the server.
 
 ## Documentation
 

@@ -13,6 +13,13 @@ public final class DefaultSettings {
         # The head texture (base64) of a title that has none, in the /membership GUI.
         default_texture: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzcyNWRhODJhYTBhZGU1ZDUyYmQyMDI0ZjRiYzFkMDE5ZmMwMzBlOWVjNWUwZWMxNThjN2Y5YTZhYTBjNDNiYSJ9fX0=
 
+        # What players are told in the chat. A change counts without a restart.
+        alerts:
+          # true or false: they got a title, or it got another end.
+          title_received: true
+          # true or false: a title was taken away or has ended.
+          title_ended: true
+
         database:
           # Type of database: sqlite, mysql, postgresql, mongodb, central
           # "central" keeps every membership on the central server configured in

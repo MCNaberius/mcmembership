@@ -4,6 +4,7 @@ import io.github.mcengine.mclibs.api.log.LogActor;
 import io.github.mcengine.mclibs.common.log.LogContext;
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.Title;
 
 import java.time.Instant;
 import java.util.List;
@@ -23,17 +24,22 @@ public final class MembershipChanges {
 
     private final Titles titles;
 
+    private final MembershipListener listener;
+
     private final Set<CompletableFuture<?>> running = ConcurrentHashMap.newKeySet();
 
     /**
      * @param database where memberships are kept
      * @param cache    the cache to keep in step
      * @param titles   what can be given
+     * @param listener hears of every saved change
      */
-    public MembershipChanges(IMembershipDatabase database, MembershipCache cache, Titles titles) {
+    public MembershipChanges(IMembershipDatabase database, MembershipCache cache, Titles titles,
+                             MembershipListener listener) {
         this.database = Objects.requireNonNull(database, "database");
         this.cache = Objects.requireNonNull(cache, "cache");
         this.titles = Objects.requireNonNull(titles, "titles");
+        this.listener = Objects.requireNonNull(listener, "listener");
     }
 
     /**
@@ -49,11 +55,13 @@ public final class MembershipChanges {
         // Asked here, because another thread goes on after the title was read.
         String givenBy = name(LogContext.current().actor());
         return track(this.titles.require(title)
-                .thenCompose(found -> this.database.addOrUpdateMembership(accountType, accountUuid, found, endedTime, givenBy))
-                .thenApply(membership -> {
-                    this.cache.invalidate(accountType, accountUuid);
-                    return membership;
-                }));
+                .thenCompose(found -> this.database
+                        .addOrUpdateMembership(accountType, accountUuid, found, endedTime, givenBy)
+                        .thenApply(membership -> {
+                            this.cache.invalidate(accountType, accountUuid);
+                            this.listener.granted(membership, found);
+                            return membership;
+                        })));
     }
 
     /**
@@ -66,11 +74,14 @@ public final class MembershipChanges {
      */
     public CompletableFuture<Boolean> revoke(String accountType, String accountUuid, String title) {
         return track(this.titles.require(title)
-                .thenCompose(found -> this.database.revokeMembership(accountType, accountUuid, found))
-                .thenApply(revoked -> {
-                    this.cache.invalidate(accountType, accountUuid);
-                    return revoked;
-                }));
+                .thenCompose(found -> this.database.revokeMembership(accountType, accountUuid, found)
+                        .thenApply(revoked -> {
+                            this.cache.invalidate(accountType, accountUuid);
+                            if (revoked) {
+                                this.listener.revoked(accountType, accountUuid, found);
+                            }
+                            return revoked;
+                        })));
     }
 
     /**
@@ -79,10 +90,21 @@ public final class MembershipChanges {
      * @return a future with what this call took away
      */
     public CompletableFuture<List<Membership>> expire() {
-        return track(this.database.expireMemberships(Instant.now()).thenApply(ended -> {
+        return track(this.database.expireMemberships(Instant.now()).thenCompose(ended -> {
             ended.forEach(membership -> this.cache.invalidate(membership.accountType(), membership.accountUuid()));
-            return ended;
+            return ended.isEmpty() ? CompletableFuture.completedFuture(ended)
+                    : this.titles.list().handle((titles, failure) -> {
+                        if (failure == null) {
+                            ended.forEach(membership -> tellExpired(membership, titles));
+                        }
+                        return ended;
+                    });
         }));
+    }
+
+    private void tellExpired(Membership membership, List<Title> titles) {
+        titles.stream().filter(title -> title.id().equals(membership.titleId())).findFirst()
+                .ifPresent(title -> this.listener.expired(membership, title));
     }
 
     /**

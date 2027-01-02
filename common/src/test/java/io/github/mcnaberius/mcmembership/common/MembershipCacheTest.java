@@ -85,7 +85,7 @@ class MembershipCacheTest {
             }
         };
         MembershipChanges changes = new MembershipChanges(database, new MembershipCache(database),
-                new Titles(database, new MembershipCache(database)));
+                new Titles(database, new MembershipCache(database)), MembershipListener.NONE);
         changes.revoke(PLAYER, "ffffffff-ffff-ffff-ffff-ffffffffffff", "vip");
 
         CompletableFuture<Void> finished = changes.finish();
@@ -129,7 +129,8 @@ class MembershipCacheTest {
         };
         String uuid = "dddddddd-dddd-dddd-dddd-dddddddddddd";
         MembershipCache cache = new MembershipCache(database);
-        MembershipChanges changes = new MembershipChanges(database, cache, new Titles(database, cache));
+        MembershipChanges changes = new MembershipChanges(database, cache, new Titles(database, cache),
+                MembershipListener.NONE);
 
         cache.get(PLAYER, uuid).join();
         changes.grant(PLAYER, uuid, "vip", null).join();

@@ -10,6 +10,7 @@ import io.github.mcnaberius.mcmembership.api.model.Title;
 import io.github.mcnaberius.mcmembership.common.MembershipCache;
 import io.github.mcnaberius.mcmembership.common.MembershipChanges;
 import io.github.mcnaberius.mcmembership.common.MembershipHistory;
+import io.github.mcnaberius.mcmembership.common.MembershipListener;
 import io.github.mcnaberius.mcmembership.common.MembershipTerm;
 import io.github.mcnaberius.mcmembership.common.Titles;
 import org.junit.jupiter.api.AfterEach;
@@ -204,7 +205,7 @@ class MCMembershipSQLiteSharedAccountsTest {
     @Test
     void aTitleIsGivenByWhoeverTheThreadWorksFor() {
         Titles titles = new Titles(db, new MembershipCache(db));
-        MembershipChanges changes = new MembershipChanges(db, new MembershipCache(db), titles);
+        MembershipChanges changes = new MembershipChanges(db, new MembershipCache(db), titles, MembershipListener.NONE);
         String uuid = UUID.randomUUID().toString();
         LogContext.start(LogActor.player(UUID.randomUUID(), "Alex")).run(() -> changes.grant("player", uuid, "vip", null).join());
 
