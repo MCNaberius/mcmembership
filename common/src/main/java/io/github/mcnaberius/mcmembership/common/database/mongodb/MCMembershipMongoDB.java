@@ -10,6 +10,9 @@ import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.MembershipReceipt;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptCount;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptFilter;
 import io.github.mcnaberius.mcmembership.api.model.Title;
 import org.bson.Document;
 import org.bson.conversions.Bson;
@@ -32,7 +35,7 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
     private final MongoClient mongoClient;
     private final MongoDatabase database;
     private final MongoCollection<Document> membershipsCollection;
-    private final MongoCollection<Document> archivedCollection;
+    private final ReceiptCollection receipts;
     /** The shared collection every account is registered in, as the SQL backends' accounts table. */
     private final MongoCollection<Document> accountsCollection;
 
@@ -42,7 +45,7 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
         this.mongoClient = MongoClients.create(connectionString);
         this.database = mongoClient.getDatabase(databaseName);
         this.membershipsCollection = database.getCollection("memberships");
-        this.archivedCollection = database.getCollection("archived_memberships");
+        this.receipts = new ReceiptCollection(database.getCollection("membership_history"));
         this.accountsCollection = database.getCollection("accounts");
         this.titlesCollection = database.getCollection("membership_titles");
     }
@@ -54,6 +57,7 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
             membershipsCollection.createIndex(new Document("account_type", 1).append("account_uuid", 1).append("title_id", 1),
                     new IndexOptions().unique(true));
             membershipsCollection.createIndex(new Document("title_id", 1));
+            receipts.createIndexes();
             titlesCollection.createIndex(new Document("name", 1), new IndexOptions().unique(true));
             membershipsCollection.createIndex(new Document("account_uuid", 1));
             accountsCollection.createIndex(new Document("account_type", 1).append("account_uuid", 1),
@@ -68,7 +72,7 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
 
     @Override
     public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, Title title,
-                                                               Instant endedTime) {
+                                                               Instant endedTime, String givenBy) {
         return CompletableFuture.supplyAsync(() -> {
             Bson filter = filter(accountType, accountUuid, title.id());
             Document doc = new Document("account_type", accountType)
@@ -79,6 +83,7 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
 
             ensureAccount(accountType, accountUuid);
             MongoUpsert.run(() -> membershipsCollection.replaceOne(filter, doc, new ReplaceOptions().upsert(true)));
+            receipts.add(filter, doc, title, givenBy);
             return named(List.of(doc)).get(0);
         });
     }
@@ -102,26 +107,35 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
     }
 
     @Override
-    public CompletableFuture<Boolean> archiveMembership(String accountType, String accountUuid, Title title) {
+    public CompletableFuture<List<MembershipReceipt>> getReceipts(ReceiptFilter filter) {
+        return CompletableFuture.supplyAsync(() -> receipts.receipts(filter, titleNames()));
+    }
+
+    @Override
+    public CompletableFuture<List<ReceiptCount>> countReceipts(ReceiptFilter filter) {
+        return CompletableFuture.supplyAsync(() -> receipts.counts(filter, titleNames()));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> revokeMembership(String accountType, String accountUuid, Title title) {
         return CompletableFuture.supplyAsync(() -> {
             Bson filter = filter(accountType, accountUuid, title.id());
-            Document doc = membershipsCollection.find(filter).first();
-            return doc != null && archive(doc, filter);
+            return end(filter, filter, Instant.now());
         });
     }
 
     @Override
     public CompletableFuture<List<Membership>> expireMemberships(Instant now) {
         return CompletableFuture.supplyAsync(() -> {
-            List<Document> archived = new ArrayList<>();
+            List<Document> taken = new ArrayList<>();
             Bson ended = Filters.lte("ended_time", Date.from(now));
             for (Document doc : membershipsCollection.find(ended).limit(500)) {
                 // A membership renewed or taken by another server since the read no longer matches.
-                if (archive(doc, Filters.and(Filters.eq("_id", doc.get("_id")), ended))) {
-                    archived.add(doc);
+                if (end(Filters.and(Filters.eq("_id", doc.get("_id")), ended), key(doc), now)) {
+                    taken.add(doc);
                 }
             }
-            return named(archived);
+            return named(taken);
         });
     }
 
@@ -158,25 +172,37 @@ public class MCMembershipMongoDB implements IMembershipDatabase {
                 return false;
             }
             for (Document doc : membershipsCollection.find(Filters.eq("title_id", title.id()))) {
-                archive(doc, Filters.eq("_id", doc.get("_id")));
+                end(Filters.eq("_id", doc.get("_id")), key(doc), Instant.now());
             }
             return titlesCollection.deleteOne(Filters.eq("_id", title.id())).getDeletedCount() == 1;
         });
     }
 
-    /** Writes the archive first, by {@code _id}, so a run that failed halfway can run again. */
-    private boolean archive(Document doc, Bson filter) {
-        Document archived = new Document(doc).append("archived_at", Date.from(Instant.now()));
-        archivedCollection.replaceOne(Filters.eq("_id", doc.get("_id")), archived, new ReplaceOptions().upsert(true));
-        return membershipsCollection.deleteOne(filter).getDeletedCount() == 1;
+    /** Deletes the membership and ends its time in the history, which has it under {@code key}. */
+    private boolean end(Bson membership, Bson key, Instant now) {
+        if (membershipsCollection.deleteOne(membership).getDeletedCount() == 0) {
+            return false;
+        }
+        receipts.end(key, "revoked", Date.from(now));
+        return true;
     }
 
-    /** Adds the name of each title. A membership of a title that is gone is left out. */
-    private List<Membership> named(Iterable<Document> documents) {
+    private static Bson key(Document membership) {
+        return filter(membership.getString("account_type"), membership.getString("account_uuid"),
+                membership.getString("title_id"));
+    }
+
+    private Map<String, String> titleNames() {
         Map<String, String> names = new HashMap<>();
         for (Document title : titlesCollection.find()) {
             names.put(title.getString("_id"), title.getString("name"));
         }
+        return names;
+    }
+
+    /** Adds the name of each title. A membership of a title that is gone is left out. */
+    private List<Membership> named(Iterable<Document> documents) {
+        Map<String, String> names = titleNames();
         List<Membership> memberships = new ArrayList<>();
         for (Document doc : documents) {
             String name = names.get(doc.getString("title_id"));

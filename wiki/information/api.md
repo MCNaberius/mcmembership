@@ -208,9 +208,9 @@ provider.grantMembership(AccountTypes.PLAYER, playerUuid.toString(), "vip", expi
 provider.grantMembership(AccountTypes.PLAYER, playerUuid.toString(), "founder", null);
 ```
 
-### 2.4 Revoke — archive a membership
+### 2.4 Revoke a membership
 
-`revokeMembership` moves the membership to the archive table and invalidates the
+`revokeMembership` takes the membership away, writes its end to the history and invalidates the
 cache:
 
 ```java
@@ -246,12 +246,20 @@ provider.revokeMembership(AccountTypes.PLAYER, playerUuid.toString(), "vip")
 <details>
 <summary><code>revokeMembership(String accountType, String accountUuid, String type)</code></summary>
 
-- **Description**: Revokes an active membership, archives it, and invalidates the cache.
+- **Description**: Revokes an active membership, writes its end to the history, and invalidates the cache.
 - **Parameters**:
     - `accountType`: The account type.
     - `accountUuid`: The account UUID.
     - `type`: The membership type.
 - **Return Type**: `CompletableFuture<Boolean>`, `false` when the account did not hold it
+</details>
+
+<details>
+<summary><code>membershipHistory(String accountType, String accountUuid, String title, int limit)</code>, <code>membershipCounts</code></summary>
+
+- **Description**: Each time an account got a title, the newest first, or how many times with the first and the last
+  one. `null` for the account or the title means every one.
+- **Return Type**: `CompletableFuture<List<MembershipReceipt>>` and `CompletableFuture<List<ReceiptCount>>`
 </details>
 
 <details>

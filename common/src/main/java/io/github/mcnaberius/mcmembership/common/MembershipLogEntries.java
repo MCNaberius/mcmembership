@@ -28,8 +28,9 @@ public final class MembershipLogEntries {
             return null;
         }
         return switch (method) {
-            case "addOrUpdateMembership" -> of("membership.given", arguments).with("ends", arguments[3]);
-            case "archiveMembership" -> of("membership.revoked", arguments);
+            case "addOrUpdateMembership" -> of("membership.given", arguments)
+                    .with("ends", arguments[3]).with("given_by", arguments[4]);
+            case "revokeMembership" -> of("membership.revoked", arguments);
             case "expireMemberships" -> expired((List<?>) answer);
             case "createTitle" -> title("title.created", (Title) arguments[0]);
             case "updateTitle" -> updated((Title) arguments[0], (Title) arguments[1]);
@@ -41,7 +42,8 @@ public final class MembershipLogEntries {
     private static LogDraft of(String type, Object[] arguments) {
         Title title = (Title) arguments[2];
         return LogDraft.audit(type).account((String) arguments[0], UUID.fromString((String) arguments[1]))
-                .with("membership", title.name()).with("title_id", title.id());
+                .with("membership", title.name()).with("title_id", title.id())
+                .with("display_name", title.displayName());
     }
 
     private static LogDraft title(String type, Title title) {

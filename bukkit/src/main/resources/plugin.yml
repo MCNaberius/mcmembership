@@ -19,7 +19,7 @@ commands:
     # The server sends this line to everyone, so it names no subcommand. The help lists what the reader may use.
     usage: /membership help
     # Any one node is enough; each subcommand checks its own.
-    permission: mcnaberius.mcmembership.command.use;mcnaberius.mcmembership.command.version;mcnaberius.mcmembership.command.ask;mcnaberius.mcmembership.command.chat;mcnaberius.mcmembership.command.log;mcnaberius.mcmembership.command.titles;mcnaberius.mcmembership.command.title.create;mcnaberius.mcmembership.command.title.rename;mcnaberius.mcmembership.command.title.display;mcnaberius.mcmembership.command.title.texture;mcnaberius.mcmembership.command.title.delete;mcnaberius.mcmembership.command.title.holders;mcnaberius.mcmembership.command.list;mcnaberius.mcmembership.command.grant;mcnaberius.mcmembership.command.revoke
+    permission: mcnaberius.mcmembership.command.use;mcnaberius.mcmembership.command.version;mcnaberius.mcmembership.command.ask;mcnaberius.mcmembership.command.chat;mcnaberius.mcmembership.command.log;mcnaberius.mcmembership.command.titles;mcnaberius.mcmembership.command.title.create;mcnaberius.mcmembership.command.title.rename;mcnaberius.mcmembership.command.title.display;mcnaberius.mcmembership.command.title.texture;mcnaberius.mcmembership.command.title.delete;mcnaberius.mcmembership.command.title.holders;mcnaberius.mcmembership.command.list;mcnaberius.mcmembership.command.history;mcnaberius.mcmembership.command.received;mcnaberius.mcmembership.command.title.history;mcnaberius.mcmembership.command.grant;mcnaberius.mcmembership.command.revoke
 
 permissions:
   mcnaberius.mcmembership.tool.*:
@@ -36,6 +36,9 @@ permissions:
       mcnaberius.mcmembership.tool.delete_title: true
       mcnaberius.mcmembership.tool.list_title_holders: true
       mcnaberius.mcmembership.tool.get_player_memberships: true
+      mcnaberius.mcmembership.tool.get_my_title_history: true
+      mcnaberius.mcmembership.tool.get_player_title_history: true
+      mcnaberius.mcmembership.tool.get_title_history: true
       mcnaberius.mcmembership.tool.give_title: true
       mcnaberius.mcmembership.tool.give_new_title: true
       mcnaberius.mcmembership.tool.revoke_title: true
@@ -69,6 +72,15 @@ permissions:
   mcnaberius.mcmembership.tool.get_player_memberships:
     description: Let the AI list the titles of any player.
     default: op
+  mcnaberius.mcmembership.tool.get_my_title_history:
+    description: Let the AI tell you how often and when you got each title.
+    default: true
+  mcnaberius.mcmembership.tool.get_player_title_history:
+    description: Let the AI tell how often and when a player got titles.
+    default: op
+  mcnaberius.mcmembership.tool.get_title_history:
+    description: Let the AI tell who got a title, how often and when.
+    default: op
   mcnaberius.mcmembership.tool.give_title:
     description: Let the AI give a player a title, also as a reward another plugin stores.
     default: op
@@ -97,6 +109,9 @@ permissions:
       mcnaberius.mcmembership.command.title.delete: true
       mcnaberius.mcmembership.command.title.holders: true
       mcnaberius.mcmembership.command.list: true
+      mcnaberius.mcmembership.command.history: true
+      mcnaberius.mcmembership.command.received: true
+      mcnaberius.mcmembership.command.title.history: true
       mcnaberius.mcmembership.command.grant: true
       mcnaberius.mcmembership.command.revoke: true
   mcnaberius.mcmembership.command.use:
@@ -140,6 +155,15 @@ permissions:
     default: op
   mcnaberius.mcmembership.command.list:
     description: List the titles of a player with /membership list.
+    default: op
+  mcnaberius.mcmembership.command.history:
+    description: See how often and when you got each title with /membership history.
+    default: true
+  mcnaberius.mcmembership.command.received:
+    description: See how often and when a player got titles with /membership received.
+    default: op
+  mcnaberius.mcmembership.command.title.history:
+    description: See who got a title, how often and when, with /membership title history.
     default: op
   mcnaberius.mcmembership.command.grant:
     description: Give a title with /membership grant.

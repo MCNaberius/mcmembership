@@ -9,13 +9,13 @@ updated: 2027-01-02
 # Project Status
 
 > [!abstract] Snapshot
-> mcmembership builds MCMembership `5.1.1`, an account-keyed membership plugin with one universal jar for SpigotMC, PaperMC and Folia. It needs the MCLibs plugin.
+> mcmembership builds MCMembership `5.2.0`, an account-keyed membership plugin with one universal jar for SpigotMC, PaperMC and Folia. It needs the MCLibs plugin.
 
 ## Implemented Capabilities
 
 - Skills for plugin developers under `skills/`: complete
 - One API file, `MCMembershipProvider`, registered with `ServicesManager`: complete, see [[0008-one-api-file]]
-- Memberships keyed by account type and UUID, with expiry and an archive store: complete, see [[membership-model]]
+- Memberships keyed by account type and UUID, with expiry and a history of every time a title was given: complete, see [[membership-model]]
 - Storage backends SQLite, MySQL, PostgreSQL, MongoDB and the central server backend: complete, see [[module-boundaries]]
 - Shared `accounts` table referenced by both membership tables: complete, see [[0005-reference-shared-accounts-table]]
 - `/membership` command and GUI: complete, see [[repository-map]]
@@ -35,14 +35,14 @@ updated: 2027-01-02
 
 ## Versions and Environment
 
-- `project-version=5.1.1` in `gradle.properties`.
+- `project-version=5.2.0` in `gradle.properties`.
 - Java 25 toolchain from the convention plugin applied in `build.gradle`; see [[gradle-build]].
 - Server API, set by the convention plugin: `spigot-api` `26.4-R0.1-SNAPSHOT` for `bukkit`.
 - Tests: JUnit `6.1.3`, set by the convention plugin.
-- Shared code from MCLibs `0.16.0` (`compileOnly`, `depend`): see [[module-boundaries]].
-- HikariCP and the database drivers come from MCLibs `0.16.0`.
+- Shared code from MCLibs `0.18.0` (`compileOnly`, `depend`): see [[module-boundaries]].
+- HikariCP and the database drivers come from MCLibs `0.18.0`.
 
 ## Last Change
 
+- [[2027-01-02-membership-history|Membership History]]
 - [[2027-01-02-title-lookup|Title Lookup as People Write It]]
-- [[2027-01-02-readable-end-times|Readable End Times and Give New Title]]

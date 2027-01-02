@@ -10,7 +10,7 @@ There are two ways to change a setting:
   you type it in the chat when you are asked, and it goes straight into the database, encrypted.
 * **By command:** `/mclibs settings set MCMembership <setting> <value>`, in the game or in the console, for operators. `/mclibs settings get
   MCMembership` shows every setting. A password, token or key is set with `/mclibs settings secret MCMembership <setting>`: you type it
-  after the command, when you are asked. This needs MCLibs 0.15.0 or newer, which ignores a `config.yml` in the folder of a plugin.
+  after the command, when you are asked. This needs MCLibs 0.18.0 or newer, which ignores a `config.yml` in the folder of a plugin.
 
 A change counts after a restart. [Settings of every plugin](https://github.com/MCEngine/mclibs/blob/master/wiki/guides/settings.md)
 explains how servers share settings, the key file, and settings of one server only.
@@ -27,6 +27,7 @@ Build and publish variables are separate and live in
 | --- | --- |
 | `/membership` | Opens a paged GUI showing every active membership of **your membership account** — your player account. Requires `mcnaberius.mcmembership.command.use`, which every player has by default. One account can hold several membership types at once (for example `vip` and `mvp`), and each renders as a custom head. The window grows one row for every nine memberships and fills any leftover slots with a black glass pane. |
 | `/membership titles` | Lists every title. Everyone may. |
+| `/membership history` | Shows how often and when you got each title. |
 | `/membership help` | Lists the commands you may use. |
 | `/membership version check` | Checks for a newer version, see [Version check](#version-check). |
 
@@ -46,11 +47,19 @@ node, `mcnaberius.mcmembership.command.` plus the word in the last column. The c
 | `/membership title delete <title>` | Deletes a title nobody holds. Revoke it from its holders first. | `title.delete` |
 | `/membership title holders <title>` | Lists who holds it, at most 50. | `title.holders` |
 | `/membership list <player>` | Lists the titles of a player. | `list` |
+| `/membership received <player> [title]` | Shows how often and when a player got titles. | `received` |
+| `/membership title history <title>` | Shows who got a title, how often and when. | `title.history` |
 | `/membership grant <player> <title> [duration]` | Gives a title. A duration is such as `30d`, `12h`, `1d12h` or `permanent`, which is also the default. Giving a held one sets the new end. | `grant` |
 | `/membership revoke <player> <title>` | Takes it away. | `revoke` |
 
 `<player>` is the name or UUID of a player who has been on the server. The AI has a tool for each of these, see
 [AI tools](ai-tools.md).
+
+### History
+
+Each time a title is given is kept for ever: when, by whom, until when, when it ended, and whether it expired, was
+revoked or was replaced. Giving a title again counts again, also while the player holds it. The history starts with
+version 5.2.0, stays when the title is deleted, and follows a renamed title. An answer shows the 20 highest counts and the 20 latest times.
 
 ## Ask the AI
 
@@ -71,9 +80,9 @@ Both need `mcnaberius.mcmembership.command.log`, which operators have. Whoever h
 
 | Entry | Log | What it says |
 | --- | --- | --- |
-| `membership.given` | audit | A membership was given or its end changed: the membership and when it ends. |
+| `membership.given` | audit | A membership was given or its end changed: the membership, its display name, when it ends and who gave it. |
 | `membership.revoked` | audit | A membership was taken away. |
-| `membership.expired` | audit | A membership ended and was archived. |
+| `membership.expired` | audit | A membership ended. |
 | `title.created`, `title.deleted` | audit | A title was made or deleted. |
 | `title.renamed` | audit | A title got another name, with the old one. |
 | `title.updated` | audit | The display name or the texture of a title changed. |
@@ -86,7 +95,7 @@ explains the filters and how long entries are kept.
 ## Permissions
 
 Every node is declared in `plugin.yml` with a default, so it can be granted or revoked with
-any permissions plugin. Players have `command.use` and `command.titles`; every command that names another player or
+any permissions plugin. Players have `command.use`, `command.titles` and `command.history`; every command that names another player or
 changes a title is for operators. The nodes of the title commands are in [Titles](#titles), those of the AI tools in
 [AI tools](ai-tools.md).
 
@@ -166,7 +175,7 @@ cache:
   credentials given in their own section.
 * **`default_texture`** is the head of a title without a texture of its own.
 * **`cache.prune_interval_minutes`** controls how often unused answers are removed from
-  memory and ended memberships are archived. An answer is used for at most 60 seconds, and a join reads again, so a change made
+  memory and ended memberships are taken away. An answer is used for at most 60 seconds, and a join reads again, so a change made
   on another server shows after a minute at the latest. An expired membership is never
   reported as active.
 * **`ssl`** of `mysql` and `postgresql`: `false` encrypts the connection when the database

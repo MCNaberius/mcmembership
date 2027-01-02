@@ -3,6 +3,9 @@ package io.github.mcnaberius.mcmembership.common.central;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.MembershipReceipt;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptCount;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptFilter;
 import io.github.mcnaberius.mcmembership.api.model.Title;
 import io.github.mcnaberius.mcmembership.api.model.Title;
 
@@ -63,6 +66,48 @@ final class CentralMembershipJson {
      */
     static String query(String accountType, String accountUuid) {
         return "account_type=" + enc(accountType) + "&account_uuid=" + enc(accountUuid);
+    }
+
+    /**
+     * Builds a filter as a query string.
+     *
+     * @param filter The filter.
+     * @return The query, without a leading {@code ?}.
+     */
+    static String query(ReceiptFilter filter) {
+        return "limit=" + filter.limit()
+                + (filter.accountUuid() == null ? "" : "&" + query(filter.accountType(), filter.accountUuid()))
+                + (filter.titleId() == null ? "" : "&title_id=" + enc(filter.titleId()));
+    }
+
+    /**
+     * Reads one time an account got a title.
+     *
+     * @param object The row.
+     * @return The time.
+     */
+    static MembershipReceipt receipt(JsonObject object) {
+        return new MembershipReceipt(string(object, "account_type"), string(object, "account_uuid"),
+                string(object, "title_id"), string(object, "title"), instant(object, "received_at"),
+                instant(object, "ends_at"), instant(object, "ended_at"), textOrNull(object, "end_reason"),
+                textOrNull(object, "given_by"));
+    }
+
+    /**
+     * Reads how many times an account got a title.
+     *
+     * @param object The row.
+     * @return The count.
+     */
+    static ReceiptCount count(JsonObject object) {
+        return new ReceiptCount(string(object, "account_type"), string(object, "account_uuid"),
+                string(object, "title_id"), string(object, "title"), object.get("times").getAsLong(),
+                instant(object, "first_at"), instant(object, "last_at"));
+    }
+
+    private static String textOrNull(JsonObject object, String key) {
+        String value = string(object, key);
+        return value.isEmpty() ? null : value;
     }
 
     /**

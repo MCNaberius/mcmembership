@@ -5,6 +5,8 @@ import io.github.mcengine.mclibs.api.agent.AgentsSettings;
 import io.github.mcengine.mclibs.api.agent.Modality;
 import io.github.mcnaberius.mcmembership.api.account.MembershipAccountSource;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.MembershipReceipt;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptCount;
 import io.github.mcnaberius.mcmembership.api.model.Title;
 
 import java.time.Instant;
@@ -53,6 +55,8 @@ public final class MCMembershipProvider {
 
     private final Titles titles;
 
+    private final MembershipHistory history;
+
     /**
      * MCMembership builds the only provider. Other plugins load it from the {@code ServicesManager}.
      *
@@ -61,14 +65,16 @@ public final class MCMembershipProvider {
      * @param accounts which account a player's memberships belong to
      * @param agents   the {@code agents} block of the settings
      * @param titles   the titles
+     * @param history  when and how often titles were given
      */
     public MCMembershipProvider(MembershipCache cache, MembershipChanges changes, MembershipAccountSource accounts,
-                                AgentAccess agents, Titles titles) {
+                                AgentAccess agents, Titles titles, MembershipHistory history) {
         this.cache = Objects.requireNonNull(cache, "cache");
         this.changes = Objects.requireNonNull(changes, "changes");
         this.accounts = Objects.requireNonNull(accounts, "accounts");
         this.agents = Objects.requireNonNull(agents, "agents");
         this.titles = Objects.requireNonNull(titles, "titles");
+        this.history = Objects.requireNonNull(history, "history");
     }
 
     /**
@@ -125,12 +131,12 @@ public final class MCMembershipProvider {
     }
 
     /**
-     * Revokes a membership and moves it to the archive.
+     * Revokes a membership. The history keeps when it ended.
      *
      * @param accountType the account type
      * @param accountUuid the account UUID as text
      * @param type        the title name
-     * @return a future with {@code true} once it is archived, {@code false} when the
+     * @return a future with {@code true} once it is taken away, {@code false} when the
      *         account did not hold it. It fails when there is no title of that name
      *         or the database refuses the write
      */
@@ -139,13 +145,42 @@ public final class MCMembershipProvider {
     }
 
     /**
-     * Archives every membership that has ended. MCMembership does this itself on
+     * Takes away every membership that has ended. MCMembership does this itself on
      * a timer.
      *
-     * @return a future with what this call archived
+     * @return a future with what this call took away
      */
     public CompletableFuture<List<Membership>> expireMemberships() {
         return changes.expire();
+    }
+
+    /**
+     * Reads each time an account got a title: when, from whom, until when, and how it ended. A title given
+     * again counts again, also while the account holds it.
+     *
+     * @param accountType the account type; {@code null} for every account
+     * @param accountUuid the account UUID as text; {@code null} for every account
+     * @param title       the title name; {@code null} or blank for every title
+     * @param limit       the most rows to answer
+     * @return a future with the newest first. It fails when there is no title of that name
+     */
+    public CompletableFuture<List<MembershipReceipt>> membershipHistory(String accountType, String accountUuid,
+                                                                        String title, int limit) {
+        return history.receipts(accountType, accountUuid, title, limit);
+    }
+
+    /**
+     * Counts how many times accounts got titles, with the first and the last time.
+     *
+     * @param accountType the account type; {@code null} for every account
+     * @param accountUuid the account UUID as text; {@code null} for every account
+     * @param title       the title name; {@code null} or blank for every title
+     * @param limit       the most rows to answer
+     * @return a future with the most times first. It fails when there is no title of that name
+     */
+    public CompletableFuture<List<ReceiptCount>> membershipCounts(String accountType, String accountUuid,
+                                                                  String title, int limit) {
+        return history.counts(accountType, accountUuid, title, limit);
     }
 
     /**

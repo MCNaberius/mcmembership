@@ -2,6 +2,9 @@ package io.github.mcnaberius.mcmembership.common;
 
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.MembershipReceipt;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptCount;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptFilter;
 import io.github.mcnaberius.mcmembership.api.model.Title;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -77,7 +80,7 @@ class MembershipCacheTest {
         CompletableFuture<Boolean> write = new CompletableFuture<>();
         CountingDatabase database = new CountingDatabase() {
             @Override
-            public CompletableFuture<Boolean> archiveMembership(String accountType, String accountUuid, Title title) {
+            public CompletableFuture<Boolean> revokeMembership(String accountType, String accountUuid, Title title) {
                 return write;
             }
         };
@@ -113,13 +116,14 @@ class MembershipCacheTest {
         CountingDatabase database = new CountingDatabase() {
             @Override
             public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid,
-                                                                       Title title, Instant endedTime) {
+                                                                       Title title, Instant endedTime,
+                                                                       String givenBy) {
                 return CompletableFuture.completedFuture(new Membership(
                         accountType, accountUuid, title.id(), title.name(), endedTime, Instant.now()));
             }
 
             @Override
-            public CompletableFuture<Boolean> archiveMembership(String accountType, String accountUuid, Title title) {
+            public CompletableFuture<Boolean> revokeMembership(String accountType, String accountUuid, Title title) {
                 return CompletableFuture.completedFuture(true);
             }
         };
@@ -154,6 +158,16 @@ class MembershipCacheTest {
         }
 
         @Override
+        public CompletableFuture<List<MembershipReceipt>> getReceipts(ReceiptFilter filter) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public CompletableFuture<List<ReceiptCount>> countReceipts(ReceiptFilter filter) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public CompletableFuture<List<Membership>> getActiveMemberships(String accountType, String accountUuid) {
             calls.merge(accountUuid, 1, Integer::sum);
             Membership membership = data.get(accountUuid);
@@ -176,7 +190,8 @@ class MembershipCacheTest {
         }
 
         @Override
-        public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, Title title, Instant endedTime) {
+        public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, Title title, Instant endedTime,
+                                                                       String givenBy) {
             throw new UnsupportedOperationException();
         }
 
@@ -186,7 +201,7 @@ class MembershipCacheTest {
         }
 
         @Override
-        public CompletableFuture<Boolean> archiveMembership(String accountType, String accountUuid, Title title) {
+        public CompletableFuture<Boolean> revokeMembership(String accountType, String accountUuid, Title title) {
             throw new UnsupportedOperationException();
         }
 

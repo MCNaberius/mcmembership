@@ -21,7 +21,7 @@ class MCMembershipMySQLTest {
     void anIndexFromAnEarlierStartIsKept() throws SQLException {
         Statement statement = failingWith(
                 new SQLException("Duplicate key name 'idx_memberships_account'", "42000", 1061));
-        assertDoesNotThrow(() -> db.createIndex(statement));
+        assertDoesNotThrow(() -> db.createIndex(statement, "idx", "memberships (account_uuid)"));
     }
 
     @Test
@@ -29,7 +29,7 @@ class MCMembershipMySQLTest {
         // The driver leaves the SQL state null on some connection failures.
         SQLException failure = new SQLException("Connection lost");
         Statement statement = failingWith(failure);
-        assertSame(failure, assertThrows(SQLException.class, () -> db.createIndex(statement)));
+        assertSame(failure, assertThrows(SQLException.class, () -> db.createIndex(statement, "idx", "memberships (account_uuid)")));
     }
 
     private static Statement failingWith(SQLException failure) throws SQLException {

@@ -8,7 +8,7 @@ metadata:
 
 # Revoke a Membership of MCMembership
 
-Removes a membership from an account. MCMembership keeps a copy in its archive.
+Removes a membership from an account. MCMembership keeps in its history when it ended.
 
 ## When to Use
 
@@ -42,8 +42,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'io.github.mcnaberius:mcmembership-api:5.1.1'
-    compileOnly 'io.github.mcnaberius:mcmembership-common:5.1.1'
+    compileOnly 'io.github.mcnaberius:mcmembership-api:5.2.0'
+    compileOnly 'io.github.mcnaberius:mcmembership-common:5.2.0'
 }
 ```
 
@@ -66,7 +66,7 @@ import org.bukkit.Bukkit;
 /** Takes memberships away. */
 public final class MembershipRevokes {
 
-    /** @return true once archived, false when not held or without MCMembership */
+    /** @return true once taken away, false when not held or without MCMembership */
     public CompletableFuture<Boolean> revoke(UUID playerUuid, String type) {
         MCMembershipProvider mcmembership = api();
         if (mcmembership == null || !mcmembership.accountsReady()) {
@@ -89,7 +89,7 @@ public final class MembershipRevokes {
 
 ```java
 new MembershipRevokes().revoke(player.getUniqueId(), "vip")
-        .whenComplete((archived, failure) -> { /* log a failure and try again later */ });
+        .whenComplete((revoked, failure) -> { /* log a failure and try again later */ });
 ```
 
 3. The function is `CompletableFuture<Boolean> revokeMembership(String accountType, String accountUuid, String type)` of `io.github.mcnaberius.mcmembership.common.MCMembershipProvider`.

@@ -67,9 +67,16 @@ given, and a held title is not deleted.
 ## Expiry
 
 `endedTime` is an `Instant`, and **null means permanent**. `MembershipChanges.expire`, run with the cache prune, moves
-ended rows to the archive (`expireMemberships`), which logs `membership.expired` once even with several servers. Until
+ended rows out (`expireMemberships`), which logs `membership.expired` once even with several servers. Until
 then anything that reports "active" filters by `endedTime`, a cached read included. Time columns hold UTC in every
 backend, and a value that is present but unreadable fails the read: null would make a timed membership permanent.
+
+## History
+
+`membership_history` has one row for each time an account got a title, written in the transaction that gives it
+(`ReceiptTable`, `ReceiptCollection`). Nothing deletes a row. `ended_at` is null while it is held; `end_reason` is
+`expired` (at its own end), `revoked` or `replaced`. `MembershipChanges.grant` reads who gives it from `LogContext` before
+the first thread change. Names are read from the title while it exists, else from the row.
 
 ## The cache
 

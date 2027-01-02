@@ -1,5 +1,7 @@
 package io.github.mcnaberius.mcmembership.common;
 
+import io.github.mcengine.mclibs.api.log.LogActor;
+import io.github.mcengine.mclibs.common.log.LogContext;
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
 
@@ -44,8 +46,10 @@ public final class MembershipChanges {
      * @return a future with the saved membership
      */
     public CompletableFuture<Membership> grant(String accountType, String accountUuid, String title, Instant endedTime) {
+        // Asked here, because another thread goes on after the title was read.
+        String givenBy = name(LogContext.current().actor());
         return track(this.titles.require(title)
-                .thenCompose(found -> this.database.addOrUpdateMembership(accountType, accountUuid, found, endedTime))
+                .thenCompose(found -> this.database.addOrUpdateMembership(accountType, accountUuid, found, endedTime, givenBy))
                 .thenApply(membership -> {
                     this.cache.invalidate(accountType, accountUuid);
                     return membership;
@@ -53,7 +57,7 @@ public final class MembershipChanges {
     }
 
     /**
-     * Revokes a membership and moves it to the archive.
+     * Revokes a membership.
      *
      * @param accountType the account type
      * @param accountUuid the account UUID
@@ -62,7 +66,7 @@ public final class MembershipChanges {
      */
     public CompletableFuture<Boolean> revoke(String accountType, String accountUuid, String title) {
         return track(this.titles.require(title)
-                .thenCompose(found -> this.database.archiveMembership(accountType, accountUuid, found))
+                .thenCompose(found -> this.database.revokeMembership(accountType, accountUuid, found))
                 .thenApply(revoked -> {
                     this.cache.invalidate(accountType, accountUuid);
                     return revoked;
@@ -70,9 +74,9 @@ public final class MembershipChanges {
     }
 
     /**
-     * Archives the memberships that have ended.
+     * Takes away the memberships that have ended.
      *
-     * @return a future with what this call archived
+     * @return a future with what this call took away
      */
     public CompletableFuture<List<Membership>> expire() {
         return track(this.database.expireMemberships(Instant.now()).thenApply(ended -> {
@@ -88,6 +92,13 @@ public final class MembershipChanges {
      */
     public CompletableFuture<Void> finish() {
         return CompletableFuture.allOf(this.running.toArray(CompletableFuture[]::new));
+    }
+
+    private static String name(LogActor actor) {
+        if (actor.name() != null) {
+            return actor.name();
+        }
+        return actor.id() == null ? actor.type() : "AI for " + actor.id();
     }
 
     private <T> CompletableFuture<T> track(CompletableFuture<T> write) {

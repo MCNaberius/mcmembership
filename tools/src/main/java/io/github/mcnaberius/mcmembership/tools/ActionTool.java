@@ -7,11 +7,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 
 /** A tool that runs one of the {@link MembershipActions}. MCAgents checks its permission node. */
 record ActionTool(String name, String description, String schema, List<String> categories, boolean confirmed,
-                  Function<Map<String, Object>, CompletableFuture<String>> work) implements AgentTool {
+                  BiFunction<Map<String, Object>, ToolCaller, CompletableFuture<String>> work) implements AgentTool {
 
     @Override
     public String getName() {
@@ -46,7 +46,7 @@ record ActionTool(String name, String description, String schema, List<String> c
     @Override
     public CompletableFuture<String> execute(Map<String, Object> arguments, ToolCaller caller) {
         try {
-            return work.apply(arguments).exceptionally(ActionTool::failure);
+            return work.apply(arguments, caller).exceptionally(ActionTool::failure);
         } catch (RuntimeException e) {
             return CompletableFuture.completedFuture(failure(e));
         }

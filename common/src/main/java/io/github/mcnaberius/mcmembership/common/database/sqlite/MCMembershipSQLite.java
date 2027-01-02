@@ -51,8 +51,8 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
     }
 
     @Override
-    protected void writeEndedTime(PreparedStatement statement, int index, Instant endedTime) throws SQLException {
-        statement.setString(index, endedTime != null ? UTC_TEXT.format(endedTime) : null);
+    protected void writeTime(PreparedStatement statement, int index, Instant time) throws SQLException {
+        statement.setString(index, time != null ? UTC_TEXT.format(time) : null);
     }
 
     @Override
@@ -65,7 +65,7 @@ public class MCMembershipSQLite extends AbstractJdbcMembershipDatabase {
             return UTC_TEXT.parse(value, Instant::from);
         } catch (DateTimeParseException e) {
             // Null would turn a timed membership into a permanent one.
-            throw new SQLException("Unreadable " + column + " in memberships: " + value, e);
+            throw new SQLException("Unreadable " + column + ": " + value, e);
         }
     }
 }

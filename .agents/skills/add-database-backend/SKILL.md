@@ -25,22 +25,23 @@ implementing every method of `IMembershipDatabase`:
 |---|---|
 | `initialize()` | Create tables or collections if absent. Idempotent. The plugin calls it once at startup, never the constructor, and a failure disables the plugin. |
 | `close()` | Release the pool or client. |
-| `addOrUpdateMembership(accountType, accountUuid, type, endedTime)` | Upsert; a null `endedTime` means permanent. |
+| `addOrUpdateMembership(accountType, accountUuid, title, endedTime, givenBy)` | Upsert; a null `endedTime` means permanent. Adds a row to the history and ends the open one as `replaced`. |
 | `getMembership(accountType, accountUuid, type)` | An `Optional`, empty when absent. |
 | `getActiveMemberships(accountType, accountUuid)` | Active rows only. |
-| `archiveMembership(accountType, accountUuid, type)` | Move to the archive store, remove from active. |
+| `revokeMembership(accountType, accountUuid, title)` | Remove from active, and end its row in the history. |
+| `getReceipts(filter)`, `countReceipts(filter)` | The history and its counts; a null part of the filter means every one. |
 
 Every method returns a `CompletableFuture` and must never block the server thread. The
 account key is always the **pair** `(accountType, accountUuid)` — never the account UUID
 alone, because the type namespace is open: a clan plugin stores under `clan`. Never list the
-known types. A null `endedTime` never expires, and archived rows are kept.
+known types. A null `endedTime` never expires, and no row of the history is deleted.
 
 For a SQL store, extend `database/jdbc/AbstractJdbcMembershipDatabase` instead of
 implementing the contract from scratch: pass it a HikariCP `DataSource`, the MCLibs
 `SharedAccounts` dialect and the time column type, then supply `upsertSql()`. The base
 creates the tables, inserts the account into `accounts` before every write, and runs the
-reads and the archive transaction. Override `createIndex` when the store has no
-`CREATE INDEX IF NOT EXISTS`, and the time-column hooks (`writeEndedTime`, `readInstant`)
+reads and the transactions. Override `createIndex` when the store has no
+`CREATE INDEX IF NOT EXISTS`, and the time-column hooks (`writeTime`, `readInstant`)
 only when it has no SQL timestamp type, as `MCMembershipSQLite` does.
 
 ## 2. Declare the driver

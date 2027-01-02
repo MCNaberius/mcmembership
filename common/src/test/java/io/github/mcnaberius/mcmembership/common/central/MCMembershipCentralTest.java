@@ -4,6 +4,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpServer;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.MembershipReceipt;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptCount;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptFilter;
 import io.github.mcnaberius.mcmembership.api.model.Title;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -88,12 +91,13 @@ class MCMembershipCentralTest {
         status = 200;
         reply = "{\"membership\":" + row("vip", "2026-12-01T00:00:00.000Z") + "}";
 
-        Membership saved = database().addOrUpdateMembership("player", UUID, VIP, Instant.parse("2026-12-01T00:00:00Z")).join();
+        Membership saved = database().addOrUpdateMembership("player", UUID, VIP, Instant.parse("2026-12-01T00:00:00Z"), "Alex").join();
 
         assertEquals("PUT", method.get());
         assertEquals("/api/mcmembership/memberships", target.get());
         JsonObject sent = JsonParser.parseString(body.get()).getAsJsonObject();
         assertEquals("2026-12-01T00:00:00Z", sent.get("ended_time").getAsString());
+        assertEquals("Alex", sent.get("given_by").getAsString());
         assertEquals(Instant.parse("2026-12-01T00:00:00Z"), saved.endedTime());
         assertEquals("vip", saved.type());
     }
@@ -104,7 +108,7 @@ class MCMembershipCentralTest {
         status = 200;
         reply = "{\"membership\":" + row("vip", null) + "}";
 
-        Membership saved = database().addOrUpdateMembership("player", UUID, VIP, null).join();
+        Membership saved = database().addOrUpdateMembership("player", UUID, VIP, null, null).join();
 
         assertTrue(JsonParser.parseString(body.get()).getAsJsonObject().get("ended_time").isJsonNull());
         assertNull(saved.endedTime());
@@ -123,6 +127,25 @@ class MCMembershipCentralTest {
         List<Membership> all = database().getActiveMemberships("player", UUID).join();
         assertEquals(2, all.size());
         assertEquals("mvp", all.get(0).type());
+    }
+
+    @Test
+    @DisplayName("The history and the counts are read, each part of the filter only when it is given")
+    void history() {
+        status = 200;
+        String key = "{\"account_type\":\"player\",\"account_uuid\":\"" + UUID + "\",\"title_id\":\"t1\",\"title\":\"vip\",";
+        reply = "{\"receipts\":[" + key + "\"received_at\":\"1970-01-01T00:00:00.000Z\",\"ends_at\":null,\"ended_at\":null,"
+                + "\"end_reason\":null,\"given_by\":\"Alex\"}]}";
+        assertEquals(List.of(new MembershipReceipt("player", UUID, "t1", "vip", Instant.EPOCH, null, null, null, "Alex")),
+                database().getReceipts(new ReceiptFilter("player", UUID, "t1", 5)).join());
+        assertEquals("/api/mcmembership/memberships/history?limit=5&account_type=player&account_uuid=" + UUID
+                + "&title_id=t1", target.get());
+
+        reply = "{\"counts\":[" + key + "\"times\":3,\"first_at\":\"1970-01-01T00:00:00.000Z\","
+                + "\"last_at\":\"1970-01-01T00:00:00.000Z\"}]}";
+        assertEquals(List.of(new ReceiptCount("player", UUID, "t1", "vip", 3, Instant.EPOCH, Instant.EPOCH)),
+                database().countReceipts(new ReceiptFilter(null, null, null, 7)).join());
+        assertEquals("/api/mcmembership/memberships/counts?limit=7", target.get());
     }
 
     @Test
@@ -146,7 +169,7 @@ class MCMembershipCentralTest {
     void archiveAndRefusal() {
         status = 200;
         reply = "{\"archived\":true}";
-        database().archiveMembership("player", UUID, VIP).join();
+        database().revokeMembership("player", UUID, VIP).join();
         assertEquals("POST", method.get());
         assertEquals("/api/mcmembership/memberships/archive", target.get());
 
