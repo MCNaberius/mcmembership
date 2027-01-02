@@ -4,6 +4,7 @@ import io.github.mcnaberius.mcmembership.api.account.MembershipAccountSource;
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
 import io.github.mcnaberius.mcmembership.common.MembershipCache;
+import io.github.mcnaberius.mcmembership.common.MembershipHistory;
 import io.github.mcnaberius.mcmembership.common.MembershipChanges;
 import io.github.mcnaberius.mcmembership.common.Titles;
 import io.github.mcengine.mclibs.api.account.AccountTypes;
@@ -77,7 +78,7 @@ class MembershipCacheListenerTest {
 
         new MCMembershipPlayerListener(new MCMembershipProvider(cache, new MembershipChanges(database, cache, new Titles(database, cache)),
                 MembershipAccountSource.players(), new AgentAccess(new AgentsSettings("", Map.of()), Optional::empty),
-                new Titles(database, cache)))
+                new Titles(database, cache), new MembershipHistory(database, new Titles(database, cache))))
                 .onPlayerJoin(new PlayerJoinEvent(fake(Player.class, method -> player), ""));
 
         assertEquals(2, reads.get());

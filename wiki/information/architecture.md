@@ -74,7 +74,7 @@ low. Persistence goes through the `IMembershipDatabase` abstraction, with interc
 SQLite, MySQL, PostgreSQL, MongoDB and central-server backends selected by `database.type` in
 the settings. The three SQL backends share one base,
 `AbstractJdbcMembershipDatabase` in `io.github.mcnaberius.mcmembership.common.database.jdbc`, which runs the
-reads, the archive transaction and the table definitions; each dialect keeps its own upsert. The central backend (`io.github.mcnaberius.mcmembership.common.central`) keeps
+reads, the transactions and the table definitions; each dialect keeps its own upsert. The central backend (`io.github.mcnaberius.mcmembership.common.central`) keeps
 every membership on [`MCEngine/server-axum`](https://github.com/MCEngine/server-axum)
 under `/api/mcmembership`, so every server on the network shares them without database
 credentials; it reads the top-level `central_server` block every plugin on the network shares.
@@ -86,7 +86,7 @@ credentials; it reads the top-level `central_server` block every plugin on the n
 | `accounts` | `(account_type, account_uuid)` | shared with MCMultiverse, MCRealm and every other account-keyed plugin |
 | `membership_titles` | `id`; `name` unique | none |
 | `memberships` | `(account_type, account_uuid, title_id)` | foreign key to `accounts` |
-| `archived_memberships` | none | foreign key to `accounts` |
+| `membership_history` | `id`; one row for each time an account got a title | foreign key to `accounts` |
 
 The account columns use the shared table's types on every dialect:
 

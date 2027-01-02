@@ -1,6 +1,9 @@
 package io.github.mcnaberius.mcmembership.api.database;
 
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.MembershipReceipt;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptCount;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptFilter;
 import io.github.mcnaberius.mcmembership.api.model.Title;
 
 import java.time.Instant;
@@ -27,14 +30,17 @@ public interface IMembershipDatabase {
     CompletableFuture<Void> close();
 
     /**
-     * Gives an account a title, or replaces the expiry when it holds it already.
+     * Gives an account a title, or replaces the expiry when it holds it already. Each call is one more time the
+     * account got it, see {@link #getReceipts}.
      * @param accountType The type of the account (e.g., player, guild).
      * @param accountUuid The unique identifier for the account.
      * @param title       The title, which exists.
      * @param endedTime   The expiration time of the membership, or null if permanent.
+     * @param givenBy     Who gives it, at most 64 characters, or null.
      * @return A CompletableFuture containing the saved Membership.
      */
-    CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, Title title, Instant endedTime);
+    CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, Title title,
+                                                        Instant endedTime, String givenBy);
 
     /**
      * Retrieves a specific membership for an account.
@@ -46,7 +52,7 @@ public interface IMembershipDatabase {
     CompletableFuture<Optional<Membership>> getMembership(String accountType, String accountUuid, String titleId);
 
     /**
-     * Retrieves all memberships of a specific account that were not archived.
+     * Retrieves all memberships of a specific account that were not ended.
      * @param accountType The type of the account.
      * @param accountUuid The unique identifier for the account.
      * @return A CompletableFuture containing a list of Memberships.
@@ -54,18 +60,18 @@ public interface IMembershipDatabase {
     CompletableFuture<List<Membership>> getActiveMemberships(String accountType, String accountUuid);
 
     /**
-     * Moves a membership to the archived table and removes it from active.
+     * Takes a membership away. The history keeps when it ended.
      * @param accountType The type of the account.
      * @param accountUuid The unique identifier for the account.
      * @param title       The title.
      * @return A CompletableFuture with false when the account did not hold it.
      */
-    CompletableFuture<Boolean> archiveMembership(String accountType, String accountUuid, Title title);
+    CompletableFuture<Boolean> revokeMembership(String accountType, String accountUuid, Title title);
 
     /**
-     * Archives memberships that have ended. Of several servers that ask at once, one gets each membership.
-     * @param now What has ended by this time is archived.
-     * @return The memberships this call archived.
+     * Takes memberships away that have ended. Of several servers that ask at once, one gets each membership.
+     * @param now What has ended by this time is taken away.
+     * @return The memberships this call took away.
      */
     CompletableFuture<List<Membership>> expireMemberships(Instant now);
 
@@ -89,7 +95,7 @@ public interface IMembershipDatabase {
     CompletableFuture<Boolean> updateTitle(Title before, Title after);
 
     /**
-     * Deletes a title nobody holds, archiving the memberships of it that have ended.
+     * Deletes a title nobody holds. Its history stays.
      * @param title The title.
      * @return False when an account still holds it, or it is gone.
      */
@@ -101,4 +107,16 @@ public interface IMembershipDatabase {
      * @return The memberships of the title that have not ended.
      */
     CompletableFuture<List<Membership>> getHolders(Title title, int limit);
+
+    /**
+     * @param filter Which ones.
+     * @return Each time an account got a title, the newest first.
+     */
+    CompletableFuture<List<MembershipReceipt>> getReceipts(ReceiptFilter filter);
+
+    /**
+     * @param filter Which ones.
+     * @return How many times accounts got titles, the most first.
+     */
+    CompletableFuture<List<ReceiptCount>> countReceipts(ReceiptFilter filter);
 }

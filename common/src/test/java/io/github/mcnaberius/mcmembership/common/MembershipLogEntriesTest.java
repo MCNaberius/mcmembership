@@ -31,8 +31,8 @@ class MembershipLogEntriesTest {
         Title gold = new Title("t1", "gold", "VIP", null, Instant.EPOCH);
         storage.createTitle(vip);
         storage.updateTitle(vip, gold);
-        storage.addOrUpdateMembership("player", PLAYER.toString(), vip, Instant.EPOCH);
-        storage.archiveMembership("player", PLAYER.toString(), vip);
+        storage.addOrUpdateMembership("player", PLAYER.toString(), vip, Instant.EPOCH, "Alex");
+        storage.revokeMembership("player", PLAYER.toString(), vip);
         storage.deleteTitle(gold);
         answer = List.of(new Membership("player", PLAYER.toString(), "t1", "vip", Instant.EPOCH, Instant.EPOCH));
         storage.expireMemberships(Instant.EPOCH);
@@ -44,8 +44,8 @@ class MembershipLogEntriesTest {
         assertEquals(String.join("\n",
             "title.created {title=vip, title_id=t1, result=done}",
             "title.renamed {title=gold, title_id=t1, from=vip, result=done}",
-            "membership.given player {membership=vip, title_id=t1, ends=1970-01-01T00:00:00Z, result=done}",
-            "membership.revoked player {membership=vip, title_id=t1, result=done}",
+            "membership.given player {membership=vip, title_id=t1, display_name=VIP, ends=1970-01-01T00:00:00Z, given_by=Alex, result=done}",
+            "membership.revoked player {membership=vip, title_id=t1, display_name=VIP, result=done}",
             "title.deleted {title=gold, title_id=t1, result=done}",
             "membership.expired player {membership=vip, title_id=t1, ends=1970-01-01T00:00:00Z, result=done}"),
             String.join("\n", written));

@@ -1,5 +1,7 @@
 package io.github.mcnaberius.mcmembership.tools;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
+
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -26,6 +28,15 @@ public interface MembershipActions {
     CompletableFuture<String> holders(String name);
 
     CompletableFuture<String> memberships(String player);
+
+    /** How often and when the player who asks got each title. */
+    CompletableFuture<String> myHistory(ToolCaller caller);
+
+    /** How often and when a player got titles. A blank title is every title. */
+    CompletableFuture<String> history(String player, String title);
+
+    /** Who got a title, how often and when. */
+    CompletableFuture<String> titleHistory(String title);
 
     /** A blank duration never ends. */
     CompletableFuture<String> give(String player, String title, String duration);

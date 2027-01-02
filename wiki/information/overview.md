@@ -25,7 +25,7 @@ needs the [MCLibs](https://github.com/MCEngine/mclibs) plugin.
   memberships to its own entities — a clan plugin under the type `clan` keyed by the clan
   UUID, a guild plugin under `guild`, and so on. See [`api.md`](api.md).
 - **Membership management.** Granting, revoking, and querying active memberships, with
-  optional expiration dates; expired memberships are archived rather than deleted.
+  optional expiration dates; each time a title is given is kept, with when it ended and why.
 - **Membership GUI.** `/membership` opens a paged view of every membership of the viewer's
   own player account, one custom head per title, sized to the memberships on the page. Guarded by `mcnaberius.mcmembership.command.use`,
   which every player has by default.
@@ -42,7 +42,7 @@ needs the [MCLibs](https://github.com/MCEngine/mclibs) plugin.
 - **Language:** Java 25
 - **Build system:** Gradle (Groovy DSL), multi-module
 - **Target platforms:** SpigotMC, PaperMC, and Folia on the `26.3` or `26.4` API line
-- **Required plugin:** MCLibs 0.16.0 or newer
+- **Required plugin:** MCLibs 0.18.0 or newer
 - **Optional dependency:** MCAgents, declared `softdepend`, for the AI tools
 
 How the modules fit together is described in [`architecture.md`](architecture.md); what the

@@ -35,9 +35,9 @@ public class MCMembershipMySQL extends AbstractJdbcMembershipDatabase {
     }
 
     @Override
-    protected void createIndex(Statement statement) throws SQLException {
+    protected void createIndex(Statement statement, String name, String columns) throws SQLException {
         try {
-            statement.execute("CREATE INDEX idx_memberships_account ON memberships (account_uuid)");
+            statement.execute("CREATE INDEX " + name + " ON " + columns);
         } catch (SQLException e) {
             // MySQL has no CREATE INDEX IF NOT EXISTS, so every start after the first ends up here.
             if (e.getErrorCode() != DUPLICATE_KEY_NAME) {

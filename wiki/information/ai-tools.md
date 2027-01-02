@@ -36,6 +36,9 @@ The other tools are for operators.
 | `delete_title` | `name` | Deletes a title nobody holds. | yes |
 | `list_title_holders` | `name` | Lists who holds it. | no |
 | `get_player_memberships` | `player` | Lists the titles of a player. | no |
+| `get_my_title_history` | none | How often and when you got each title. Everyone has it. | no |
+| `get_player_title_history` | `player`, `title?` | How often and when a player got titles, from whom, and how each ended. | no |
+| `get_title_history` | `name` | Who got a title, how often and when. | no |
 | `give_title` | `player`, `title`, `duration?` | Gives an existing title. | yes |
 | `give_new_title` | `player`, `title`, `display_name?`, `duration?` | Gives a title and makes it first when it does not exist. | yes |
 | `revoke_title` | `player`, `title` | Takes it away. | yes |
@@ -60,7 +63,7 @@ Active memberships on your player account (2):
 | The membership lookup failed | `Error: Could not load your memberships. Try again later.` |
 | `check_my_membership` called without `type` | `Error: Missing 'type'. ...` |
 
-Expired memberships are never reported, even if they are not archived yet.
+Expired memberships are never reported, even if they are not taken away yet.
 
 ## How it is built
 

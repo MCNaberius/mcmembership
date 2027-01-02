@@ -8,6 +8,9 @@ import io.github.mcengine.mclibs.common.central.CentralHttpClient;
 import io.github.mcengine.mclibs.common.central.CentralServerException;
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.MembershipReceipt;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptCount;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptFilter;
 import io.github.mcnaberius.mcmembership.api.model.Title;
 
 import java.time.Duration;
@@ -68,13 +71,16 @@ public class MCMembershipCentral implements IMembershipDatabase {
     /** {@inheritDoc} */
     @Override
     public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, Title title,
-                                                               Instant endedTime) {
+                                                               Instant endedTime, String givenBy) {
         JsonObject body = key(accountType, accountUuid);
         body.addProperty("title_id", title.id());
         // The server requires ended_time to be present: a permanent membership sends null.
         body.add("ended_time", JsonNull.INSTANCE);
         if (endedTime != null) {
             body.addProperty("ended_time", endedTime.toString());
+        }
+        if (givenBy != null) {
+            body.addProperty("given_by", givenBy);
         }
         return call("PUT", MEMBERSHIPS, body).thenApply(reply -> parse(reply.getAsJsonObject("membership")));
     }
@@ -96,7 +102,7 @@ public class MCMembershipCentral implements IMembershipDatabase {
 
     /** {@inheritDoc} */
     @Override
-    public CompletableFuture<Boolean> archiveMembership(String accountType, String accountUuid, Title title) {
+    public CompletableFuture<Boolean> revokeMembership(String accountType, String accountUuid, Title title) {
         JsonObject body = key(accountType, accountUuid);
         body.addProperty("title_id", title.id());
         return call("POST", MEMBERSHIPS + "/archive", body).thenApply(reply -> reply.get("archived").getAsBoolean());
@@ -143,6 +149,20 @@ public class MCMembershipCentral implements IMembershipDatabase {
     public CompletableFuture<List<Membership>> getHolders(Title title, int limit) {
         return call("GET", TITLES + "/holders?id=" + enc(title.id()) + "&limit=" + limit, null)
                 .thenApply(reply -> rows(reply, "memberships", CentralMembershipJson::parse));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<List<MembershipReceipt>> getReceipts(ReceiptFilter filter) {
+        return call("GET", MEMBERSHIPS + "/history?" + query(filter), null)
+                .thenApply(reply -> rows(reply, "receipts", CentralMembershipJson::receipt));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public CompletableFuture<List<ReceiptCount>> countReceipts(ReceiptFilter filter) {
+        return call("GET", MEMBERSHIPS + "/counts?" + query(filter), null)
+                .thenApply(reply -> rows(reply, "counts", CentralMembershipJson::count));
     }
 
     /** False for a taken name (409) and for a title that is gone (404). */

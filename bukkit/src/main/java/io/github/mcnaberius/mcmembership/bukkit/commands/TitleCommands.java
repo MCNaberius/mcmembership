@@ -1,5 +1,6 @@
 package io.github.mcnaberius.mcmembership.bukkit.commands;
 
+import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcnaberius.mcmembership.tools.MembershipActions;
 
 import org.bukkit.Bukkit;
@@ -13,7 +14,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.function.Function;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -31,7 +32,7 @@ public final class TitleCommands {
      *              {@code <player>} are completed
      */
     private record Subcommand(String path, String usage, String help, String permission,
-                              Function<String[], CompletableFuture<String>> run) {
+                              BiFunction<CommandSender, String[], CompletableFuture<String>> run) {
 
         List<String> words() {
             return List.of(path.split(" "));
@@ -54,28 +55,35 @@ public final class TitleCommands {
         this.logger = logger;
         this.subcommands = List.of(
                 new Subcommand("titles", "", "List all titles", MembershipPermissions.TITLES,
-                        args -> actions.titles()),
+                        (sender, args) -> actions.titles()),
                 new Subcommand("title create", "<name> [display name]", "Make a title",
                         MembershipPermissions.TITLE_CREATE,
-                        args -> actions.createTitle(args[0], rest(args, 1), "")),
+                        (sender, args) -> actions.createTitle(args[0], rest(args, 1), "")),
                 new Subcommand("title rename", "<title> <new name>", "Rename a title",
-                        MembershipPermissions.TITLE_RENAME, args -> actions.renameTitle(args[0], args[1])),
+                        MembershipPermissions.TITLE_RENAME, (sender, args) -> actions.renameTitle(args[0], args[1])),
                 new Subcommand("title display", "<title> <display name>", "Change what players read",
                         MembershipPermissions.TITLE_DISPLAY,
-                        args -> actions.setDisplayName(args[0], rest(args, 1))),
+                        (sender, args) -> actions.setDisplayName(args[0], rest(args, 1))),
                 new Subcommand("title texture", "<title> <base64|default>", "Change the head texture",
-                        MembershipPermissions.TITLE_TEXTURE, args -> actions.setTexture(args[0], args[1])),
+                        MembershipPermissions.TITLE_TEXTURE, (sender, args) -> actions.setTexture(args[0], args[1])),
                 new Subcommand("title delete", "<title>", "Delete a title nobody holds",
-                        MembershipPermissions.TITLE_DELETE, args -> actions.deleteTitle(args[0])),
+                        MembershipPermissions.TITLE_DELETE, (sender, args) -> actions.deleteTitle(args[0])),
                 new Subcommand("title holders", "<title>", "List who holds a title",
-                        MembershipPermissions.TITLE_HOLDERS, args -> actions.holders(args[0])),
+                        MembershipPermissions.TITLE_HOLDERS, (sender, args) -> actions.holders(args[0])),
                 new Subcommand("list", "<player>", "List the titles of a player", MembershipPermissions.LIST,
-                        args -> actions.memberships(args[0])),
+                        (sender, args) -> actions.memberships(args[0])),
+                new Subcommand("history", "", "Show how often and when you got each title", MembershipPermissions.HISTORY,
+                        (sender, args) -> actions.myHistory(caller(sender))),
+                new Subcommand("received", "<player> [title]", "Show how often and when a player got titles",
+                        MembershipPermissions.RECEIVED,
+                        (sender, args) -> actions.history(args[0], rest(args, 1))),
+                new Subcommand("title history", "<title>", "Show who got a title, how often and when",
+                        MembershipPermissions.TITLE_HISTORY, (sender, args) -> actions.titleHistory(args[0])),
                 new Subcommand("grant", "<player> <title> [duration]", "Give a title, such as for 30d",
                         MembershipPermissions.GRANT,
-                        args -> actions.give(args[0], args[1], args.length > 2 ? args[2] : "")),
+                        (sender, args) -> actions.give(args[0], args[1], args.length > 2 ? args[2] : "")),
                 new Subcommand("revoke", "<player> <title>", "Take a title away", MembershipPermissions.REVOKE,
-                        args -> actions.revoke(args[0], args[1])));
+                        (sender, args) -> actions.revoke(args[0], args[1])));
     }
 
     /**
@@ -97,13 +105,17 @@ public final class TitleCommands {
             sender.sendMessage(ChatColor.RED + "Usage: /membership " + found.path() + " " + found.usage());
             return true;
         }
-        found.run().apply(rest)
+        found.run().apply(sender, rest)
                 .thenAccept(answer -> sender.sendMessage(ChatColor.YELLOW + answer))
                 .exceptionally(failure -> {
                     refused(sender, failure);
                     return null;
                 });
         return true;
+    }
+
+    private static ToolCaller caller(CommandSender sender) {
+        return sender instanceof Player player ? ToolCaller.player(player.getUniqueId()) : ToolCaller.SERVER;
     }
 
     /** One line for each subcommand the sender may use. */
@@ -133,7 +145,7 @@ public final class TitleCommands {
 
     private Stream<String> values(String argument) {
         return switch (argument) {
-            case "<title>" -> titleNames.get().stream();
+            case "<title>", "[title]" -> titleNames.get().stream();
             case "<player>" -> Bukkit.getOnlinePlayers().stream().map(Player::getName);
             default -> Stream.empty();
         };

@@ -46,6 +46,15 @@ public final class MembershipPermissions {
     /** {@code /membership list}: the titles of any player. */
     public static final String LIST = "mcnaberius.mcmembership.command.list";
 
+    /** {@code /membership history}: the sender's own. Defaults to {@code true}. */
+    public static final String HISTORY = "mcnaberius.mcmembership.command.history";
+
+    /** {@code /membership received}: the history of any player. */
+    public static final String RECEIVED = "mcnaberius.mcmembership.command.received";
+
+    /** {@code /membership title history}. */
+    public static final String TITLE_HISTORY = "mcnaberius.mcmembership.command.title.history";
+
     /** {@code /membership grant}. */
     public static final String GRANT = "mcnaberius.mcmembership.command.grant";
 

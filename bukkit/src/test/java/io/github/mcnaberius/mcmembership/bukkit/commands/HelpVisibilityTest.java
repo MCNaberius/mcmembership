@@ -27,7 +27,7 @@ class HelpVisibilityTest {
         String help = answerTo("help");
 
         assertTrue(help.contains("/membership - "), help);
-        for (String hidden : List.of("version", "grant", "revoke", "title create")) {
+        for (String hidden : List.of("version", "grant", "revoke", "title create", "history", "received")) {
             assertFalse(help.contains(hidden), help);
         }
     }

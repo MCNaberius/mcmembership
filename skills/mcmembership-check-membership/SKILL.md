@@ -109,6 +109,8 @@ new Memberships().has(player.getUniqueId(), "vip")
 | `boolean accountsReady()` | Whether `accountUuid` can be answered now |
 | `CompletableFuture<Optional<UUID>> accountUuid(UUID playerUuid)` | The account UUID of a player, empty when none or when `null` is passed |
 | `CompletableFuture<List<Membership>> getAccountMemberships(String accountType, String accountUuid)` | The memberships that have not expired |
+| `CompletableFuture<List<MembershipReceipt>> membershipHistory(String accountType, String accountUuid, String title, int limit)` | Each time the account got a title, the newest first: `receivedAt`, `endsAt`, `endedAt`, `endReason`, `givenBy`. `null` for the title means every title |
+| `CompletableFuture<List<ReceiptCount>> membershipCounts(String accountType, String accountUuid, String title, int limit)` | How many `times` it got each title, with `firstAt` and `lastAt` |
 | `void invalidateCache(String accountType, String accountUuid)` | Forgets the cached answer for one account |
 
 A membership belongs to an account: a type and a UUID. For a player the type is `accountType()`, which is `player`, and the UUID is what `accountUuid(playerUuid)` answers. A clan or guild plugin uses its own type, such as `clan`, with the clan's UUID. `type` is the name of a title that exists. The UUID is passed as text and must be a real UUID.

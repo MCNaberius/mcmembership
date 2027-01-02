@@ -1,8 +1,15 @@
 package io.github.mcnaberius.mcmembership.common.database.sqlite;
 
+import io.github.mcengine.mclibs.api.log.LogActor;
+import io.github.mcengine.mclibs.common.log.LogContext;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.MembershipReceipt;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptCount;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptFilter;
 import io.github.mcnaberius.mcmembership.api.model.Title;
 import io.github.mcnaberius.mcmembership.common.MembershipCache;
+import io.github.mcnaberius.mcmembership.common.MembershipChanges;
+import io.github.mcnaberius.mcmembership.common.MembershipHistory;
 import io.github.mcnaberius.mcmembership.common.MembershipTerm;
 import io.github.mcnaberius.mcmembership.common.Titles;
 import org.junit.jupiter.api.AfterEach;
@@ -89,8 +96,8 @@ class MCMembershipSQLiteSharedAccountsTest {
     void grantingRegistersTheAccountOnce() throws Exception {
         String uuid = UUID.randomUUID().toString();
         Instant end = Instant.now().plus(1, ChronoUnit.DAYS);
-        Membership granted = db.addOrUpdateMembership("clan", uuid, PREMIUM, end).join();
-        db.addOrUpdateMembership("clan", uuid, VIP, null).join();
+        Membership granted = db.addOrUpdateMembership("clan", uuid, PREMIUM, end, "Alex").join();
+        db.addOrUpdateMembership("clan", uuid, VIP, null, "Alex").join();
 
         assertEquals("premium", granted.type());
         assertEquals(2, db.getActiveMemberships("clan", uuid).join().size());
@@ -99,27 +106,27 @@ class MCMembershipSQLiteSharedAccountsTest {
     }
 
     @Test
-    void archivingKeepsTheAccount() throws Exception {
+    void revokingKeepsTheAccount() throws Exception {
         String uuid = UUID.randomUUID().toString();
-        db.addOrUpdateMembership("player", uuid, PREMIUM, null).join();
-        db.archiveMembership("player", uuid, PREMIUM).join();
+        db.addOrUpdateMembership("player", uuid, PREMIUM, null, "Alex").join();
+        db.revokeMembership("player", uuid, PREMIUM).join();
 
         assertTrue(db.getMembership("player", uuid, "p").join().isEmpty());
-        assertEquals(1, count("SELECT COUNT(*) FROM archived_memberships WHERE account_type = ? AND account_uuid = ?",
+        assertEquals(1, count("SELECT COUNT(*) FROM membership_history WHERE account_type = ? AND account_uuid = ?",
                 "player", uuid));
         assertEquals(1, count("SELECT COUNT(*) FROM accounts WHERE account_type = ? AND account_uuid = ?",
                 "player", uuid));
     }
 
     @Test
-    void archivingCopiesTheEndTime() throws Exception {
+    void theHistoryKeepsTheEndTime() throws Exception {
         String uuid = UUID.randomUUID().toString();
-        db.addOrUpdateMembership("player", uuid, PREMIUM, Instant.now().plus(1, ChronoUnit.DAYS)).join();
+        db.addOrUpdateMembership("player", uuid, PREMIUM, Instant.now().plus(1, ChronoUnit.DAYS), "Alex").join();
         String ended = text("SELECT ended_time FROM memberships");
-        db.archiveMembership("player", uuid, PREMIUM).join();
+        db.revokeMembership("player", uuid, PREMIUM).join();
 
         assertNotNull(ended);
-        assertEquals(ended, text("SELECT ended_time FROM archived_memberships"));
+        assertEquals(ended, text("SELECT ends_at FROM membership_history"));
     }
 
     @Test
@@ -132,7 +139,7 @@ class MCMembershipSQLiteSharedAccountsTest {
             bangkok.createTitle(PREMIUM).join();
             Instant end = Instant.now().plus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
             Membership granted = bangkok.addOrUpdateMembership(
-                    "player", UUID.randomUUID().toString(), PREMIUM, end).join();
+                    "player", UUID.randomUUID().toString(), PREMIUM, end, "Alex").join();
 
             TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
             assertEquals(end, bangkok.getMembership("player", granted.accountUuid(), "p").join().orElseThrow().endedTime());
@@ -146,7 +153,7 @@ class MCMembershipSQLiteSharedAccountsTest {
     @Test
     void anUnreadableEndIsNotPermanent() throws Exception {
         String uuid = UUID.randomUUID().toString();
-        db.addOrUpdateMembership("player", uuid, PREMIUM, Instant.now()).join();
+        db.addOrUpdateMembership("player", uuid, PREMIUM, Instant.now(), "Alex").join();
         try (Connection c = connect(); Statement stmt = c.createStatement()) {
             stmt.executeUpdate("UPDATE memberships SET ended_time = 'soon'");
         }
@@ -156,7 +163,7 @@ class MCMembershipSQLiteSharedAccountsTest {
     @Test
     void aMalformedAccountIsRefused() {
         assertThrows(CompletionException.class,
-                () -> db.addOrUpdateMembership("player", "not-a-uuid", PREMIUM, null).join());
+                () -> db.addOrUpdateMembership("player", "not-a-uuid", PREMIUM, null, "Alex").join());
     }
 
     private String text(String sql) throws SQLException {
@@ -167,9 +174,49 @@ class MCMembershipSQLiteSharedAccountsTest {
     }
 
     @Test
+    void everyTimeATitleIsReceivedIsKept() {
+        String uuid = UUID.randomUUID().toString();
+        Instant past = Instant.now().minusSeconds(60).truncatedTo(ChronoUnit.SECONDS);
+        db.addOrUpdateMembership("player", uuid, VIP, past, null).join();
+        db.expireMemberships(Instant.now()).join();
+        db.addOrUpdateMembership("player", uuid, VIP, null, "Alex").join();
+        db.addOrUpdateMembership("player", uuid, VIP, null, "Alex").join();
+        db.revokeMembership("player", uuid, VIP).join();
+        db.addOrUpdateMembership("player", uuid, PREMIUM, null, "Alex").join();
+        db.addOrUpdateMembership("clan", uuid, VIP, null, "Alex").join();
+        db.updateTitle(VIP, new Title("v", "gold", "Gold", null, VIP.createdAt())).join();
+
+        List<MembershipReceipt> vip = db.getReceipts(new ReceiptFilter("player", uuid, "v", 10)).join();
+        assertEquals(List.of("expired", "replaced", "revoked"), vip.stream().map(MembershipReceipt::endReason).sorted().toList());
+        MembershipReceipt expired = vip.stream().filter(one -> "expired".equals(one.endReason())).findFirst().orElseThrow();
+        assertEquals(past, expired.endedAt(), "it ended at its own end");
+        assertNull(expired.givenBy());
+        assertEquals("gold", expired.title());
+
+        List<ReceiptCount> counts = db.countReceipts(new ReceiptFilter("player", uuid, null, 10)).join();
+        assertEquals(List.of(3L, 1L), counts.stream().map(ReceiptCount::times).toList());
+        assertTrue(!counts.getFirst().firstAt().isAfter(counts.getFirst().lastAt()));
+        assertEquals(2, db.countReceipts(new ReceiptFilter(null, null, "v", 10)).join().size());
+        assertEquals(1, db.getReceipts(new ReceiptFilter(null, null, null, 1)).join().size());
+        assertNull(db.getReceipts(new ReceiptFilter("player", uuid, "p", 10)).join().getFirst().endedAt());
+    }
+
+    @Test
+    void aTitleIsGivenByWhoeverTheThreadWorksFor() {
+        Titles titles = new Titles(db, new MembershipCache(db));
+        MembershipChanges changes = new MembershipChanges(db, new MembershipCache(db), titles);
+        String uuid = UUID.randomUUID().toString();
+        LogContext.start(LogActor.player(UUID.randomUUID(), "Alex")).run(() -> changes.grant("player", uuid, "vip", null).join());
+
+        assertEquals("Alex", new MembershipHistory(db, titles).receipts("player", uuid, "vip", 1).join().getFirst().givenBy());
+        db.deleteTitle(PREMIUM).join();
+        assertEquals(List.of(), new MembershipHistory(db, titles).counts("player", UUID.randomUUID().toString(), "", 5).join());
+    }
+
+    @Test
     void aRenamedTitleKeepsItsHoldersAndAHeldOneStays() {
         String uuid = UUID.randomUUID().toString();
-        db.addOrUpdateMembership("player", uuid, VIP, null).join();
+        db.addOrUpdateMembership("player", uuid, VIP, null, "Alex").join();
         Title gold = new Title("v", "gold", "Gold", null, VIP.createdAt());
 
         assertTrue(db.updateTitle(VIP, gold).join());
@@ -178,8 +225,8 @@ class MCMembershipSQLiteSharedAccountsTest {
         assertFalse(db.deleteTitle(gold).join());
         assertFalse(db.createTitle(new Title("x", "gold", "Other", null, Instant.EPOCH)).join());
         assertFalse(db.updateTitle(PREMIUM, new Title("p", "gold", "Premium", null, Instant.EPOCH)).join());
-        assertTrue(db.archiveMembership("player", uuid, gold).join());
-        assertFalse(db.archiveMembership("player", uuid, gold).join());
+        assertTrue(db.revokeMembership("player", uuid, gold).join());
+        assertFalse(db.revokeMembership("player", uuid, gold).join());
         assertTrue(db.deleteTitle(gold).join());
         assertEquals(List.of(PREMIUM), db.getTitles().join());
     }
@@ -187,8 +234,8 @@ class MCMembershipSQLiteSharedAccountsTest {
     @Test
     void onlyEndedMembershipsExpireAndOnlyOnce() {
         String uuid = UUID.randomUUID().toString();
-        db.addOrUpdateMembership("player", uuid, PREMIUM, Instant.now().minusSeconds(60)).join();
-        db.addOrUpdateMembership("player", uuid, VIP, null).join();
+        db.addOrUpdateMembership("player", uuid, PREMIUM, Instant.now().minusSeconds(60), "Alex").join();
+        db.addOrUpdateMembership("player", uuid, VIP, null, "Alex").join();
 
         assertEquals(List.of("premium"), db.expireMemberships(Instant.now()).join().stream().map(Membership::type).toList());
         assertEquals(List.of(), db.expireMemberships(Instant.now()).join());

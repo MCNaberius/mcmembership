@@ -46,6 +46,16 @@ final class TitleTools {
                         arguments -> actions.holders(text(arguments, "name")), required("name", TITLE)),
                 tool("get_player_memberships", "Lists the titles of any player and when each ends. Read-only.", false,
                         arguments -> actions.memberships(text(arguments, "player")), required("player", PLAYER)),
+                new ActionTool("get_my_title_history", "Tells the calling player how many times and when they got each "
+                                + "title, until when, and how it ended. Read-only.",
+                        "{\"type\":\"object\",\"properties\":{},\"required\":[]}", List.of(MembershipTools.CATEGORY_ID), false,
+                        (arguments, caller) -> actions.myHistory(caller)),
+                tool("get_player_title_history", "Tells how many times and when a player got titles, from whom, until "
+                                + "when, and how each ended. Read-only.", false,
+                        arguments -> actions.history(text(arguments, "player"), text(arguments, "title")),
+                        required("player", PLAYER), optional("title", "Only this title. Every title when left out.")),
+                tool("get_title_history", "Tells which players got a title, how many times and when. Read-only.", false,
+                        arguments -> actions.titleHistory(text(arguments, "name")), required("name", TITLE)),
                 tool("give_title", "Gives a player an existing title, for a time or for ever. Giving one they hold "
                                 + "sets the new end. It does not make titles: use create_title for that.",
                         List.of(MembershipTools.CATEGORY_ID, AgentTool.REWARD_CATEGORY), true,
@@ -84,7 +94,7 @@ final class TitleTools {
         }
         String schema = "{\"type\":\"object\",\"properties\":{" + String.join(",", properties)
                 + "},\"required\":[" + String.join(",", required) + "]}";
-        return new ActionTool(name, description, schema, categories, confirmed, work);
+        return new ActionTool(name, description, schema, categories, confirmed, (values, caller) -> work.apply(values));
     }
 
     private static String text(Map<String, Object> arguments, String name) {

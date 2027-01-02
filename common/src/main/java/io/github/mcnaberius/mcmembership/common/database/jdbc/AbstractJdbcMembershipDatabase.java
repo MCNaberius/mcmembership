@@ -5,6 +5,9 @@ import io.github.mcengine.mclibs.api.account.Account;
 import io.github.mcengine.mclibs.common.sql.SharedAccounts;
 import io.github.mcnaberius.mcmembership.api.database.IMembershipDatabase;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.MembershipReceipt;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptCount;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptFilter;
 import io.github.mcnaberius.mcmembership.api.model.Title;
 
 import java.sql.Connection;
@@ -26,12 +29,12 @@ import java.util.concurrent.CompletableFuture;
  * Shared base for the SQL {@link IMembershipDatabase} backends — SQLite, MySQL,
  * and PostgreSQL.
  * <p>
- * The dialects read, list, and archive memberships with identical SQL against
+ * The dialects read, list, and end memberships with identical SQL against
  * identical tables, so that work and the table definitions live here once. An
  * account is added to the shared {@code accounts} table before its first
  * membership is written. A dialect supplies its {@link SharedAccounts}, its time
  * column type, its own upsert ({@link #upsertSql()}), and — only when it does not
- * store {@code ended_time} as a SQL timestamp — its own time-column conversion.
+ * store times as SQL timestamps — its own time-column conversion.
  * </p>
  * <p>
  * Every call runs on the common fork-join pool through
@@ -48,16 +51,14 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
     private static final String SELECT_ACCOUNT = SELECT + "m.account_type = ? AND m.account_uuid = ?";
     private static final String SELECT_HOLDERS =
             SELECT + "m.title_id = ? AND (m.ended_time IS NULL OR m.ended_time > ?) ORDER BY m.account_uuid";
-    private static final String ARCHIVE =
-            "INSERT INTO archived_memberships (account_type, account_uuid, title_id, ended_time) "
-                    + "SELECT account_type, account_uuid, title_id, ended_time FROM memberships WHERE ";
     private static final String ENDED = " AND ended_time IS NOT NULL AND ended_time <= ?";
-    /** How many ended memberships one call archives. The rest waits for the next one. */
+    /** How many ended memberships one call takes away. The rest waits for the next one. */
     private static final int EXPIRE_BATCH = 500;
 
     private final HikariDataSource dataSource;
 
     private final SharedAccounts accounts;
+    private final ReceiptTable receipts;
     private final String timeType;
     private final String updatedAtSuffix;
 
@@ -71,6 +72,7 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
                                              String timeType, String updatedAtSuffix) {
         this.dataSource = dataSource;
         this.accounts = accounts;
+        this.receipts = new ReceiptTable(this, accounts);
         this.timeType = timeType;
         this.updatedAtSuffix = updatedAtSuffix;
     }
@@ -94,12 +96,10 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
                         + "updated_at " + timeType + " NOT NULL DEFAULT CURRENT_TIMESTAMP" + updatedAtSuffix + ", "
                         + "PRIMARY KEY (account_type, account_uuid, title_id), "
                         + SharedAccounts.FOREIGN_KEY + ")");
-                stmt.execute("CREATE TABLE IF NOT EXISTS archived_memberships (" + accountColumns
-                        + "title_id VARCHAR(36) NOT NULL, "
-                        + "ended_time " + timeType + " DEFAULT NULL, "
-                        + "archived_at " + timeType + " DEFAULT CURRENT_TIMESTAMP, "
-                        + SharedAccounts.FOREIGN_KEY + ")");
-                createIndex(stmt);
+                receipts.create(stmt, timeType);
+                createIndex(stmt, "idx_memberships_account", "memberships (account_uuid)");
+                createIndex(stmt, "idx_membership_history_account", "membership_history (account_uuid, title_id)");
+                createIndex(stmt, "idx_membership_history_title", "membership_history (title_id)");
             } catch (SQLException e) {
                 throw new RuntimeException("Failed to create the membership tables", e);
             }
@@ -107,13 +107,15 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
     }
 
     /**
-     * Creates the index over {@code account_uuid} when it is missing.
+     * Creates an index when it is missing.
      *
      * @param statement a statement on an open connection
+     * @param name      the name of the index
+     * @param columns   the table with the columns in parentheses
      * @throws SQLException when the statement fails
      */
-    protected void createIndex(Statement statement) throws SQLException {
-        statement.execute("CREATE INDEX IF NOT EXISTS idx_memberships_account ON memberships (account_uuid)");
+    protected void createIndex(Statement statement, String name, String columns) throws SQLException {
+        statement.execute("CREATE INDEX IF NOT EXISTS " + name + " ON " + columns);
     }
 
     /**
@@ -126,15 +128,15 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
     protected abstract String upsertSql();
 
     /**
-     * Binds an {@code ended_time} value. Stored as a SQL timestamp in UTC by default.
+     * Binds a time. Stored as a SQL timestamp in UTC by default.
      *
      * @param statement the statement being bound
      * @param index     the parameter index
-     * @param endedTime the expiry, or {@code null} for a permanent membership
+     * @param time      the time, or {@code null}
      * @throws SQLException when the driver refuses the value
      */
-    protected void writeEndedTime(PreparedStatement statement, int index, Instant endedTime) throws SQLException {
-        statement.setTimestamp(index, endedTime != null ? Timestamp.from(endedTime) : null, utc());
+    protected void writeTime(PreparedStatement statement, int index, Instant time) throws SQLException {
+        statement.setTimestamp(index, time != null ? Timestamp.from(time) : null, utc());
     }
 
     /**
@@ -162,15 +164,20 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
 
     @Override
     public CompletableFuture<Membership> addOrUpdateMembership(String accountType, String accountUuid, Title title,
-                                                               Instant endedTime) {
+                                                               Instant endedTime, String givenBy) {
         return supply(conn -> {
             Account account = account(accountType, accountUuid);
             accounts.ensure(conn, account);
-            try (PreparedStatement ps = conn.prepareStatement(upsertSql())) {
-                bindKey(ps, account, title.id());
-                writeEndedTime(ps, 4, endedTime);
-                ps.executeUpdate();
-            }
+            inTransaction(conn, () -> {
+                // First, because it locks the row: of two servers that give it at once, the second sees the first.
+                try (PreparedStatement ps = conn.prepareStatement(upsertSql())) {
+                    bindKey(ps, account, title.id());
+                    writeTime(ps, 4, endedTime);
+                    ps.executeUpdate();
+                }
+                receipts.add(conn, account, title, endedTime, givenBy);
+                return true;
+            });
             return read(conn, account, title.id()).orElseThrow();
         });
     }
@@ -195,7 +202,7 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
         return supply(conn -> {
             try (PreparedStatement ps = conn.prepareStatement(SELECT_HOLDERS)) {
                 ps.setString(1, title.id());
-                writeEndedTime(ps, 2, Instant.now());
+                writeTime(ps, 2, Instant.now());
                 ps.setMaxRows(limit);
                 return readAll(ps);
             }
@@ -203,8 +210,18 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
     }
 
     @Override
-    public CompletableFuture<Boolean> archiveMembership(String accountType, String accountUuid, Title title) {
-        return supply(conn -> inTransaction(conn, () -> archive(conn, account(accountType, accountUuid), title.id(), null)));
+    public CompletableFuture<List<MembershipReceipt>> getReceipts(ReceiptFilter filter) {
+        return supply(conn -> receipts.receipts(conn, filter));
+    }
+
+    @Override
+    public CompletableFuture<List<ReceiptCount>> countReceipts(ReceiptFilter filter) {
+        return supply(conn -> receipts.counts(conn, filter));
+    }
+
+    @Override
+    public CompletableFuture<Boolean> revokeMembership(String accountType, String accountUuid, Title title) {
+        return supply(conn -> inTransaction(conn, () -> end(conn, account(accountType, accountUuid), title.id(), null)));
     }
 
     @Override
@@ -213,18 +230,18 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
             List<Membership> ended;
             try (PreparedStatement ps = conn.prepareStatement(
                     SELECT + "m.ended_time IS NOT NULL AND m.ended_time <= ?")) {
-                writeEndedTime(ps, 1, now);
+                writeTime(ps, 1, now);
                 ps.setMaxRows(EXPIRE_BATCH);
                 ended = readAll(ps);
             }
-            List<Membership> archived = new ArrayList<>();
+            List<Membership> taken = new ArrayList<>();
             for (Membership membership : ended) {
                 Account account = account(membership.accountType(), membership.accountUuid());
-                if (inTransaction(conn, () -> archive(conn, account, membership.titleId(), now))) {
-                    archived.add(membership);
+                if (inTransaction(conn, () -> end(conn, account, membership.titleId(), now))) {
+                    taken.add(membership);
                 }
             }
-            return archived;
+            return taken;
         });
     }
 
@@ -252,7 +269,7 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
                 ps.setString(2, title.name());
                 ps.setString(3, title.displayName());
                 ps.setString(4, title.texture());
-                writeEndedTime(ps, 5, title.createdAt());
+                writeTime(ps, 5, title.createdAt());
                 return ps.executeUpdate() == 1;
             }
         }));
@@ -277,17 +294,16 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
         return supply(conn -> inTransaction(conn, () -> {
             try (PreparedStatement held = conn.prepareStatement(SELECT_HOLDERS)) {
                 held.setString(1, title.id());
-                writeEndedTime(held, 2, Instant.now());
+                writeTime(held, 2, Instant.now());
                 held.setMaxRows(1);
                 if (!readAll(held).isEmpty()) {
                     return false;
                 }
             }
-            for (String sql : List.of(ARCHIVE + "title_id = ?", "DELETE FROM memberships WHERE title_id = ?")) {
-                try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                    ps.setString(1, title.id());
-                    ps.executeUpdate();
-                }
+            receipts.expire(conn, title.id(), Instant.now());
+            try (PreparedStatement ps = conn.prepareStatement("DELETE FROM memberships WHERE title_id = ?")) {
+                ps.setString(1, title.id());
+                ps.executeUpdate();
             }
             try (PreparedStatement ps = conn.prepareStatement("DELETE FROM membership_titles WHERE id = ?")) {
                 ps.setString(1, title.id());
@@ -297,24 +313,23 @@ public abstract class AbstractJdbcMembershipDatabase implements IMembershipDatab
     }
 
     /**
-     * Copies one membership to {@code archived_memberships} and deletes it. With {@code endedBy}, only one
-     * that ended by then.
+     * Deletes one membership and ends its time in the history. With {@code endedBy}, only one that ended by then.
      *
      * @return whether this call deleted it
      */
-    private boolean archive(Connection conn, Account account, String titleId, Instant endedBy) throws SQLException {
+    private boolean end(Connection conn, Account account, String titleId, Instant endedBy) throws SQLException {
         String where = KEY + (endedBy == null ? "" : ENDED);
-        int deleted = 0;
-        for (String sql : List.of(ARCHIVE + where, "DELETE FROM memberships WHERE " + where)) {
-            try (PreparedStatement ps = conn.prepareStatement(sql)) {
-                bindKey(ps, account, titleId);
-                if (endedBy != null) {
-                    writeEndedTime(ps, 4, endedBy);
-                }
-                deleted = ps.executeUpdate();
+        try (PreparedStatement ps = conn.prepareStatement("DELETE FROM memberships WHERE " + where)) {
+            bindKey(ps, account, titleId);
+            if (endedBy != null) {
+                writeTime(ps, 4, endedBy);
+            }
+            if (ps.executeUpdate() == 0) {
+                return false;
             }
         }
-        return deleted == 1;
+        receipts.end(conn, account, titleId, "revoked", endedBy == null ? Instant.now() : endedBy);
+        return true;
     }
 
     private Optional<Membership> read(Connection conn, Account account, String titleId) throws SQLException {

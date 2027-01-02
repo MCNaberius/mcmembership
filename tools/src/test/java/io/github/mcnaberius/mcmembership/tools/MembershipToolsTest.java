@@ -3,6 +3,8 @@ package io.github.mcnaberius.mcmembership.tools;
 import io.github.mcengine.mclibs.api.agent.AgentTool;
 import io.github.mcengine.mclibs.api.agent.ToolCaller;
 import io.github.mcnaberius.mcmembership.api.model.Membership;
+import io.github.mcnaberius.mcmembership.api.model.MembershipReceipt;
+import io.github.mcnaberius.mcmembership.api.model.ReceiptCount;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -78,6 +80,23 @@ class MembershipToolsTest {
         }
         assertEquals(AbstractMembershipTool.NOT_A_PLAYER, tool.execute(Map.of(), null).join());
         assertEquals(0, port.lookups.get(), "a rejected caller must never reach the lookup");
+    }
+
+    @Test
+    @DisplayName("A history says how often, from whom and how each time ended")
+    void historyIsReadable() {
+        List<ReceiptCount> counts = List.of(new ReceiptCount("player", "id", "t", "vip", 2, NOW, NOW.plusSeconds(60)),
+                new ReceiptCount("player", "id", "u", "gold", 1, NOW, NOW));
+        List<MembershipReceipt> receipts = List.of(
+                new MembershipReceipt("player", "id", "t", "vip", NOW, null, null, null, "Alex"),
+                new MembershipReceipt("player", "id", "u", "gold", NOW, NOW, NOW, "expired", null));
+        String date = EndTime.date(NOW);
+
+        assertEquals("How often:\n- vip: 2 times, first " + date + ", last " + EndTime.date(NOW.plusSeconds(60))
+                + "\n- gold: once, " + date + "\nLatest:\n- " + date + ": vip from Alex, permanent, still held\n- "
+                + date + ": gold, until " + date + ", expired " + date, HistoryText.ofAccount(counts, receipts));
+        assertEquals("No title was received yet.", HistoryText.ofAccount(List.of(), List.of()));
+        assertTrue(HistoryText.ofTitle(counts, receipts, (type, uuid) -> "Steve").contains("- Steve: 2 times"));
     }
 
     @Test

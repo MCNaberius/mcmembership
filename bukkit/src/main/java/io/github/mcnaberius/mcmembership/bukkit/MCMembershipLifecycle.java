@@ -24,6 +24,7 @@ import io.github.mcnaberius.mcmembership.bukkit.gui.MembershipGuiListener;
 import io.github.mcnaberius.mcmembership.common.MCMembershipProvider;
 import io.github.mcnaberius.mcmembership.common.MembershipCache;
 import io.github.mcnaberius.mcmembership.common.MembershipChanges;
+import io.github.mcnaberius.mcmembership.common.MembershipHistory;
 import io.github.mcnaberius.mcmembership.common.MembershipLogEntries;
 import io.github.mcnaberius.mcmembership.tools.MembershipTools;
 import org.bukkit.command.PluginCommand;
@@ -106,7 +107,8 @@ final class MCMembershipLifecycle {
         // Every membership belongs to the player: a profession change never moves
         // memberships, so join and quit are all the cache has to follow.
         MCMembershipProvider provider = new MCMembershipProvider(
-                cache, this.changes, MembershipAccountSource.players(), agents, titles);
+                cache, this.changes, MembershipAccountSource.players(), agents, titles,
+                new MembershipHistory(this.database, titles));
         plugin.getServer().getPluginManager().registerEvents(new MCMembershipPlayerListener(provider), plugin);
         logger.info("Memberships are bound to the player account (account type \"" + provider.accountType() + "\").");
 
@@ -120,12 +122,12 @@ final class MCMembershipLifecycle {
             return List.of();
         });
 
-        // Periodically evict old answers from the cache and archive what has ended.
+        // Periodically evict old answers from the cache and take away what has ended.
         long pruneMillis = Math.max(1L, plugin.getConfig().getLong("cache.prune_interval_minutes", 5L)) * 60_000L;
         this.pruneTask = scheduler.runAsyncTimer(() -> {
             cache.prune();
             provider.expireMemberships().exceptionally(failure -> {
-                logger.log(Level.WARNING, "Could not archive the ended memberships", failure);
+                logger.log(Level.WARNING, "Could not take away the ended memberships", failure);
                 return List.of();
             });
         }, pruneMillis, pruneMillis);

@@ -54,7 +54,8 @@ class PluginDescriptorTest {
                         MembershipPermissions.TITLE_CREATE, MembershipPermissions.TITLE_RENAME,
                         MembershipPermissions.TITLE_DISPLAY, MembershipPermissions.TITLE_TEXTURE,
                         MembershipPermissions.TITLE_DELETE, MembershipPermissions.TITLE_HOLDERS,
-                        MembershipPermissions.LIST, MembershipPermissions.GRANT, MembershipPermissions.REVOKE),
+                        MembershipPermissions.LIST, MembershipPermissions.HISTORY, MembershipPermissions.RECEIVED,
+                        MembershipPermissions.TITLE_HISTORY, MembershipPermissions.GRANT, MembershipPermissions.REVOKE),
                 descriptor.getString("commands.membership.permission"));
         assertEquals("op", descriptor.getString("permissions." + MembershipPermissions.VERSION + ".default"));
         assertNode(MembershipPermissions.USE, MembershipPermissions.WILDCARD);
@@ -63,6 +64,7 @@ class PluginDescriptorTest {
         assertNode("mcnaberius.mcmembership.tool.get_my_memberships", "mcnaberius.mcmembership.tool.*");
         assertNode("mcnaberius.mcmembership.tool.check_my_membership", "mcnaberius.mcmembership.tool.*");
         assertNode(MembershipPermissions.TITLES, MembershipPermissions.WILDCARD);
+        assertNode(MembershipPermissions.HISTORY, MembershipPermissions.WILDCARD);
         // The operator nodes: a wildcard with default true would hand them to everyone.
         assertEquals("op", descriptor.getString("permissions.mcnaberius.mcmembership.tool.*.default"));
         assertEquals("op", descriptor.getString("permissions.mcnaberius.mcmembership.tool.give_title.default"));
